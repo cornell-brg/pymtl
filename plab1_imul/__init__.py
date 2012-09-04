@@ -8,5 +8,6 @@
 
 # List of single-class modules
 
-from IntMulSingleCycleBehav import IntMulSingleCycleBehav 
-from IntMulFixedLatency     import IntMulFixedLatency
+from IntMulBL           import IntMulBL
+from IntMulIterFixedLat import IntMulIterFixedLat
+
