@@ -56,9 +56,9 @@ class IntMulIterFixedLatDpath (Model):
 
     s.a_mux = m = pmlib.muxes.Mux2(64)
     connect({
-      m.sel : s.a_mux_sel,
-      m.in0 : s.a_zext.out,
-      m.in1 : s.a_shift_out,
+      m.sel    : s.a_mux_sel,
+      m.in_[0] : s.a_zext.out,
+      m.in_[1] : s.a_shift_out,
     })
 
     #---------------------------------------------------------------------
@@ -76,9 +76,9 @@ class IntMulIterFixedLatDpath (Model):
 
     s.b_mux = m = pmlib.muxes.Mux2(32)
     connect({
-      m.sel : s.b_mux_sel,
-      m.in0 : s.b_unsign.out,
-      m.in1 : s.b_shift_out,
+      m.sel    : s.b_mux_sel,
+      m.in_[0] : s.b_unsign.out,
+      m.in_[1] : s.b_shift_out,
     })
 
     #---------------------------------------------------------------------
@@ -91,9 +91,9 @@ class IntMulIterFixedLatDpath (Model):
 
     s.result_mux = m = pmlib.muxes.Mux2(64)
     connect({
-      m.sel : s.result_mux_sel,
-      m.in0 : 0,
-      m.in1 : s.add_mux_out,
+      m.sel    : s.result_mux_sel,
+      m.in_[0] : 0,
+      m.in_[1] : s.add_mux_out,
     })
 
     #---------------------------------------------------------------------
@@ -164,9 +164,9 @@ class IntMulIterFixedLatDpath (Model):
 
     s.add_mux = m = pmlib.muxes.Mux2(64)
     connect({
-      m.sel : s.b_lsb,
-      m.in0 : s.result_reg.out,
-      m.in1 : s.adder.out,
+      m.sel    : s.b_lsb,
+      m.in_[0] : s.result_reg.out,
+      m.in_[1] : s.adder.out,
     })
 
     connect( s.add_mux.out, s.add_mux_out )
@@ -176,13 +176,14 @@ class IntMulIterFixedLatDpath (Model):
     s.result_sign_unit = pmlib.arith.SignUnit(64)
     connect( s.result_sign_unit.in_, s.result_reg.out )
 
-    # sign mux
+    # Sign mux
+
     s.sign_mux = m = pmlib.muxes.Mux2(64)
     connect({
-      m.sel : s.sign_mux_sel,
-      m.in0 : s.result_reg.out,
-      m.in1 : s.result_sign_unit.out,
-      m.out : s.out_msg,
+      m.sel    : s.sign_mux_sel,
+      m.in_[0] : s.result_reg.out,
+      m.in_[1] : s.result_sign_unit.out,
+      m.out    : s.out_msg,
     })
 
   # We need to get rid of this when slicing is fixed
@@ -412,4 +413,33 @@ class IntMulIterFixedLat( Model ):
     # Connect ports with the same name in dpath and ctrl
 
     connect_auto( s.dpath, s.ctrl )
+
+
+  #-----------------------------------------------------------------------
+  # Line tracing
+  #-----------------------------------------------------------------------
+
+  def line_trace( self ):
+
+    in_str = \
+      pmlib.valrdy.valrdy_to_str( self.in_msg.value,
+        self.in_val.value, self.in_rdy.value )
+
+    out_str = \
+      pmlib.valrdy.valrdy_to_str( self.out_msg.value,
+        self.out_val.value, self.out_rdy.value )
+
+    state_str = "?"
+    if self.ctrl.state.out.value == self.ctrl.STATE_IDLE:
+      state_str = "I"
+    if self.ctrl.state.out.value == self.ctrl.STATE_CALC:
+      state_str = "C"
+    if self.ctrl.state.out.value == self.ctrl.STATE_DONE:
+      state_str = "D"
+
+    return "{} ({} {} {} {}) {}" \
+        .format( in_str, self.dpath.a_reg.out.value,
+                 self.dpath.b_reg.out.value,
+                 self.dpath.result_reg.out.value,
+                 state_str, out_str )
 
