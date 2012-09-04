@@ -4,8 +4,18 @@
 
 from pymtl import *
 import pmlib
+import random
 
 from IntMulBL import IntMulBL
+
+# Helper function to create 32b Bits objects
+
+def B( num ):
+  return Bits( 32, num )
+
+# Accumulate all test messages for use when doing random delay testing
+
+test_msgs_all = []
 
 #-------------------------------------------------------------------------
 # TestHarness
@@ -37,9 +47,6 @@ class TestHarness (Model):
 #-------------------------------------------------------------------------
 # Run test
 #-------------------------------------------------------------------------
-
-def concat( a, b ):
-  return ( a << 32 | b )
 
 def run_imul_test( dump_vcd, vcd_file_name,
                    ModelType, src_delay, sink_delay, test_msgs ):
@@ -79,12 +86,14 @@ def run_imul_test( dump_vcd, vcd_file_name,
 #-------------------------------------------------------------------------
 
 test_msgs_small_pp = [
-  concat(  2,  3 ),   6,
-  concat(  4,  5 ),  20,
-  concat(  3,  2 ),   6,
-  concat( 10, 13 ), 130,
-  concat(  8,  7 ),  56,
+  concat([ B(  2 ), B(  3 ) ]), B(   6 ),
+  concat([ B(  4 ), B(  5 ) ]), B(  20 ),
+  concat([ B(  3 ), B(  2 ) ]), B(   6 ),
+  concat([ B( 10 ), B( 13 ) ]), B( 130 ),
+  concat([ B(  8 ), B(  7 ) ]), B(  56 ),
 ]
+
+test_msgs_all.extend( test_msgs_small_pp )
 
 def test_small_pp( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_pp.vcd",
@@ -95,38 +104,132 @@ def test_small_pp( dump_vcd ):
 #-------------------------------------------------------------------------
 
 test_msgs_small_np = [
-  concat( 0xfffffffe,  3 ), 0xfffffffa, #  -2 *  3 =   -6
-  concat( 0xfffffffc,  5 ), 0xffffffec, #  -4 *  5 =  -20
-  concat( 0xfffffffd,  2 ), 0xfffffffa, #  -3 *  2 =   -6
-  concat( 0xfffffff6, 13 ), 0xffffff7e, # -10 * 13 = -130
-  concat( 0xfffffff8,  7 ), 0xffffffc8, #  -8 *  7 =  -56
+  concat([ B(  -2 ), B(  3) ]), B(   -6 ),
+  concat([ B(  -4 ), B(  5) ]), B(  -20 ),
+  concat([ B(  -3 ), B(  2) ]), B(   -6 ),
+  concat([ B( -10 ), B( 13) ]), B( -130 ),
+  concat([ B(  -8 ), B(  7) ]), B(  -56 ),
 ]
+
+test_msgs_all.extend( test_msgs_small_np )
 
 def test_small_np( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_np.vcd",
                  IntMulBL, 0, 0, test_msgs_small_np )
 
 #-------------------------------------------------------------------------
+# IntMulBL unit test for small positive * negative
+#-------------------------------------------------------------------------
+
+test_msgs_small_pn = [
+  concat([ B(  3 ), B(  -2 ) ]), B(   -6 ),
+  concat([ B(  5 ), B(  -4 ) ]), B(  -20 ),
+  concat([ B(  2 ), B(  -3 ) ]), B(   -6 ),
+  concat([ B( 13 ), B( -10 ) ]), B( -130 ),
+  concat([ B(  7 ), B(  -8 ) ]), B(  -56 ),
+]
+
+test_msgs_all.extend( test_msgs_small_pn )
+
+def test_small_pn( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_pn.vcd",
+                 IntMulBL, 0, 0, test_msgs_small_pn )
+
+#-------------------------------------------------------------------------
+# IntMulBL unit test for small negative * negative
+#-------------------------------------------------------------------------
+
+test_msgs_small_nn = [
+  concat([ B(  -3 ), B(  -2 ) ]), B(    6 ),
+  concat([ B(  -5 ), B(  -4 ) ]), B(   20 ),
+  concat([ B(  -2 ), B(  -3 ) ]), B(    6 ),
+  concat([ B( -13 ), B( -10 ) ]), B(  130 ),
+  concat([ B(  -7 ), B(  -8 ) ]), B(   56 ),
+]
+
+test_msgs_all.extend( test_msgs_small_nn )
+
+def test_small_nn( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_nn.vcd",
+                 IntMulBL, 0, 0, test_msgs_small_nn )
+
+#-------------------------------------------------------------------------
+# IntMulBL unit test for large positive * positive
+#-------------------------------------------------------------------------
+
+test_msgs_large_pp = [
+  concat([ B( 0x0bcd0000 ), B( 0x0000abcd ) ]), B( 0x62290000 ),
+  concat([ B( 0x0fff0000 ), B( 0x0000ffff ) ]), B( 0xf0010000 ),
+  concat([ B( 0x0fff0000 ), B( 0x0fff0000 ) ]), B( 0x00000000 ),
+]
+
+test_msgs_all.extend( test_msgs_large_pp )
+
+def test_large_pp( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_large_pp.vcd",
+                 IntMulBL, 0, 0, test_msgs_large_pp )
+
+#-------------------------------------------------------------------------
+# IntMulBL unit test for large negative * negative
+#-------------------------------------------------------------------------
+
+test_msgs_large_nn = [
+  concat([ B( 0x80000001 ), B( 0x80000001 ) ]), B( 0x00000001 ),
+  concat([ B( 0x8000abcd ), B( 0x8000ef00 ) ]), B( 0x20646300 ),
+  concat([ B( 0x80340580 ), B( 0x8aadefc0 ) ]), B( 0x6fa6a000 ),
+]
+
+test_msgs_all.extend( test_msgs_large_nn )
+
+def test_large_nn( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_large_nn.vcd",
+                 IntMulBL, 0, 0, test_msgs_large_nn )
+
+#-------------------------------------------------------------------------
 # IntMulBL unit test with delay = 10 x 5
 #-------------------------------------------------------------------------
 
-def test_small_pp_delay5x10( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_pp_delay5x10.vcd",
-                 IntMulBL, 5, 10, test_msgs_small_pp )
-
-def test_small_np_delay5x10( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_np_delay5x10.vcd",
-                 IntMulBL, 5, 10, test_msgs_small_np )
+def test_delay5x10( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_delay5x10.vcd",
+                 IntMulBL, 5, 10, test_msgs_all )
 
 #-------------------------------------------------------------------------
-# IntMulBL unit test with delay = 5 x 10
+# IntMulBL unit test with delay = 10 x 5
 #-------------------------------------------------------------------------
 
-def test_small_pp_delay10x5( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_pp_delay10x5.vcd",
-                 IntMulBL, 10, 5, test_msgs_small_pp )
+def test_delay10x5( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_delay10x5.vcd",
+                 IntMulBL, 10, 5, test_msgs_all )
 
-def test_small_np_delay10x5( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_np_delay10x5.vcd",
-                 IntMulBL, 10, 5, test_msgs_small_np )
+#-------------------------------------------------------------------------
+# IntMulBL random testing
+#-------------------------------------------------------------------------
+
+# Create random inputs with reference outputs. Notice how we have to skew
+# the reference outputs by two cycles since we are testing a cycle-level
+# model with a two-cycle latency.
+
+test_msgs_random = []
+
+for i in xrange(100):
+
+  # Create two random numbers
+
+  a = Bits( 32, random.randint(0,2**32-1) )
+  b = Bits( 32, random.randint(0,2**32-1) )
+
+  result = Bits( 32, a.int * b.int, trunc=True )
+
+  # Add this to our test messages
+
+  test_msgs_random.append( concat([ a, b ]) )
+  test_msgs_random.append( result )
+
+def test_random( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_random.vcd",
+                 IntMulBL, 0, 0, test_msgs_random )
+
+def test_random_delay5x10( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_random_delay5x10.vcd",
+                 IntMulBL, 5, 10, test_msgs_random )
 

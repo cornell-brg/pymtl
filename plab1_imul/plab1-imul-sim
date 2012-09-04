@@ -1,197 +1,198 @@
 #!/usr/bin/env python
 #=========================================================================
-# Lab 1 - Integer Multiplier Simulator 
+# plab-imul-sim [options]
 #=========================================================================
 #
-# -h --help    Display this message
-# 
-# ECE 4750 Lab 1 - Integer Multiplier Simulator 
-# 
-# Usage:
+#  -h --help           Display this message
+#  -v --verbose        Verbose mode
 #
-#   ./plab1-imul-sim --verbose --inputs 0xffffffff 0x0000ffff
-#   ./plab1-imul-sim --nbits 8 --inputs 0xff 0xf0
-#   ./plab1-imul-sim --nbits 8 --inputs 0xff 0xf0 --vcd imul.vcd
-#   ./plab1-imul-sim --pattern uniform --nrange 1000
-#   ./plab1-imul-sim --nbits 16 --pattern random --nrange 200
+#  --impl <impl>       Choose model implementation (default bl)
+#                       bl        : behavioral-level model
+#                       fixed-lat : RTL fixed-latency model
+#                       var-lat   : RTL variable-latency model
 #
-# Command line options:
+#  --pattern <pattern> Choose multiply pattern (default small)
+#                       small  : stream of small operands
+#                       large  : stream of large operands
+#                       lomask : stream with low bits masked off
+#                       himask : stream with high bits masked off
+#                       sparse : stream with random bits masked off
 #
-#  -v --verbose                  : Display verbose outputs
-#  -b --nbits   <bitwidth>       : Bitwidth of input operands ( default = 32 )
-#  -i --inputs  <a> <b>          : Input operands <a> <b>
-#  -p --pattern <uniform,random> : Multiply uniform or random numbers for a
-#                                  given nrange 
-#  -r --nrange  <nrange-int>     : Range of numbers to generate a pattern for
-#                                  ( default = 100 )
-#  -m --model   <model-name>     : Select which model to evaluate. Options
-#                                  available - singlecycle, fixed, variable
-#                                  ( default = singlecycle ) 
-#  --vcd     <filename>          : Override default VCD filename ( "check.vcd" )
+#  --dump-vcd          Dump vcd to dump.vcd
+#  --dump-vcd <fname>  Dump vcd to given file name <fname>
 #
-# Author : Shreesha Srinath
+#  --stats             Dump stats standard out
+#  --stats <fname>     Dump stats to given file name <fname>
+#
+# The integer multiplier simulator. Provide a list of two integers on the
+# command line and the simulator will return the multiplication of those
+# two numbers, or choose a pattern of multiplies to execute. Use --stats
+# to display statistics about the simulation.
+#
+# Author : Christopher Batten
 # Date   : August 30, 2012
+#
 
 import argparse
-import random
 import sys
+import re
+import random
 
 from pymtl import *
-from pmlib import *
+import pmlib
 
-from IntMulSingleCycleBehav import IntMulSingleCycleBehav 
-from IntMulFixedLatency import IntMulFixedLatency
-#from IntMulVariableLatency import IntMulVariableLatency
+from IntMulBL           import IntMulBL
+from IntMulIterFixedLat import IntMulIterFixedLat
+from IntMulIterVarLat   import IntMulIterVarLat
 
-#-------------------------------------------------------------------------------
-# global variable 
-#-------------------------------------------------------------------------------
+#-------------------------------------------------------------------------
+# Command line processing
+#-------------------------------------------------------------------------
 
-total_cycle_count = 0
-
-#-------------------------------------------------------------------------------
-# test_single_vector
-#-------------------------------------------------------------------------------
-
-def test_single_vector( model, sim, operand_a, operand_b, verbose ):
-
-  model.mulreq_val.value   = 1
-  model.mulreq_msg_a.value = operand_a
-  model.mulreq_msg_b.value = operand_b 
-  model.mulresp_rdy.value  = 1
-
-  sim.reset()
-  cycle_count = 0
-
-  while not ( model.mulresp_val.value and model.mulresp_rdy ):
-    sim.cycle()
-    cycle_count = cycle_count + 1
-
-  global total_cycle_count 
-  total_cycle_count = total_cycle_count + cycle_count
-
-  if verbose:
-    print "0x%0.8x" % operand_a, "*", "0x%0.8x" % operand_b,"=", \
-          "0x%0.16x" % model.mulresp_msg_result.value
-     
-#-------------------------------------------------------------------------------
-# command line processing
-#-------------------------------------------------------------------------------
-     
 class ArgumentParserWithCustomError(argparse.ArgumentParser):
   def error( self, msg = "" ):
     if ( msg ): print("\n ERROR: %s" % msg)
     print("")
     file = open( sys.argv[0] )
     for ( lineno, line ) in enumerate( file ):
-     if ( line[0] != '#' ): sys.exit(msg != "")
-     if ( (lineno == 2) or (lineno >= 4) ): print( line[1:].rstrip("\n"))
+      if ( line[0] != '#' ): sys.exit(msg != "")
+      if ( (lineno == 2) or (lineno >= 4) ): print( line[1:].rstrip("\n") )
 
 def parse_cmdline():
   p = ArgumentParserWithCustomError( add_help=False )
-  p.add_argument( "-h", "--help", action="store_true" )
-  p.add_argument( "-v", "--verbose", dest="verbose", action="store_true" )
-  p.add_argument( "-b", "--nbits", dest="nbits", action="store", nargs=1, \
-                  type=int )
-  p.add_argument( "-i", "--inputs", dest="inputs", action="store", nargs=2 )
-  p.add_argument( "-p", "--pattern", dest="pattern", action="store", nargs=1 )
-  p.add_argument( "-r", "--nrange", dest="nrange", action="store", nargs=1, \
-                  type = int )
-  p.add_argument( "-m", "--model", dest="model", action="store", nargs=1 )
-  p.add_argument( "--vcd", dest="vcd", action="store", nargs=1 )
+
+  # Standard command line arguments
+
+  p.add_argument( "-v", "--verbose", action="store_true" )
+  p.add_argument( "-h", "--help",    action="store_true" )
+
+  # Additional command line arguments for the simulator
+
+  p.add_argument( "--impl", default="bl",
+                  choices=["bl","fixed-lat","var-lat"] )
+
+  p.add_argument( "--pattern", default="small",
+                  choices=["small","large","lomask","himask","sparse"] )
+
+  p.add_argument( "--dump-vcd", nargs='?', default=False, const="dump.vcd" )
+  p.add_argument( "--stats",    nargs='?', default=False, const="-" )
+
   opts = p.parse_args()
   if opts.help: p.error()
   return opts
 
+#-------------------------------------------------------------------------
+# Simulation harness
+#-------------------------------------------------------------------------
+
+class SimHarness (Model):
+
+  def __init__( self, ModelType, src_msgs, sink_msgs ):
+
+    # Instantiate models
+
+    self.src  = pmlib.TestSource ( 64, src_msgs  )
+    self.imul = ModelType        ()
+    self.sink = pmlib.TestSink   ( 32, sink_msgs )
+
+    # Connect chain
+
+    connect_chain([ self.src, self.imul, self.sink ])
+
+  def done( self ):
+    return self.src.done.value and self.sink.done.value
+
+  def line_trace( self ):
+    return self.src.line_trace()  + " > " + \
+           self.imul.line_trace() + " > " + \
+           self.sink.line_trace()
+
+#-------------------------------------------------------------------------
+# Patterns
 #-------------------------------------------------------------------------------
-# main function 
+
+def pattern_small():
+
+  src_msgs  = []
+  sink_msgs = []
+
+  for i in xrange(100):
+
+    a = Bits( 32, random.randint(0,100) )
+    b = Bits( 32, random.randint(0,100) )
+    src_msgs.append( concat([ a, b ]) )
+
+    sink_msgs.append( Bits( 32, a.int * b.int, trunc=True ) )
+
+  return [ src_msgs, sink_msgs ]
+
+#-------------------------------------------------------------------------
+# Main
 #-------------------------------------------------------------------------------
 
 def main():
-
-  # default verbose option
-  verbose = False
-
-  # default model name
-  model_name = "singlecycle"
-
-  # default bitwidth
-  nbits = 32
-  
-  # default nrange
-  nrange = 100
-
-  # default vcd_filename
-  vcd_filename = "check.vcd"
-
-  # cmd online options
   opts = parse_cmdline()
-  bitwidth = opts.nbits
-  inputs = opts.inputs
 
-  # process options
-  if opts.verbose:
-    verbose = True
+  # Determine which model to use in the simulator
 
-  if opts.nbits:
-    nbits = bitwidth[0]
+  impl_dict = {
+    'bl'        : IntMulBL,
+    'fixed-lat' : IntMulIterFixedLat,
+    'var-lat'   : IntMulIterVarLat,
+  }
 
-  if opts.vcd:
-    vcd_filename = opts.vcd[0]
+  # Determine which pattern to use and create the pattern
 
-  # create a model
-  if opts.model:
-    model_name = opts.model[0]
+  pattern_dict = {
+    'small'     : pattern_small,
+  }
 
-  if model_name == "singlecycle":
-    model = IntMulSingleCycleBehav( nbits )
-    model.elaborate()
-  elif model_name == "fixed":
-    model = IntMulFixedLatency( nbits )
-    model.elaborate()
-  #elif model_name == "variable":
-  #  model = IntMulVariableLatency( nbits )
-  #  model.elaborate()
+  [ src_msgs, sink_msgs ] = pattern_dict[ opts.pattern ]()
 
-  # create a simulator
+  # Instantiate and elaborate the model
+
+  model = SimHarness( impl_dict[ opts.impl ], src_msgs, sink_msgs )
+  model.elaborate()
+
+  # Create a simulator using the simulation tool
+
   sim = SimulationTool( model )
-  sim.dump_vcd( vcd_filename )
 
-  if opts.inputs:
-    operand_a = int( opts.inputs[0], 0 ) 
-    operand_b = int( opts.inputs[1], 0 )
-    test_single_vector( model, sim, operand_a, operand_b, verbose )
-    print "num multiplies = 1"
-    print "num cycles = ", total_cycle_count
-    
-  if opts.pattern:
+  # Turn on vcd dumping
 
-    pattern = opts.pattern[0]
+  if opts.dump_vcd:
+    sim.dump_vcd(opts.dump_vcd)
 
-    if opts.nrange:
-      nrange = opts.nrange[0]      
+  # Reset the simulator
 
-    if not ( pattern == 'uniform' or pattern == 'random' ):
-      print "Pattern can only be uniform or random!!!"
-      sys.exit()
+  sim.reset()
 
-    elif pattern == 'uniform':
-      for num in range( nrange ):  
-        operand_a = num
-        operand_b = num + 1  
-        test_single_vector( model, sim, operand_a, operand_b, verbose )
-     
-      print "num multiplies = ", nrange 
-      print "num cycles = ", total_cycle_count
+  # Run the simulation
 
-    elif pattern == 'random':
-      for num in range( nrange ):  
-        operand_a = random.randint(0, (2**nrange)-1 )
-        operand_b = random.randint(0, (2**nrange)-1 )
-        test_single_vector( model, sim, operand_a, operand_b, verbose )
-     
-      print "num multiplies = ", nrange 
-      print "num cycles = ", total_cycle_count
+  sim.reset()
+  while not model.done():
+    if ( opts.verbose ):
+      sim.print_line_trace()
+    sim.cycle()
 
+  if ( opts.verbose ):
+    sim.print_line_trace()
+
+  # Handle stats, redirect output to standard out or a file
+
+  if opts.stats:
+
+    os = sys.stdout
+    if opts.stats != "-":
+      os = open( opts.stats, "w" )
+
+    print >>os, "num_cycles          =", sim.num_cycles
+    print >>os, "avg_cycles_per_mult =", (sim.num_cycles/float(len(src_msgs)))
+
+  # Add a couple extra ticks so that the VCD dump is nicer
+
+  sim.cycle()
+  sim.cycle()
+  sim.cycle()
 
 main()

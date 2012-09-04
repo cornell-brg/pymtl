@@ -10,4 +10,5 @@
 
 from IntMulBL           import IntMulBL
 from IntMulIterFixedLat import IntMulIterFixedLat
+from IntMulIterVarLat   import IntMulIterVarLat
 

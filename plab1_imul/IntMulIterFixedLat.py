@@ -1,5 +1,5 @@
 #=========================================================================
-# Lab 1 - Fixed Latency Iterative Integer Multiplier Unit
+# Lab 1 - Iterative Fixed Latency Integer Multiplier Unit
 #=========================================================================
 
 from pymtl import *
@@ -244,28 +244,36 @@ class IntMulIterFixedLatCtrl( Model ):
   @combinational
   def state_transitions( s ):
 
-    current_state = s.state.out.value
-    next_state    = s.state.out.value
+    # current_state = s.state.out.value[:]
 
     # Transistions out of IDLE state
 
-    if ( current_state == s.STATE_IDLE ):
+    if ( s.state.out.value == s.STATE_IDLE ):
+      print "in IDLE s.in_val.value=", s.in_val.value
       if ( s.in_val.value and s.in_rdy.value ):
-        next_state = s.STATE_CALC
+        s.state.in_.value = s.STATE_CALC
+      else:
+        s.state.in_.value = s.state.out.value
 
     # Transistions out of CALC state
 
-    if ( current_state == s.STATE_CALC ):
+    if ( s.state.out.value == s.STATE_CALC ):
+      print "in CALC s.in_val.value=", s.in_val.value
       if s.counter.out.value == 0:
-        next_state = s.STATE_DONE
+        s.state.in_.value = s.STATE_DONE
+      else:
+        s.state.in_.value = s.state.out.value
 
     # Transistions out of DONE state
 
-    if ( current_state == s.STATE_DONE ):
+    if ( s.state.out.value == s.STATE_DONE ):
+      print "in DONE"
       if ( s.out_val.value and s.out_rdy.value ):
-        next_state = s.STATE_IDLE
+        s.state.in_.value = s.STATE_IDLE
+      else:
+        s.state.in_.value = s.state.out.value
 
-    s.state.in_.value = next_state
+    #s.state.in_.value = next_state[:]
 
   #-----------------------------------------------------------------------
   # State outputs
@@ -274,11 +282,11 @@ class IntMulIterFixedLatCtrl( Model ):
   @combinational
   def state_outputs( s ):
 
-    current_state = s.state.out.value
+    #s.state.out.value = s.state.out.value
 
     # In IDLE state we simply wait for inputs to arrive and latch them in
 
-    if current_state == s.STATE_IDLE:
+    if s.state.out.value == s.STATE_IDLE:
 
       s.in_rdy.value          = 1
       s.out_val.value         = 0
@@ -293,7 +301,7 @@ class IntMulIterFixedLatCtrl( Model ):
 
     # In CALC state we iteratively add/shift to caculate mult
 
-    elif current_state == s.STATE_CALC:
+    elif s.state.out.value == s.STATE_CALC:
 
       s.in_rdy.value          = 0
       s.out_val.value         = 0
@@ -309,7 +317,7 @@ class IntMulIterFixedLatCtrl( Model ):
     # In DONE state we choose whether to use the unsigned or signed
     # version of the output and wait for the output transaction to occur
 
-    elif current_state == s.STATE_DONE:
+    elif s.state.out.value == s.STATE_DONE:
 
       s.in_rdy.value          = 0
       s.out_val.value         = 1
