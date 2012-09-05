@@ -83,6 +83,6 @@ class IntMulBL (Model):
         self.out_val.value, self.out_rdy.value )
 
     return "{} ({} {}) {}" \
-        .format( in_str, Bits(32,self.buf_a),
-                 Bits(32,self.buf_b), out_str )
+        .format( in_str, Bits(32,self.buf_a,trunc=True),
+                 Bits(32,self.buf_b,trunc=True), out_str )
 

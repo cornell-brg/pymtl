@@ -12,11 +12,12 @@
 #                       var-lat   : RTL variable-latency model
 #
 #  --pattern <pattern> Choose multiply pattern (default small)
-#                       small  : stream of small operands
-#                       large  : stream of large operands
-#                       lomask : stream with low bits masked off
-#                       himask : stream with high bits masked off
-#                       sparse : stream with random bits masked off
+#                       small    : stream of small operands
+#                       large    : stream of large operands
+#                       lomask   : stream with low bits masked off
+#                       himask   : stream with high bits masked off
+#                       lohimask : stream with low & high bits masked off
+#                       sparse   : stream with random bits masked off
 #
 #  --dump-vcd          Dump vcd to dump.vcd
 #  --dump-vcd <fname>  Dump vcd to given file name <fname>
@@ -45,6 +46,9 @@ from IntMulBL           import IntMulBL
 from IntMulIterFixedLat import IntMulIterFixedLat
 from IntMulIterVarLat   import IntMulIterVarLat
 
+# Fix the random seed so results are reproducible
+random.seed(0xdeadbeef)
+
 #-------------------------------------------------------------------------
 # Command line processing
 #-------------------------------------------------------------------------
@@ -69,10 +73,10 @@ def parse_cmdline():
   # Additional command line arguments for the simulator
 
   p.add_argument( "--impl", default="bl",
-                  choices=["bl","fixed-lat","var-lat"] )
+    choices=["bl","fixed-lat","var-lat"] )
 
   p.add_argument( "--pattern", default="small",
-                  choices=["small","large","lomask","himask","sparse"] )
+    choices=["small","large","lomask","himask","lohimask","sparse"] )
 
   p.add_argument( "--dump-vcd", nargs='?', default=False, const="dump.vcd" )
   p.add_argument( "--stats",    nargs='?', default=False, const="-" )
@@ -111,6 +115,8 @@ class SimHarness (Model):
 # Patterns
 #-------------------------------------------------------------------------------
 
+# Random small numbers
+
 def pattern_small():
 
   src_msgs  = []
@@ -120,6 +126,134 @@ def pattern_small():
 
     a = Bits( 32, random.randint(0,100) )
     b = Bits( 32, random.randint(0,100) )
+    src_msgs.append( concat([ a, b ]) )
+
+    sink_msgs.append( Bits( 32, a.int * b.int, trunc=True ) )
+
+  return [ src_msgs, sink_msgs ]
+
+# Random large numbers
+
+def pattern_large():
+
+  src_msgs  = []
+  sink_msgs = []
+
+  for i in xrange(100):
+
+    a = Bits( 32, random.randint(0,2**32-1) )
+    b = Bits( 32, random.randint(0,2**32-1) )
+
+    src_msgs.append( concat([ a, b ]) )
+
+    sink_msgs.append( Bits( 32, a.int * b.int, trunc=True ) )
+
+  return [ src_msgs, sink_msgs ]
+
+# Random big numbers with random number of low bits masked off
+
+def pattern_lomask():
+
+  src_msgs  = []
+  sink_msgs = []
+
+  for i in xrange(100):
+
+    num_bits_to_mask = random.randint(0,32)
+    mask = Bits( 32, ~((1 << num_bits_to_mask) - 1), trunc=True )
+
+    a = Bits( 32, random.randint(0,2**32-1) ) & mask
+
+    num_bits_to_mask = random.randint(0,32)
+    mask = Bits( 32, ~((1 << num_bits_to_mask) - 1), trunc=True )
+
+    b = Bits( 32, random.randint(0,2**32-1) ) & mask
+
+    src_msgs.append( concat([ a, b ]) )
+
+    sink_msgs.append( Bits( 32, a.int * b.int, trunc=True ) )
+
+  return [ src_msgs, sink_msgs ]
+
+# Random big numbers with random number of high bits masked off
+
+def pattern_himask():
+
+  src_msgs  = []
+  sink_msgs = []
+
+  for i in xrange(100):
+
+    num_bits_to_mask = random.randint(0,32)
+    mask = Bits( 32, (1 << num_bits_to_mask) - 1, trunc=True )
+
+    a = Bits( 32, random.randint(0,2**32-1) ) & mask
+
+    num_bits_to_mask = random.randint(0,32)
+    mask = Bits( 32, (1 << num_bits_to_mask) - 1, trunc=True )
+
+    b = Bits( 32, random.randint(0,2**32-1) ) & mask
+
+    src_msgs.append( concat([ a, b ]) )
+
+    sink_msgs.append( Bits( 32, a.int * b.int, trunc=True ) )
+
+  return [ src_msgs, sink_msgs ]
+
+# Random big numbers with random number of low/high bits masked off
+
+def pattern_lohimask():
+
+  src_msgs  = []
+  sink_msgs = []
+
+  for i in xrange(100):
+
+    num_bits_to_mask = random.randint(0,32)
+    hi_mask = Bits( 32, (1 << num_bits_to_mask) - 1, trunc=True )
+
+    num_bits_to_mask = random.randint(0,32-num_bits_to_mask)
+    lo_mask = Bits( 32, ~((1 << num_bits_to_mask) - 1), trunc=True )
+
+    a = Bits( 32, random.randint(0,2**32-1) ) & hi_mask & lo_mask
+
+    num_bits_to_mask = random.randint(0,32)
+    hi_mask = Bits( 32, (1 << num_bits_to_mask) - 1, trunc=True )
+
+    num_bits_to_mask = random.randint(0,32-num_bits_to_mask)
+    lo_mask = Bits( 32, ~((1 << num_bits_to_mask) - 1), trunc=True )
+
+    b = Bits( 32, random.randint(0,2**32-1) ) & hi_mask & lo_mask
+
+    src_msgs.append( concat([ a, b ]) )
+
+    sink_msgs.append( Bits( 32, a.int * b.int, trunc=True ) )
+
+  return [ src_msgs, sink_msgs ]
+
+# Random big numbers with random number bits masked off
+
+def pattern_sparse():
+
+  src_msgs  = []
+  sink_msgs = []
+
+  for i in xrange(100):
+
+    a = Bits( 32, random.randint(0,2**32-1) )
+
+    for i in xrange(32):
+      is_masked = random.randint(0,1)
+      if is_masked:
+        a = a & Bits( 32, (~(1 << i)), trunc=True )
+
+    b = Bits( 32, random.randint(0,2**32-1) )
+
+    for i in xrange(32):
+      is_masked = random.randint(0,1)
+      if is_masked:
+        b = b & Bits( 32, (~(1 << i)), trunc=True )
+
     src_msgs.append( concat([ a, b ]) )
 
     sink_msgs.append( Bits( 32, a.int * b.int, trunc=True ) )
@@ -145,6 +279,11 @@ def main():
 
   pattern_dict = {
     'small'     : pattern_small,
+    'large'     : pattern_large,
+    'lomask'    : pattern_lomask,
+    'himask'    : pattern_himask,
+    'lohimask'  : pattern_lohimask,
+    'sparse'    : pattern_sparse,
   }
 
   [ src_msgs, sink_msgs ] = pattern_dict[ opts.pattern ]()

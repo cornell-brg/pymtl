@@ -8,6 +8,9 @@ import random
 
 from IntMulBL import IntMulBL
 
+# Fix the random seed so results are reproducible
+random.seed(0xdeadbeef)
+
 # Helper function to create 32b Bits objects
 
 def B( num ):
