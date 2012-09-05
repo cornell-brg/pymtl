@@ -5,7 +5,7 @@
 from pymtl import *
 import pmlib
 
-# Define datapath and control models here
+# Define datapath and control unit models here
 
 class IntMulIterVarLat( Model ):
 
@@ -46,12 +46,12 @@ class IntMulIterVarLat( Model ):
       pmlib.valrdy.valrdy_to_str( self.out_msg.value,
         self.out_val.value, self.out_rdy.value )
 
-    line_trace_str = "?"
-
     # If you would like poke into your design and add extra line trace
     # debugging information to the line_trace_str string. Ensure that the
     # line trace string always has the same fixed width every cycle to
     # create well-structured line traces
+
+    line_trace_str = "?"
 
     return "{} ({}) {}" \
         .format( in_str, line_trace_str, out_str )

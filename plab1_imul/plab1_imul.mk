@@ -83,3 +83,17 @@ plab1-imul-var-lat-stats : $(plab1_imul_var_lat_stats)
 
 plab1_imul_junk += $(plab1_imul_var_lat_stats)
 
+#-------------------------------------------------------------------------
+# Rules to generate harness
+#-------------------------------------------------------------------------
+
+plab1-imul-harness :
+	$(scripts_dir)/gen-harness --verbose \
+    ece4750-lab1-imul \
+    $(src_dir) \
+    $(src_dir)/plab1_imul/plab1-imul-gen-harness-cfg
+
+.PHONY: plab1-imul-harness
+
+plab1_imul_junk += ece4750-lab1-imul ece4750-lab1-imul.tar.gz
+

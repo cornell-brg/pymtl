@@ -5,6 +5,10 @@
 from pymtl import *
 import pmlib
 
+# Define datapath and control unit models here
+
+#--- gen-harness : begin cut ---------------------------------------------
+
 # Constants
 
 A_MUX_SEL_NBITS      = 1
@@ -416,6 +420,8 @@ class IntMulIterFixedLatCtrl( Model ):
   def extra_logic( s ):
     s.sign_bit.in_.value = s.in_msg_a_msb.value ^ s.in_msg_b_msb.value
 
+#--- gen-harness : end cut ---------------------------------------------
+
 #=========================================================================
 # Iterative Fixed Latency Integer Multiplier
 #=========================================================================
@@ -435,6 +441,21 @@ class IntMulIterFixedLat( Model ):
     s.out_msg = OutPort (32)
     s.out_val = OutPort (1 )
     s.out_rdy = InPort  (1 )
+
+    #--- gen-harness : begin insert --------------------------------------
+    #
+    # # Instantiate datapath and control models and connect here and then
+    # # connect them together. As a place holder, for now we simply pass
+    # # input operand A through to the output, which obviously is not
+    # # correct.
+    #
+    # connect( s.in_msg[0:32], s.out_msg )
+    # connect( s.in_val,       s.out_val )
+    # connect( s.in_rdy,       s.out_rdy )
+    #
+    #--- gen-harness : end insert ----------------------------------------
+
+    #--- gen-harness : begin cut -----------------------------------------
 
     #---------------------------------------------------------------------
     # Static elaboration
@@ -460,6 +481,8 @@ class IntMulIterFixedLat( Model ):
 
     connect_auto( s.dpath, s.ctrl )
 
+    #--- gen-harness : end cut -------------------------------------------
+
   #-----------------------------------------------------------------------
   # Line tracing
   #-----------------------------------------------------------------------
@@ -474,19 +497,32 @@ class IntMulIterFixedLat( Model ):
       pmlib.valrdy.valrdy_to_str( self.out_msg.value,
         self.out_val.value, self.out_rdy.value )
 
-    state_str = "?"
-    if self.ctrl.state.out.value == self.ctrl.STATE_IDLE:
-      state_str = "I"
-    if self.ctrl.state.out.value == self.ctrl.STATE_SETUP:
-      state_str = "S"
-    if self.ctrl.state.out.value == self.ctrl.STATE_CALC:
-      state_str = "C"
-    if self.ctrl.state.out.value == self.ctrl.STATE_DONE:
-      state_str = "D"
+    # If you would like poke into your design and add extra line trace
+    # debugging information to the line_trace_str string. Ensure that the
+    # line trace string always has the same fixed width every cycle to
+    # create well-structured line traces
 
-    return "{} ({} {} {} {}) {}" \
-        .format( in_str, self.dpath.a_reg.out.value,
+    line_trace_str = "?"
+
+    #--- gen-harness : begin cut -----------------------------------------
+
+    line_trace_str += "{} {} {} {}" \
+        .format( self.dpath.a_reg.out.value,
+                 self.dpath.a_reg.out.value,
                  self.dpath.b_reg.out.value,
-                 self.dpath.result_reg.out.value,
-                 state_str, out_str )
+                 self.dpath.result_reg.out.value )
+
+    if self.ctrl.state.out.value == self.ctrl.STATE_IDLE:
+      line_trace_str = "I"
+    if self.ctrl.state.out.value == self.ctrl.STATE_SETUP:
+      line_trace_str = "S"
+    if self.ctrl.state.out.value == self.ctrl.STATE_CALC:
+      line_trace_str = "C"
+    if self.ctrl.state.out.value == self.ctrl.STATE_DONE:
+      line_trace_str = "D"
+
+    #--- gen-harness : end cut -------------------------------------------
+
+    return "{} ({}) {}" \
+        .format( in_str, line_trace_str, out_str )
 
