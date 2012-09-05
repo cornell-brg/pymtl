@@ -17,3 +17,69 @@ plab1_imul_test_srcs = \
 plab1_imul_prog_srcs = \
   plab1-imul-sim \
 
+#-------------------------------------------------------------------------
+# Patterns to use for evaluation
+#-------------------------------------------------------------------------
+
+plab1_imul_patterns = \
+  small \
+  large \
+  lomask \
+  himask \
+  lohimask \
+  sparse \
+
+#-------------------------------------------------------------------------
+# Rules to run simulations for fixed latency multiplier
+#-------------------------------------------------------------------------
+
+plab1_imul_fixed_lat_stats = \
+  $(patsubst %, plab1-imul-fixed-lat-%.stats, $(plab1_imul_patterns))
+
+# The . in front of the simulator is because we use a trick to deal with
+# the fact that the simulator has the same name in the build directory as
+# it does in the source directory.
+
+$(plab1_imul_fixed_lat_stats) : plab1-imul-fixed-lat-%.stats : .plab1-imul-sim
+	./plab1-imul-sim --impl fixed-lat --pattern $* --stats $@
+
+# We declare these as phony to always force rerunning sims
+
+.PHONY: $(plab1_imul_fixed_lat_stats)
+
+# Target to run all of the simulations
+
+plab1-imul-fixed-lat-stats : $(plab1_imul_fixed_lat_stats)
+	grep num_cycles *.stats | column -t
+
+.PHONY: plab1-imul-fixed-lat-stats
+
+plab1_imul_junk += $(plab1_imul_fixed_lat_stats)
+
+#-------------------------------------------------------------------------
+# Rules to run simulations for variable latency multiplier
+#-------------------------------------------------------------------------
+
+plab1_imul_var_lat_stats = \
+  $(patsubst %, plab1-imul-var-lat-%.stats, $(plab1_imul_patterns))
+
+# The . in front of the simulator is because we use a trick to deal with
+# the fact that the simulator has the same name in the build directory as
+# it does in the source directory.
+
+$(plab1_imul_var_lat_stats) : plab1-imul-var-lat-%.stats : .plab1-imul-sim
+	./plab1-imul-sim --impl var-lat --pattern $* --stats $@
+
+# We declare these as phony to always force rerunning sims
+
+.PHONY: $(plab1_imul_var_lat_stats)
+
+# Target to run all of the simulations
+
+plab1-imul-var-lat-stats : $(plab1_imul_var_lat_stats)
+	grep num_cycles *.stats | column -t
+
+.PHONY: plab1-imul-var-lat-stats
+
+plab1_imul_junk += $(plab1_imul_var_lat_stats)
+
