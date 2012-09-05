@@ -78,7 +78,9 @@ def parse_cmdline():
   p.add_argument( "--pattern", default="small",
     choices=["small","large","lomask","himask","lohimask","sparse"] )
 
-  p.add_argument( "--dump-vcd", nargs='?', default=False, const="dump.vcd" )
+  p.add_argument( "--dump-vcd", nargs='?',
+                  default=False, const="dump.vcd" )
+
   p.add_argument( "--stats",    nargs='?', default=False, const="-" )
 
   opts = p.parse_args()
@@ -310,11 +312,11 @@ def main():
 
   sim.reset()
   while not model.done():
-    if ( opts.verbose ):
+    if opts.verbose:
       sim.print_line_trace()
     sim.cycle()
 
-  if ( opts.verbose ):
+  if opts.verbose:
     sim.print_line_trace()
 
   # Handle stats, redirect output to standard out or a file
