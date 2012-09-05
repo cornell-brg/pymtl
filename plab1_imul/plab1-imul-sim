@@ -122,7 +122,7 @@ def pattern_small():
   src_msgs  = []
   sink_msgs = []
 
-  for i in xrange(100):
+  for i in xrange(50):
 
     a = Bits( 32, random.randint(0,100) )
     b = Bits( 32, random.randint(0,100) )
@@ -139,7 +139,7 @@ def pattern_large():
   src_msgs  = []
   sink_msgs = []
 
-  for i in xrange(100):
+  for i in xrange(50):
 
     a = Bits( 32, random.randint(0,2**32-1) )
     b = Bits( 32, random.randint(0,2**32-1) )
@@ -157,7 +157,7 @@ def pattern_lomask():
   src_msgs  = []
   sink_msgs = []
 
-  for i in xrange(100):
+  for i in xrange(50):
 
     num_bits_to_mask = random.randint(0,32)
     mask = Bits( 32, ~((1 << num_bits_to_mask) - 1), trunc=True )
@@ -182,7 +182,7 @@ def pattern_himask():
   src_msgs  = []
   sink_msgs = []
 
-  for i in xrange(100):
+  for i in xrange(50):
 
     num_bits_to_mask = random.randint(0,32)
     mask = Bits( 32, (1 << num_bits_to_mask) - 1, trunc=True )
@@ -207,7 +207,7 @@ def pattern_lohimask():
   src_msgs  = []
   sink_msgs = []
 
-  for i in xrange(100):
+  for i in xrange(50):
 
     num_bits_to_mask = random.randint(0,32)
     hi_mask = Bits( 32, (1 << num_bits_to_mask) - 1, trunc=True )
@@ -238,7 +238,7 @@ def pattern_sparse():
   src_msgs  = []
   sink_msgs = []
 
-  for i in xrange(100):
+  for i in xrange(50):
 
     a = Bits( 32, random.randint(0,2**32-1) )
 

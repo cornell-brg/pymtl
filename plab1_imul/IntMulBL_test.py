@@ -164,6 +164,7 @@ test_msgs_large_pp = [
   concat([ B( 0x0bcd0000 ), B( 0x0000abcd ) ]), B( 0x62290000 ),
   concat([ B( 0x0fff0000 ), B( 0x0000ffff ) ]), B( 0xf0010000 ),
   concat([ B( 0x0fff0000 ), B( 0x0fff0000 ) ]), B( 0x00000000 ),
+  concat([ B( 0x04e5f14d ), B( 0x7839d4fc ) ]), B( 0x10524bcc ),
 ]
 
 test_msgs_all.extend( test_msgs_large_pp )
@@ -214,7 +215,7 @@ def test_delay10x5( dump_vcd ):
 
 test_msgs_random = []
 
-for i in xrange(100):
+for i in xrange(50):
 
   # Create two random numbers
 

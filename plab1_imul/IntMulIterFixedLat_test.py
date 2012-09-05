@@ -79,7 +79,7 @@ from IntMulBL_test import test_msgs_all
 
 def test_delay5x10( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterFixedLat_test_delay50x50.vcd",
-                 IntMulBL, 50, 50, test_msgs_all )
+                 IntMulIterFixedLat, 50, 50, test_msgs_all )
 
 #-------------------------------------------------------------------------
 # IntMulIterFixedLat random testing
