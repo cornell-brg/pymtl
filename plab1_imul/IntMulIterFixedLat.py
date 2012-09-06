@@ -298,7 +298,7 @@ class IntMulIterFixedLatCtrl( Model ):
 
     s.state    = pmlib.regs.RegRst( s.STATE_NBITS, reset_value = s.STATE_IDLE )
     s.sign_bit = pmlib.regs.RegEnRst( 1, reset_value = 0 )
-    s.counter  = pmlib.regs.RegRst( 6, reset_value = 32 )
+    s.counter  = pmlib.regs.RegRst( 6, reset_value = 31 )
 
   #-----------------------------------------------------------------------
   # State transitions
@@ -357,7 +357,7 @@ class IntMulIterFixedLatCtrl( Model ):
       s.b_mux_sel.value       = B_MUX_SEL_X
       s.result_mux_sel.value  = RESULT_MUX_SEL_X
       s.sign_mux_sel.value    = SIGN_MUX_SEL_X
-      s.counter.in_.value     = 32
+      s.counter.in_.value     = 31
 
     # In SETUP state we prepare the operands for processing
 
@@ -372,7 +372,7 @@ class IntMulIterFixedLatCtrl( Model ):
       s.b_mux_sel.value       = B_MUX_SEL_SETUP
       s.result_mux_sel.value  = RESULT_MUX_SEL_SETUP
       s.sign_mux_sel.value    = SIGN_MUX_SEL_X
-      s.counter.in_.value     = 32
+      s.counter.in_.value     = 31
 
     # In CALC state we iteratively add/shift to caculate mult
 
@@ -408,7 +408,7 @@ class IntMulIterFixedLatCtrl( Model ):
       else:
         s.sign_mux_sel.value = SIGN_MUX_SEL_RESULT
 
-      s.counter.in_.value     = 32
+      s.counter.in_.value     = 31
 
   #-----------------------------------------------------------------------
   # Extra logic
