@@ -114,12 +114,86 @@ def test_random_delay5x10( dump_vcd ):
 # critically about what each test really tests. Feel free to add extra
 # test cases or just put all your tests here in this one test case.
 
-test_msgs_var_lat = [
+#-------------------------------------------------------------------------
+# IntMulIterVarLat trailing zores (TZ) testing
+#-------------------------------------------------------------------------
+
+test_msgs_var_lat_tz = [
   #           operand A        operand B           result
+  concat([ B( 0x00000002 ), B( 0x00000000 ) ]), B( 0x00000000 ),
+  concat([ B( 0xffffffff ), B( 0x00000000 ) ]), B( 0x00000000 ),
+  concat([ B( 0x00000002 ), B( 0x00000001 ) ]), B( 0x00000002 ),
+  concat([ B( 0xffffffff ), B( 0x00000001 ) ]), B( 0xffffffff ),
   concat([ B( 0x00000002 ), B( 0x00000002 ) ]), B( 0x00000004 ),
+  concat([ B( 0xffffffff ), B( 0x00000002 ) ]), B( 0xfffffffe ),
+  concat([ B( 0x00000002 ), B( 0x00000003 ) ]), B( 0x00000006 ),
+  concat([ B( 0xffffffff ), B( 0x00000003 ) ]), B( 0xfffffffd ),
+  concat([ B( 0x00000002 ), B( 0x00000004 ) ]), B( 0x00000008 ),
+  concat([ B( 0xffffffff ), B( 0x00000004 ) ]), B( 0xfffffffc ),
+  concat([ B( 0x00000002 ), B( 0x00000005 ) ]), B( 0x0000000a ),
+  concat([ B( 0xffffffff ), B( 0x00000005 ) ]), B( 0xfffffffb ),
+  concat([ B( 0x00000002 ), B( 0x00000007 ) ]), B( 0x0000000e ),
+  concat([ B( 0xffffffff ), B( 0x00000007 ) ]), B( 0xfffffff9 ),
+  concat([ B( 0x00000002 ), B( 0x0000000f ) ]), B( 0x0000001e ),
+  concat([ B( 0xffffffff ), B( 0x0000000f ) ]), B( 0xfffffff1 ),
+  concat([ B( 0x00000002 ), B( 0x000000ff ) ]), B( 0x000001fe ),
+  concat([ B( 0xffffffff ), B( 0x000000ff ) ]), B( 0xffffff01 ),
+  concat([ B( 0x00000002 ), B( 0x0000ffff ) ]), B( 0x0001fffe ),
+  concat([ B( 0xffffffff ), B( 0x0000ffff ) ]), B( 0xffff0001 ),
+  concat([ B( 0x00000002 ), B( 0x3fffffff ) ]), B( 0x7ffffffe ),
+  concat([ B( 0xffffffff ), B( 0x3fffffff ) ]), B( 0xC0000001 ),
+  concat([ B( 0x00000002 ), B( 0x7fffffff ) ]), B( 0xfffffffe ),
+  concat([ B( 0xffffffff ), B( 0x7fffffff ) ]), B( 0x80000001 ),
+  concat([ B( 0x00000002 ), B( 0x7aaaaaaa ) ]), B( 0xf5555554 ),
+  concat([ B( 0xffffffff ), B( 0x7aaaaaaa ) ]), B( 0x85555556 ),
+  concat([ B( 0x00000002 ), B( 0xffffffff ) ]), B( 0xfffffffe ),
+  concat([ B( 0xffffffff ), B( 0xffffffff ) ]), B( 0x00000001 ),
 ]
 
 def test_var_lat( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_var_lat )
+  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_tz.vcd",
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_tz )
 
+def test_var_lat_delay5x10( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_tz_delay5x10.vcd",
+                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_tz )
+
+#-------------------------------------------------------------------------
+# IntMulIterVarLat leading zores (LZ) testing
+#-------------------------------------------------------------------------
+
+test_msgs_var_lat_lz = [
+  #           operand A        operand B           result
+  concat([ B( 0x00000002 ), B( 0xfffffffe ) ]), B( 0xfffffffc ),
+  concat([ B( 0xffffffff ), B( 0xfffffffe ) ]), B( 0x00000002 ),
+  concat([ B( 0x00000002 ), B( 0xfffffffc ) ]), B( 0xfffffff8 ),
+  concat([ B( 0xffffffff ), B( 0xfffffffc ) ]), B( 0x00000004 ),
+  concat([ B( 0x00000002 ), B( 0xfffffff8 ) ]), B( 0xfffffff0 ),
+  concat([ B( 0xffffffff ), B( 0xfffffff8 ) ]), B( 0x00000008 ),
+  concat([ B( 0x00000002 ), B( 0xfffffff0 ) ]), B( 0xffffffe0 ),
+  concat([ B( 0xffffffff ), B( 0xfffffff0 ) ]), B( 0x00000010 ),
+  concat([ B( 0x00000002 ), B( 0xffffff00 ) ]), B( 0xfffffe00 ),
+  concat([ B( 0xffffffff ), B( 0xffffff00 ) ]), B( 0x00000100 ),
+  concat([ B( 0x00000002 ), B( 0xff00ff00 ) ]), B( 0xfe01fe00 ),
+  concat([ B( 0xffffffff ), B( 0xff00ff00 ) ]), B( 0x00ff0100 ),
+  concat([ B( 0x00000002 ), B( 0xff000000 ) ]), B( 0xfe000000 ),
+  concat([ B( 0xffffffff ), B( 0xff000000 ) ]), B( 0x01000000 ),
+  concat([ B( 0x00000002 ), B( 0x80000000 ) ]), B( 0x00000000 ),
+  concat([ B( 0xffffffff ), B( 0x80000000 ) ]), B( 0x80000000 ),
+  concat([ B( 0x00000002 ), B( 0x80000001 ) ]), B( 0x00000002 ),
+  concat([ B( 0xffffffff ), B( 0x80000001 ) ]), B( 0x7fffffff ),
+  concat([ B( 0x00000002 ), B( 0x80010001 ) ]), B( 0x00020002 ),
+  concat([ B( 0xffffffff ), B( 0x80010001 ) ]), B( 0x7ffeffff ),
+  concat([ B( 0x00000002 ), B( 0xaaaaaaaa ) ]), B( 0x55555554 ),
+  concat([ B( 0xffffffff ), B( 0xaaaaaaaa ) ]), B( 0x55555556 ),
+  concat([ B( 0x00000002 ), B( 0x99999999 ) ]), B( 0x33333332 ),
+  concat([ B( 0xffffffff ), B( 0x99999999 ) ]), B( 0x66666667 ),
+]
+
+def test_var_lat( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lz.vcd",
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_lz )
+
+def test_var_lat_delay5x10( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lz_delay5x10.vcd",
+                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_lz )

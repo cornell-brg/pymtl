@@ -437,7 +437,7 @@ class IntMulIterVarLatCtrl( Model ):
   def extra_logic( s ):
     s.sign_bit.in_.value = s.in_msg_a_msb.value ^ s.in_msg_b_msb.value
     
-    # Directly connect shift amount to B's number leading zeros
+    # Assign shift amount to B's number leading zeros but at least 1
     
     s.shamt.value = s.b_leading_zero.value if s.b_leading_zero.value > 0 else 1
 
