@@ -4,6 +4,7 @@
 
 from pymtl import *
 import pmlib
+from bitscount import *
 
 # Define datapath and control unit models here
 
@@ -67,6 +68,7 @@ class IntMulIterVarLatDpath (Model):
     s.in_msg_b_msb   = OutPort (1)
     s.b_reg_lsb      = OutPort (1)
     s.b_equ_zero     = OutPort (1)
+    s.b_num_zero     = OutPort (6)
 
     #---------------------------------------------------------------------
     # Combinational logic before input registers
@@ -289,6 +291,7 @@ class IntMulIterVarLatCtrl( Model ):
     s.in_msg_b_msb   = InPort  (1)
     s.b_reg_lsb      = InPort  (1)
     s.b_equ_zero     = InPort  (1)
+    s.b_num_zero     = InPort  (6)
 
     # Directly connect least significant bit of the B register to the mux
     # select for the add mux. Careful, because we are exploiting a
@@ -306,7 +309,6 @@ class IntMulIterVarLatCtrl( Model ):
 
     s.state    = pmlib.regs.RegRst( s.STATE_NBITS, reset_value = s.STATE_IDLE )
     s.sign_bit = pmlib.regs.RegEnRst( 1, reset_value = 0 )
-    s.counter  = pmlib.regs.RegRst( 6, reset_value = 31 )
 
   #-----------------------------------------------------------------------
   # State transitions
@@ -332,7 +334,7 @@ class IntMulIterVarLatCtrl( Model ):
     # Transistions out of CALC state
 
     if ( s.state.out.value == s.STATE_CALC ):
-      if ( s.counter.out.value == 0 or s.b_equ_zero.value == 1 ):
+      if ( s.b_equ_zero.value == 1 ):
         next_state = s.STATE_DONE
 
     # Transistions out of DONE state
@@ -365,7 +367,6 @@ class IntMulIterVarLatCtrl( Model ):
       s.b_mux_sel.value       = B_MUX_SEL_X
       s.result_mux_sel.value  = RESULT_MUX_SEL_X
       s.sign_mux_sel.value    = SIGN_MUX_SEL_X
-      s.counter.in_.value     = 31
 
     # In SETUP state we prepare the operands for processing
 
@@ -380,7 +381,6 @@ class IntMulIterVarLatCtrl( Model ):
       s.b_mux_sel.value       = B_MUX_SEL_SETUP
       s.result_mux_sel.value  = RESULT_MUX_SEL_SETUP
       s.sign_mux_sel.value    = SIGN_MUX_SEL_X
-      s.counter.in_.value     = 31
 
     # In CALC state we iteratively add/shift to caculate mult
 
@@ -395,7 +395,6 @@ class IntMulIterVarLatCtrl( Model ):
       s.b_mux_sel.value       = B_MUX_SEL_CALC
       s.result_mux_sel.value  = RESULT_MUX_SEL_CALC
       s.sign_mux_sel.value    = SIGN_MUX_SEL_X
-      s.counter.in_.value     = s.counter.out.value - 1
 
     # In DONE state we choose whether to use the unsigned or signed
     # version of the output and wait for the output transaction to occur
@@ -415,8 +414,6 @@ class IntMulIterVarLatCtrl( Model ):
         s.sign_mux_sel.value = SIGN_MUX_SEL_SIGNED
       else:
         s.sign_mux_sel.value = SIGN_MUX_SEL_RESULT
-
-      s.counter.in_.value     = 31
 
   #-----------------------------------------------------------------------
   # Extra logic
