@@ -61,6 +61,7 @@ class IntMulIterVarLatDpath (Model):
     s.result_mux_sel = InPort  (RESULT_MUX_SEL_NBITS)
     s.add_mux_sel    = InPort  (ADD_MUX_SEL_NBITS)
     s.sign_mux_sel   = InPort  (SIGN_MUX_SEL_NBITS)
+    s.shamt          = InPort  (6)
 
     # Status signals (dpath -> ctrl)
 
@@ -68,7 +69,7 @@ class IntMulIterVarLatDpath (Model):
     s.in_msg_b_msb   = OutPort (1)
     s.b_reg_lsb      = OutPort (1)
     s.b_equ_zero     = OutPort (1)
-    s.b_num_zero     = OutPort (6)
+    s.b_leading_zero = OutPort (6)
 
     #---------------------------------------------------------------------
     # Combinational logic before input registers
@@ -184,10 +185,10 @@ class IntMulIterVarLatDpath (Model):
 
     # A shifter
 
-    s.a_shift = m = pmlib.arith.LeftLogicalShifter(64)
+    s.a_shift = m = pmlib.arith.LeftLogicalShifter(64,6)
     connect({
       m.in_   : s.a_reg.out,
-      m.shamt : 1,
+      m.shamt : s.shamt,
     })
 
     connect( s.a_shift.out, s.a_shift_out )
@@ -202,10 +203,10 @@ class IntMulIterVarLatDpath (Model):
 
     # B shifter
 
-    s.b_shift = m = pmlib.arith.RightLogicalShifter(32)
+    s.b_shift = m = pmlib.arith.RightLogicalShifter(32,6)
     connect({
       m.in_   : s.b_reg.out,
-      m.shamt : 1,
+      m.shamt : s.shamt,
     })
 
     connect( s.b_shift.out, s.b_shift_out )
@@ -216,6 +217,16 @@ class IntMulIterVarLatDpath (Model):
     connect({
       m.in_   : s.b_reg.out,
       m.out   : s.b_equ_zero,
+    })
+
+    # B trailing zero counter
+    # Number of consecutive zeros in the LSB and is considered the 
+    # leading zeros
+    
+    s.b_trailzero = m = TrailingZeroCounter()
+    connect({
+      m.in_   : s.b_reg.out,
+      m.out   : s.b_leading_zero,
     })
 
     #---------------------------------------------------------------------
@@ -284,6 +295,7 @@ class IntMulIterVarLatCtrl( Model ):
     s.result_mux_sel = OutPort (RESULT_MUX_SEL_NBITS)
     s.add_mux_sel    = OutPort (ADD_MUX_SEL_NBITS)
     s.sign_mux_sel   = OutPort (SIGN_MUX_SEL_NBITS)
+    s.shamt          = OutPort (6)
 
     # Status signals (dpath -> ctrl)
 
@@ -291,14 +303,14 @@ class IntMulIterVarLatCtrl( Model ):
     s.in_msg_b_msb   = InPort  (1)
     s.b_reg_lsb      = InPort  (1)
     s.b_equ_zero     = InPort  (1)
-    s.b_num_zero     = InPort  (6)
+    s.b_leading_zero = InPort  (6)
 
     # Directly connect least significant bit of the B register to the mux
     # select for the add mux. Careful, because we are exploiting a
     # specific encoding of the mux select bits!
 
     connect( s.b_reg_lsb, s.add_mux_sel )
-
+    
     # State element
 
     s.STATE_NBITS = 2
@@ -424,6 +436,11 @@ class IntMulIterVarLatCtrl( Model ):
   @combinational
   def extra_logic( s ):
     s.sign_bit.in_.value = s.in_msg_a_msb.value ^ s.in_msg_b_msb.value
+    
+    # Directly connect shift amount to B's number leading zeros
+    
+    s.shamt.value = s.b_leading_zero.value if s.b_leading_zero.value > 0 else 1
+
 
 class IntMulIterVarLat( Model ):
 
