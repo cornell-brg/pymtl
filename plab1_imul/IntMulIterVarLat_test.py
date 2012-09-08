@@ -150,11 +150,11 @@ test_msgs_var_lat_tz = [
   concat([ B( 0xffffffff ), B( 0xffffffff ) ]), B( 0x00000001 ),
 ]
 
-def test_var_lat( dump_vcd ):
+def test_var_lat_tz( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_tz.vcd",
                  IntMulIterVarLat, 0, 0, test_msgs_var_lat_tz )
 
-def test_var_lat_delay5x10( dump_vcd ):
+def test_var_lat_tz_delay5x10( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_tz_delay5x10.vcd",
                  IntMulIterVarLat, 50, 50, test_msgs_var_lat_tz )
 
@@ -190,10 +190,36 @@ test_msgs_var_lat_lz = [
   concat([ B( 0xffffffff ), B( 0x99999999 ) ]), B( 0x66666667 ),
 ]
 
-def test_var_lat( dump_vcd ):
+def test_var_lat_lz( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lz.vcd",
                  IntMulIterVarLat, 0, 0, test_msgs_var_lat_lz )
 
-def test_var_lat_delay5x10( dump_vcd ):
+def test_var_lat_lz_delay5x10( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lz_delay5x10.vcd",
                  IntMulIterVarLat, 50, 50, test_msgs_var_lat_lz )
+
+#-------------------------------------------------------------------------
+# IntMulIterVarLat input swap (IS) testing
+#-------------------------------------------------------------------------
+
+test_msgs_var_lat_is = [
+  #           operand A        operand B           result
+  concat([ B( 0x00000000 ), B( 0xffffffff ) ]), B( 0x00000000 ),
+  concat([ B( 0xffffffff ), B( 0x00000000 ) ]), B( 0x00000000 ),
+  concat([ B( 0x00000001 ), B( 0xffffffff ) ]), B( 0xffffffff ),
+  concat([ B( 0xffffffff ), B( 0x00000001 ) ]), B( 0xffffffff ),
+  concat([ B( 0x000000ff ), B( 0xffffffff ) ]), B( 0xffffff01 ),
+  concat([ B( 0xffffffff ), B( 0x000000ff ) ]), B( 0xffffff01 ),
+  concat([ B( 0x0000ffff ), B( 0xffffffff ) ]), B( 0xffff0001 ),
+  concat([ B( 0xffffffff ), B( 0x0000ffff ) ]), B( 0xffff0001 ),
+  concat([ B( 0x0000ffff ), B( 0x0001ffff ) ]), B( 0xfffd0001 ),
+  concat([ B( 0x0001ffff ), B( 0x0000ffff ) ]), B( 0xfffd0001 ),
+]
+
+def test_var_lat_is( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_is.vcd",
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_is )
+
+def test_var_lat_is_delay5x10( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_is_delay5x10.vcd",
+                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_is )

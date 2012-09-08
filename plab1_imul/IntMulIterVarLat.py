@@ -10,30 +10,34 @@ from bitscount import *
 
 # Constants
 
-A_MUX_SEL_NBITS      = 1
-A_MUX_SEL_SETUP      = 0
-A_MUX_SEL_CALC       = 1
-A_MUX_SEL_X          = 0
+IN_SWAP_MUX_SEL_NBITS  = 1
+IN_MUX_SEL_DONT_SWAP   = 0
+IN_MUX_SEL_SWAP        = 1
 
-B_MUX_SEL_NBITS      = 1
-B_MUX_SEL_SETUP      = 0
-B_MUX_SEL_CALC       = 1
-B_MUX_SEL_X          = 0
+A_MUX_SEL_NBITS        = 1
+A_MUX_SEL_SETUP        = 0
+A_MUX_SEL_CALC         = 1
+A_MUX_SEL_X            = 0
 
-RESULT_MUX_SEL_NBITS = 1
-RESULT_MUX_SEL_SETUP = 0
-RESULT_MUX_SEL_CALC  = 1
-RESULT_MUX_SEL_X     = 0
+B_MUX_SEL_NBITS        = 1
+B_MUX_SEL_SETUP        = 0
+B_MUX_SEL_CALC         = 1
+B_MUX_SEL_X            = 0
 
-ADD_MUX_SEL_NBITS    = 1
-ADD_MUX_SEL_RESULT   = 0
-ADD_MUX_SEL_ADD      = 1
-ADD_MUX_SEL_X        = 0
+RESULT_MUX_SEL_NBITS   = 1
+RESULT_MUX_SEL_SETUP   = 0
+RESULT_MUX_SEL_CALC    = 1
+RESULT_MUX_SEL_X       = 0
 
-SIGN_MUX_SEL_NBITS   = 1
-SIGN_MUX_SEL_RESULT  = 0
-SIGN_MUX_SEL_SIGNED  = 1
-SIGN_MUX_SEL_X       = 0
+ADD_MUX_SEL_NBITS      = 1
+ADD_MUX_SEL_RESULT     = 0
+ADD_MUX_SEL_ADD        = 1
+ADD_MUX_SEL_X          = 0
+
+SIGN_MUX_SEL_NBITS     = 1
+SIGN_MUX_SEL_RESULT    = 0
+SIGN_MUX_SEL_SIGNED    = 1
+SIGN_MUX_SEL_X         = 0
 
 #=========================================================================
 # Iterative Var Latency Integer Multiplier Dapapath
@@ -62,6 +66,7 @@ class IntMulIterVarLatDpath (Model):
     s.add_mux_sel    = InPort  (ADD_MUX_SEL_NBITS)
     s.sign_mux_sel   = InPort  (SIGN_MUX_SEL_NBITS)
     s.shamt          = InPort  (6)
+    s.swap_mux_sel   = InPort  (IN_SWAP_MUX_SEL_NBITS)
 
     # Status signals (dpath -> ctrl)
 
@@ -70,18 +75,7 @@ class IntMulIterVarLatDpath (Model):
     s.b_reg_lsb      = OutPort (1)
     s.b_equ_zero     = OutPort (1)
     s.b_leading_zero = OutPort (6)
-
-    #---------------------------------------------------------------------
-    # Combinational logic before input registers
-    #---------------------------------------------------------------------
-
-    # Send most significant bit of A to control unit
-
-    connect( s.in_msg_a[31:32], s.in_msg_a_msb )
-
-    # Send most significant bit of B to control unit
-
-    connect( s.in_msg_b[31:32], s.in_msg_b_msb )
+    s.b_more_one     = OutPort (1)
 
     #---------------------------------------------------------------------
     # Input registers
@@ -98,7 +92,19 @@ class IntMulIterVarLatDpath (Model):
     connect( s.in_msg_b_reg.in_, s.in_msg_b )
 
     #---------------------------------------------------------------------
-    # Combinational logic handling A input
+    # Combinational logic sending the MSBs after registered the inputs
+    #---------------------------------------------------------------------
+
+    # Send most significant bit of swaped A to control unit
+
+    connect( s.in_msg_a_reg.out[31], s.in_msg_a_msb )
+
+    # Send most significant bit of swaped B to control unit
+
+    connect( s.in_msg_b_reg.out[31], s.in_msg_b_msb )
+
+    #---------------------------------------------------------------------
+    # Unsign inputs before swap
     #---------------------------------------------------------------------
 
     # A unsign unit
@@ -106,10 +112,64 @@ class IntMulIterVarLatDpath (Model):
     s.a_unsign = pmlib.arith.UnsignUnit(32)
     connect( s.a_unsign.in_, s.in_msg_a_reg.out )
 
+    # B unsign unit
+
+    s.b_unsign = pmlib.arith.UnsignUnit(32)
+    connect( s.b_unsign.in_, s.in_msg_b_reg.out )
+
+    #---------------------------------------------------------------------
+    # Combinational logic comparing number of ones in A and B
+    #---------------------------------------------------------------------
+
+    # Count how many ones in the unsigned input A
+
+    s.in_msg_a_bits_cnt = PopCount32()
+    connect( s.in_msg_a_bits_cnt.in_, s.a_unsign.out )
+
+    # Count how many ones in the input B
+
+    s.in_msg_b_bits_cnt = PopCount32()
+    connect( s.in_msg_b_bits_cnt.in_, s.b_unsign.out )
+
+    # Compare number of ones in A and B
+
+    s.b_a_num_one_cmp = m = pmlib.arith.GtComparator(6)
+    connect({
+      m.in0    : s.in_msg_b_bits_cnt.out,
+      m.in1    : s.in_msg_a_bits_cnt.out,
+      m.out    : s.b_more_one,
+    })
+
+    #---------------------------------------------------------------------
+    # Swap muxes
+    #---------------------------------------------------------------------
+
+    # A swap mux
+    
+    s.swap_a_mux = m = pmlib.muxes.Mux2(32)
+    connect({
+      m.sel                         : s.swap_mux_sel,
+      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.a_unsign.out,
+      m.in_[ IN_MUX_SEL_SWAP ]      : s.b_unsign.out,
+    })
+
+    # B swap mux
+    
+    s.swap_b_mux = m = pmlib.muxes.Mux2(32)
+    connect({
+      m.sel                         : s.swap_mux_sel,
+      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.b_unsign.out,
+      m.in_[ IN_MUX_SEL_SWAP ]      : s.a_unsign.out,
+    })
+
+    #---------------------------------------------------------------------
+    # Combinational logic after swap
+    #---------------------------------------------------------------------
+
     # A zero extend
 
     s.a_zext = pmlib.arith.ZeroExtender(32,64)
-    connect( s.a_zext.in_, s.a_unsign.out )
+    connect( s.a_zext.in_, s.swap_a_mux.out )
 
     # A mux
 
@@ -122,15 +182,6 @@ class IntMulIterVarLatDpath (Model):
       m.in_[ A_MUX_SEL_CALC  ] : s.a_shift_out,
     })
 
-    #---------------------------------------------------------------------
-    # Combinational logic handling B input
-    #---------------------------------------------------------------------
-
-    # B unsign unit
-
-    s.b_unsign = pmlib.arith.UnsignUnit(32)
-    connect( s.b_unsign.in_, s.in_msg_b_reg.out )
-
     # B mux
 
     s.b_shift_out = Wire(32)
@@ -138,7 +189,7 @@ class IntMulIterVarLatDpath (Model):
     s.b_mux = m = pmlib.muxes.Mux2(32)
     connect({
       m.sel    : s.b_mux_sel,
-      m.in_[ B_MUX_SEL_SETUP ] : s.b_unsign.out,
+      m.in_[ B_MUX_SEL_SETUP ] : s.swap_b_mux.out,
       m.in_[ B_MUX_SEL_CALC  ] : s.b_shift_out,
     })
 
@@ -296,6 +347,7 @@ class IntMulIterVarLatCtrl( Model ):
     s.add_mux_sel    = OutPort (ADD_MUX_SEL_NBITS)
     s.sign_mux_sel   = OutPort (SIGN_MUX_SEL_NBITS)
     s.shamt          = OutPort (6)
+    s.swap_mux_sel   = OutPort (IN_SWAP_MUX_SEL_NBITS)
 
     # Status signals (dpath -> ctrl)
 
@@ -304,12 +356,18 @@ class IntMulIterVarLatCtrl( Model ):
     s.b_reg_lsb      = InPort  (1)
     s.b_equ_zero     = InPort  (1)
     s.b_leading_zero = InPort  (6)
+    s.b_more_one     = InPort  (1)
 
     # Directly connect least significant bit of the B register to the mux
     # select for the add mux. Careful, because we are exploiting a
     # specific encoding of the mux select bits!
 
     connect( s.b_reg_lsb, s.add_mux_sel )
+    
+    # Directly connect swap select to B-has-more-one signal
+    # if B has more one, then we swap A and B
+    
+    connect( s.swap_mux_sel, s.b_more_one )
     
     # State element
 
@@ -435,12 +493,16 @@ class IntMulIterVarLatCtrl( Model ):
 
   @combinational
   def extra_logic( s ):
+
+  	# MSBs of A and B are from the input register
+  	# If MSBs of A and B are different, the result will be negative
+
     s.sign_bit.in_.value = s.in_msg_a_msb.value ^ s.in_msg_b_msb.value
     
     # Assign shift amount to B's number leading zeros but at least 1
     
     s.shamt.value = s.b_leading_zero.value if s.b_leading_zero.value > 0 else 1
-
+    
 
 class IntMulIterVarLat( Model ):
 
@@ -511,6 +573,28 @@ class IntMulIterVarLat( Model ):
     # create well-structured line traces
 
     line_trace_str = "?"
+    
+    line_trace_str += " {} {} | {} {} | {} | {} {} | {} {} | {} " \
+        .format( self.dpath.in_msg_a.value,
+                 self.dpath.in_msg_b.value,
+                 self.dpath.a_unsign.out.value,
+                 self.dpath.b_unsign.out.value,
+                 "Swap" if self.dpath.b_more_one.value else "Remn",
+                 self.dpath.swap_a_mux.out.value,
+                 self.dpath.swap_b_mux.out.value,
+                 self.dpath.a_reg.out.value,
+                 self.dpath.b_reg.out.value,
+                 self.dpath.result_reg.out[0:32].value )
+
+    if self.ctrl.state.out.value == self.ctrl.STATE_IDLE:
+      line_trace_str += "I"
+    if self.ctrl.state.out.value == self.ctrl.STATE_SETUP:
+      line_trace_str += "S"
+    if self.ctrl.state.out.value == self.ctrl.STATE_CALC:
+      line_trace_str += "C"
+    if self.ctrl.state.out.value == self.ctrl.STATE_DONE:
+      line_trace_str += "D"
+
 
     return "{} ({}) {}" \
         .format( in_str, line_trace_str, out_str )

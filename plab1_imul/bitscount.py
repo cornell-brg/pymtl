@@ -11,7 +11,7 @@ from pymtl import *
 # The other style is to use several small Lookup Tables and add together
 # the results.
 
-class BitsCounter_Tree32( Model ):
+class PopCount32( Model ):
 
   def __init__( self ):
 
@@ -66,7 +66,7 @@ class TrailingZeroCounter( Model ):
 
     # Bits counter unit
 
-    self.bits_cnt = BitsCounter_Tree32()
+    self.bits_cnt = PopCount32()
     connect( self.bits_cnt.in_, self.xor_result )
 
   @combinational
@@ -116,7 +116,7 @@ class TrailingOneCounter( Model ):
 
     # Bits counter unit
 
-    self.bits_cnt = BitsCounter_Tree32()
+    self.bits_cnt = PopCount32()
     connect( self.bits_cnt.in_, self.xor_result )
 
   @combinational

@@ -37,7 +37,7 @@ def test_bitscounter( dump_vcd ):
 
   # Instantiate and elaborate the model
 
-  model = BitsCounter_Tree32()
+  model = PopCount32()
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
