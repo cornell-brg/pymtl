@@ -75,7 +75,8 @@ class IntMulIterVarLatDpath (Model):
     s.b_reg_lsb      = OutPort (1)
     s.b_equ_zero     = OutPort (1)
     s.b_leading_zero = OutPort (6)
-    s.b_more_one     = OutPort (1)
+    s.b_leading_one  = OutPort (6)
+    s.swap_ab        = OutPort (1)
 
     #---------------------------------------------------------------------
     # Input registers
@@ -137,7 +138,7 @@ class IntMulIterVarLatDpath (Model):
     connect({
       m.in0    : s.in_msg_b_bits_cnt.out,
       m.in1    : s.in_msg_a_bits_cnt.out,
-      m.out    : s.b_more_one,
+      m.out    : s.swap_ab,
     })
 
     #---------------------------------------------------------------------
@@ -280,15 +281,33 @@ class IntMulIterVarLatDpath (Model):
       m.out   : s.b_leading_zero,
     })
 
+    # B trailing one counter
+    # Number of consecutive ones in the LSB and is considered the 
+    # leading ones
+    
+    s.b_trailone = m = TrailingOneCounter()
+    connect({
+      m.in_   : s.b_reg.out,
+      m.out   : s.b_leading_one,
+    })
+
     #---------------------------------------------------------------------
     # Combinational logic after result register
     #---------------------------------------------------------------------
+
+    # Subtractor
+
+    s.sub = m = pmlib.arith.Subtractor(64)
+    connect({
+      m.in0 : s.a_shift.out,
+      m.in1 : s.a_reg.out,
+    })
 
     # Adder
 
     s.adder = m = pmlib.arith.Adder(64)
     connect({
-      m.in0 : s.a_reg.out,
+      m.in0 : s.sub.out,
       m.in1 : s.result_reg.out,
     })
 
@@ -356,7 +375,8 @@ class IntMulIterVarLatCtrl( Model ):
     s.b_reg_lsb      = InPort  (1)
     s.b_equ_zero     = InPort  (1)
     s.b_leading_zero = InPort  (6)
-    s.b_more_one     = InPort  (1)
+    s.b_leading_one  = InPort  (6)
+    s.swap_ab        = InPort  (1)
 
     # Directly connect least significant bit of the B register to the mux
     # select for the add mux. Careful, because we are exploiting a
@@ -367,7 +387,7 @@ class IntMulIterVarLatCtrl( Model ):
     # Directly connect swap select to B-has-more-one signal
     # if B has more one, then we swap A and B
     
-    connect( s.swap_mux_sel, s.b_more_one )
+    connect( s.swap_mux_sel, s.swap_ab )
     
     # State element
 
@@ -501,7 +521,8 @@ class IntMulIterVarLatCtrl( Model ):
     
     # Assign shift amount to B's number leading zeros but at least 1
     
-    s.shamt.value = s.b_leading_zero.value if s.b_leading_zero.value > 0 else 1
+    s.shamt.value = s.b_leading_zero.value if s.b_leading_zero.value > 0 \
+      else s.b_leading_one.value
     
 
 class IntMulIterVarLat( Model ):
@@ -574,12 +595,14 @@ class IntMulIterVarLat( Model ):
 
     line_trace_str = "?"
     
-    line_trace_str += " {} {} | {} {} | {} | {} {} | {} {} | {} " \
-        .format( self.dpath.in_msg_a.value,
+    line_trace_str += "{} {} | {} {} | {} {} | {} | {} {} | {} {} | {} " \
+        .format( self.in_msg[0:32].value,
+                 self.in_msg[32:64].value,
+                 self.dpath.in_msg_a.value,
                  self.dpath.in_msg_b.value,
                  self.dpath.a_unsign.out.value,
                  self.dpath.b_unsign.out.value,
-                 "Swap" if self.dpath.b_more_one.value else "Remn",
+                 "Swap" if self.dpath.swap_ab.value else "Remn",
                  self.dpath.swap_a_mux.out.value,
                  self.dpath.swap_b_mux.out.value,
                  self.dpath.a_reg.out.value,
