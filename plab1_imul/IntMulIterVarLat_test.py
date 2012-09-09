@@ -275,6 +275,8 @@ test_msgs_var_lat_lb = [
   concat([ B( 0x07777777 ), B( 0x0aaaaaaa ) ]), B( 0x45B05B06 ),
   concat([ B( 0x0ccccccc ), B( 0x03333333 ) ]), B( 0x8A3D70A4 ),
   concat([ B( 0x03333333 ), B( 0x0ccccccc ) ]), B( 0x8A3D70A4 ),
+  concat([ B( 0x8ccccccc ), B( 0x03333333 ) ]), B( 0x0A3D70A4 ),
+  concat([ B( 0x83333333 ), B( 0x0ccccccc ) ]), B( 0x8A3D70A4 ),
 ]
 
 def test_var_lat_lb( dump_vcd ):
