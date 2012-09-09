@@ -286,3 +286,27 @@ def test_var_lat_lb( dump_vcd ):
 #def test_var_lat_lb_delay5x10( dump_vcd ):
 #  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lb_delay5x10.vcd",
 #                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_lb )
+
+
+
+
+
+#-------------------------------------------------------------------------
+# Sign bit test
+#-------------------------------------------------------------------------
+
+test_msgs_var_lat_sb = [
+  #           operand A        operand B           result
+  concat([ B( 1 ), B( 1 ) ]), B( 1 ),
+  concat([ B( -1 ), B( 4 ) ]), B( -4 ),
+  concat([ B( -16 ), B( 5 ) ]), B( -80 ),
+  concat([ B( 5 ), B( 21 ) ]), B( 105 ),
+  concat([ B( 5 ), B( -21 ) ]), B( -105 ),
+  concat([ B( 1231 ), B( -1 ) ]), B( -1231 ),
+  concat([ B( -1231 ), B( -1 ) ]), B( 1231 ),
+  concat([ B( 22222 ), B( 2 ) ]), B( 44444 ),
+]
+
+def test_var_lat_sb( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_sb.vcd",
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_sb )

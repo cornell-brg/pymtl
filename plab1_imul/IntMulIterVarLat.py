@@ -98,11 +98,11 @@ class IntMulIterVarLatDpath (Model):
 
     # Send most significant bit of swaped A to control unit
 
-    connect( s.in_msg_a_reg.out[31:32], s.in_msg_a_msb )
+    connect( s.in_msg_a_reg.out[31], s.in_msg_a_msb )
 
     # Send most significant bit of swaped B to control unit
 
-    connect( s.in_msg_b_reg.out[31:32], s.in_msg_b_msb )
+    connect( s.in_msg_b_reg.out[31], s.in_msg_b_msb )
 
     #---------------------------------------------------------------------
     # Unsign inputs before swap
@@ -251,7 +251,7 @@ class IntMulIterVarLatDpath (Model):
 
     # Connect least significant bit to status signal
 
-    connect( s.b_reg.out[0:1], s.b_reg_lsb )
+    connect( s.b_reg.out[0], s.b_reg_lsb )
 
     # B shifter
 
