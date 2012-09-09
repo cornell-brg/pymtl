@@ -253,3 +253,31 @@ def test_var_lat_lo( dump_vcd ):
 def test_var_lat_lo_delay5x10( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lo_delay5x10.vcd",
                  IntMulIterVarLat, 50, 50, test_msgs_var_lat_lo )
+
+#-------------------------------------------------------------------------
+# IntMulIterVarLat left bound swap (LB) testing
+#-------------------------------------------------------------------------
+
+test_msgs_var_lat_lb = [
+  #           operand A        operand B           result
+  concat([ B( 0x00000010 ), B( 0x00000001 ) ]), B( 0x00000010 ),
+  concat([ B( 0x00000001 ), B( 0x00000010 ) ]), B( 0x00000010 ),
+  concat([ B( 0x0fffffff ), B( 0x00000001 ) ]), B( 0x0fffffff ),
+  concat([ B( 0x00000001 ), B( 0x0fffffff ) ]), B( 0x0fffffff ),
+  concat([ B( 0x0fffffff ), B( 0x07777777 ) ]), B( 0x68888889 ),
+  concat([ B( 0x07777777 ), B( 0x0fffffff ) ]), B( 0x68888889 ),
+  concat([ B( 0x0fffffff ), B( 0x0000ffff ) ]), B( 0xefff0001 ),
+  concat([ B( 0x0000ffff ), B( 0x00ffffff ) ]), B( 0xfeff0001 ),
+  concat([ B( 0x0fffffff ), B( 0x0aaaaaaa ) ]), B( 0x95555556 ),
+  concat([ B( 0x0aaaaaaa ), B( 0x00ffffff ) ]), B( 0x9f555556 ),
+  concat([ B( 0x0fffffff ), B( 0x0f0f0f0f ) ]), B( 0xe0f0f0f1 ),
+  concat([ B( 0x0fffffff ), B( 0x07777777 ) ]), B( 0x68888889 ),
+]
+
+def test_var_lat_lb( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lb.vcd",
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_lb )
+
+def test_var_lat_lb_delay5x10( dump_vcd ):
+  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lb_delay5x10.vcd",
+                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_lb )

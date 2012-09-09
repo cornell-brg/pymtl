@@ -122,14 +122,14 @@ class IntMulIterVarLatDpath (Model):
     # Combinational logic comparing number of ones in A and B
     #---------------------------------------------------------------------
 
-    # Count how many ones in the unsigned input A
+    # Count how many leftbounds are in the unsigned input A
 
-    s.in_msg_a_bits_cnt = PopCount32()
+    s.in_msg_a_bits_cnt = LeftBoundCounter()
     connect( s.in_msg_a_bits_cnt.in_, s.a_unsign.out )
 
-    # Count how many ones in the input B
+    # Count how many leftbounds are in the unsigned input B
 
-    s.in_msg_b_bits_cnt = PopCount32()
+    s.in_msg_b_bits_cnt = LeftBoundCounter()
     connect( s.in_msg_b_bits_cnt.in_, s.b_unsign.out )
 
     # Compare number of ones in A and B

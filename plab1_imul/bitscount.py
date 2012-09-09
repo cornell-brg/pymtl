@@ -4,6 +4,8 @@
 
 from pymtl import *
 
+import pmlib
+
 #-------------------------------------------------------------------------
 # Bits Counter Tree Style
 #-------------------------------------------------------------------------
@@ -142,6 +144,64 @@ class TrailingOneCounter( Model ):
 
     line_trace_str += "{} {}" \
         .format( self.xor_result.value, self.bits_cnt.out.value )
+
+    return "{} ({}) {}" \
+      .format( self.in_.value, line_trace_str, self.out.value )
+
+#-------------------------------------------------------------------------
+# Left boundary Counter
+#-------------------------------------------------------------------------
+# Left boundaries are the bits which is different with its left neighbor
+
+class LeftBoundCounter( Model ):
+
+  def __init__( self ):
+
+    # Ports
+
+    self.in_  = InPort  ( 32 )
+    self.out  = OutPort ( 6 )
+
+    # Wires
+
+    self.xor_result = Wire( 32 )
+
+    # Right shifter
+    
+    self.r_shiter = m = pmlib.arith.RightLogicalShifter(32)
+    connect({
+      m.in_   : self.in_,
+      m.shamt : 1,
+    })
+
+    # Pop counter unit
+
+    self.pop_cnt = m = PopCount32()
+    connect({
+      m.in_    : self.xor_result,
+      m.out    : self.out,
+    })
+
+  @combinational
+  def comb_logic( self ):
+
+    # XOR every bit with it's left neighbor, if one bit is having a
+    # different value with it's left neighbor, then it's a left boundary
+    # The XOR result will be one for the left boundaries
+    # We then count the number of left boundaries from the XOR result
+    # If MSBs are 0, then we don't count it as a left boundary and this
+    # is only for our multiplier purpose
+
+    self.xor_result.value = self.in_.value ^ self.r_shiter.out.value
+
+  def line_trace( self ):
+
+    line_trace_str = "?"
+
+    line_trace_str += " {} {} {}" \
+        .format( self.r_shiter.out.value, \
+                 self.xor_result.value, \
+                 self.pop_cnt.out.value )
 
     return "{} ({}) {}" \
       .format( self.in_.value, line_trace_str, self.out.value )

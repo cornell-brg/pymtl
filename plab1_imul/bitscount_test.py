@@ -165,3 +165,55 @@ def test_trailing1( dump_vcd ):
     sim.dump_vcd( "pmlib-arith-test_trailing1.vcd" )
   sim.run_test()
 
+#-------------------------------------------------------------------------
+# Left boundary Counter unit test
+#-------------------------------------------------------------------------
+
+def test_leftbound( dump_vcd ):
+
+  # Test vectors
+
+  test_vectors = [
+    # in_         out
+    [ 0x00000000, 0,  ],
+    [ 0x00000001, 1,  ],
+    [ 0x00000003, 1,  ],
+    [ 0x00000007, 1,  ],
+    [ 0x00000009, 3,  ],
+    [ 0x00001110, 6,  ],
+    [ 0x0000ff00, 2,  ],
+    [ 0x11110000, 8,  ],
+    [ 0x0000fffe, 2,  ],
+    [ 0xaaaaaaaa, 32, ],
+    [ 0xdeadbeef, 17, ],
+    [ 0xffffffff, 1,  ],
+    [ 0x0000000f, 1,  ],
+    [ 0x0000001f, 1,  ],
+    [ 0x0000003f, 1,  ],
+    [ 0x000001ff, 1,  ],
+    [ 0x0000ffff, 1,  ],
+    [ 0x000f7fff, 3,  ],
+    [ 0x002fffff, 3,  ],
+  ]
+
+  # Instantiate and elaborate the model
+
+  model = LeftBoundCounter()
+  model.elaborate()
+
+  # Define functions mapping the test vector to ports in model
+
+  def tv_in( model, test_vector ):
+    model.in_.value = test_vector[0]
+
+  def tv_out( model, test_vector ):
+    if test_vector[1] != '?':
+      assert model.out.value == test_vector[1]
+
+  # Run the test
+
+  sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
+  if dump_vcd:
+    sim.dump_vcd( "pmlib-arith-test_leftbound.vcd" )
+  sim.run_test()
+
