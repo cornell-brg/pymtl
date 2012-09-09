@@ -595,19 +595,14 @@ class IntMulIterVarLat( Model ):
 
     line_trace_str = "?"
     
-    line_trace_str += "{} {} | {} {} | {} {} | {} | {} {} | {} {} | {} " \
-        .format( self.in_msg[0:32].value,
-                 self.in_msg[32:64].value,
-                 self.dpath.in_msg_a.value,
-                 self.dpath.in_msg_b.value,
-                 self.dpath.a_unsign.out.value,
+    line_trace_str += " {} {} | {} {} | {} {} | {} " \
+        .format( self.dpath.a_unsign.out.value,
                  self.dpath.b_unsign.out.value,
-                 "Swap" if self.dpath.swap_ab.value else "Remn",
                  self.dpath.swap_a_mux.out.value,
                  self.dpath.swap_b_mux.out.value,
                  self.dpath.a_reg.out.value,
                  self.dpath.b_reg.out.value,
-                 self.dpath.result_reg.out[0:32].value )
+                 self.dpath.result_reg.out[0:32].value, )
 
     if self.ctrl.state.out.value == self.ctrl.STATE_IDLE:
       line_trace_str += "I"
@@ -618,6 +613,7 @@ class IntMulIterVarLat( Model ):
     if self.ctrl.state.out.value == self.ctrl.STATE_DONE:
       line_trace_str += "D"
 
+    line_trace_str += "s" if self.dpath.swap_ab.value else "-"
 
     return "{} ({}) {}" \
         .format( in_str, line_trace_str, out_str )
