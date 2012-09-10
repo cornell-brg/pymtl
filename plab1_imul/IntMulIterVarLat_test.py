@@ -305,7 +305,6 @@ test_msgs_var_lat_sb = [
   concat([ B( 1231 ), B( -1 ) ]), B( -1231 ),
   concat([ B( -1231 ), B( -1 ) ]), B( 1231 ),
   concat([ B( 22222 ), B( 2 ) ]), B( 44444 ),
-  concat([ B( -22222 ), B( 2 ) ]), B( -44444 ),
 ]
 
 def test_var_lat_sb( dump_vcd ):

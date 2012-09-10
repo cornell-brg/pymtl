@@ -31,6 +31,11 @@ ADD_MUX_SEL_RESULT   = 0
 ADD_MUX_SEL_ADD      = 1
 ADD_MUX_SEL_X        = 0
 
+SIGN_MUX_SEL_NBITS   = 1
+SIGN_MUX_SEL_RESULT  = 0
+SIGN_MUX_SEL_SIGNED  = 1
+SIGN_MUX_SEL_X       = 0
+
 #=========================================================================
 # Iterative Fixed Latency Integer Multiplier Dapapath
 #=========================================================================
@@ -56,10 +61,25 @@ class IntMulIterFixedLatDpath (Model):
     s.b_mux_sel      = InPort  (B_MUX_SEL_NBITS)
     s.result_mux_sel = InPort  (RESULT_MUX_SEL_NBITS)
     s.add_mux_sel    = InPort  (ADD_MUX_SEL_NBITS)
+    s.sign_mux_sel   = InPort  (SIGN_MUX_SEL_NBITS)
 
     # Status signals (dpath -> ctrl)
 
+    s.in_msg_a_msb   = OutPort (1)
+    s.in_msg_b_msb   = OutPort (1)
     s.b_reg_lsb      = OutPort (1)
+
+    #---------------------------------------------------------------------
+    # Combinational logic before input registers
+    #---------------------------------------------------------------------
+
+    # Send most significant bit of A to control unit
+
+    connect( s.in_msg_a[31:32], s.in_msg_a_msb )
+
+    # Send most significant bit of B to control unit
+
+    connect( s.in_msg_b[31:32], s.in_msg_b_msb )
 
     #---------------------------------------------------------------------
     # Input registers
@@ -79,10 +99,15 @@ class IntMulIterFixedLatDpath (Model):
     # Combinational logic handling A input
     #---------------------------------------------------------------------
 
+    # A unsign unit
+
+    s.a_unsign = pmlib.arith.UnsignUnit(32)
+    connect( s.a_unsign.in_, s.in_msg_a_reg.out )
+
     # A zero extend
 
     s.a_zext = pmlib.arith.ZeroExtender(32,64)
-    connect( s.a_zext.in_, s.in_msg_a_reg.out )
+    connect( s.a_zext.in_, s.a_unsign.out )
 
     # A mux
 
@@ -99,6 +124,11 @@ class IntMulIterFixedLatDpath (Model):
     # Combinational logic handling B input
     #---------------------------------------------------------------------
 
+    # B unsign unit
+
+    s.b_unsign = pmlib.arith.UnsignUnit(32)
+    connect( s.b_unsign.in_, s.in_msg_b_reg.out )
+
     # B mux
 
     s.b_shift_out = Wire(32)
@@ -106,7 +136,7 @@ class IntMulIterFixedLatDpath (Model):
     s.b_mux = m = pmlib.muxes.Mux2(32)
     connect({
       m.sel    : s.b_mux_sel,
-      m.in_[ B_MUX_SEL_SETUP ] : s.in_msg_b_reg.out,
+      m.in_[ B_MUX_SEL_SETUP ] : s.b_unsign.out,
       m.in_[ B_MUX_SEL_CALC  ] : s.b_shift_out,
     })
 
@@ -202,9 +232,20 @@ class IntMulIterFixedLatDpath (Model):
 
     connect( s.add_mux.out, s.add_mux_out )
 
-    # Result output
+    # Sign result register
 
-    connect( s.result_reg.out, s.out_msg )
+    s.result_sign_unit = pmlib.arith.SignUnit(64)
+    connect( s.result_sign_unit.in_, s.result_reg.out )
+
+    # Sign mux
+
+    s.sign_mux = m = pmlib.muxes.Mux2(64)
+    connect({
+      m.sel                        : s.sign_mux_sel,
+      m.in_[ SIGN_MUX_SEL_RESULT ] : s.result_reg.out,
+      m.in_[ SIGN_MUX_SEL_SIGNED ] : s.result_sign_unit.out,
+      m.out                        : s.out_msg,
+    })
 
 #=========================================================================
 # Iterative Fixed Latency Integer Multiplier Control
@@ -233,9 +274,12 @@ class IntMulIterFixedLatCtrl( Model ):
     s.b_mux_sel      = OutPort (B_MUX_SEL_NBITS)
     s.result_mux_sel = OutPort (RESULT_MUX_SEL_NBITS)
     s.add_mux_sel    = OutPort (ADD_MUX_SEL_NBITS)
+    s.sign_mux_sel   = OutPort (SIGN_MUX_SEL_NBITS)
 
     # Status signals (dpath -> ctrl)
 
+    s.in_msg_a_msb   = InPort  (1)
+    s.in_msg_b_msb   = InPort  (1)
     s.b_reg_lsb      = InPort  (1)
 
     # Directly connect least significant bit of the B register to the mux
@@ -253,6 +297,7 @@ class IntMulIterFixedLatCtrl( Model ):
     s.STATE_DONE  = 3
 
     s.state    = pmlib.regs.RegRst( s.STATE_NBITS, reset_value = s.STATE_IDLE )
+    s.sign_bit = pmlib.regs.RegEnRst( 1, reset_value = 0 )
     s.counter  = pmlib.regs.RegRst( 6, reset_value = 31 )
 
   #-----------------------------------------------------------------------
@@ -306,10 +351,12 @@ class IntMulIterFixedLatCtrl( Model ):
       s.in_rdy.value          = 1
       s.out_val.value         = 0
 
+      s.sign_bit.en.value     = 1
       s.result_en.value       = 1
       s.a_mux_sel.value       = A_MUX_SEL_X
       s.b_mux_sel.value       = B_MUX_SEL_X
       s.result_mux_sel.value  = RESULT_MUX_SEL_X
+      s.sign_mux_sel.value    = SIGN_MUX_SEL_X
       s.counter.in_.value     = 31
 
     # In SETUP state we prepare the operands for processing
@@ -319,10 +366,12 @@ class IntMulIterFixedLatCtrl( Model ):
       s.in_rdy.value          = 0
       s.out_val.value         = 0
 
+      s.sign_bit.en.value     = 0
       s.result_en.value       = 1
       s.a_mux_sel.value       = A_MUX_SEL_SETUP
       s.b_mux_sel.value       = B_MUX_SEL_SETUP
       s.result_mux_sel.value  = RESULT_MUX_SEL_SETUP
+      s.sign_mux_sel.value    = SIGN_MUX_SEL_X
       s.counter.in_.value     = 31
 
     # In CALC state we iteratively add/shift to caculate mult
@@ -332,23 +381,32 @@ class IntMulIterFixedLatCtrl( Model ):
       s.in_rdy.value          = 0
       s.out_val.value         = 0
 
+      s.sign_bit.en.value     = 0
       s.result_en.value       = 1
       s.a_mux_sel.value       = A_MUX_SEL_CALC
       s.b_mux_sel.value       = B_MUX_SEL_CALC
       s.result_mux_sel.value  = RESULT_MUX_SEL_CALC
+      s.sign_mux_sel.value    = SIGN_MUX_SEL_X
       s.counter.in_.value     = s.counter.out.value - 1
 
-    # In DONE state we directly output the result register
+    # In DONE state we choose whether to use the unsigned or signed
+    # version of the output and wait for the output transaction to occur
 
     elif current_state == s.STATE_DONE:
 
       s.in_rdy.value          = 0
       s.out_val.value         = 1
 
+      s.sign_bit.en.value     = 0
       s.result_en.value       = 0
       s.a_mux_sel.value       = A_MUX_SEL_X
       s.b_mux_sel.value       = B_MUX_SEL_X
       s.result_mux_sel.value  = RESULT_MUX_SEL_X
+
+      if s.sign_bit.out.value:
+        s.sign_mux_sel.value = SIGN_MUX_SEL_SIGNED
+      else:
+        s.sign_mux_sel.value = SIGN_MUX_SEL_RESULT
 
       s.counter.in_.value     = 31
 
@@ -356,11 +414,11 @@ class IntMulIterFixedLatCtrl( Model ):
   # Extra logic
   #-----------------------------------------------------------------------
 
-  # Empty
+  # Always set input to sign bit register
 
   @combinational
   def extra_logic( s ):
-  	pass
+    s.sign_bit.in_.value = s.in_msg_a_msb.value ^ s.in_msg_b_msb.value
 
 #--- gen-harness : end cut ---------------------------------------------
 
