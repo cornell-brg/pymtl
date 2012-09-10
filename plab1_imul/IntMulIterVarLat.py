@@ -34,11 +34,6 @@ ADD_MUX_SEL_RESULT     = 0
 ADD_MUX_SEL_ADD        = 1
 ADD_MUX_SEL_X          = 0
 
-SIGN_MUX_SEL_NBITS     = 1
-SIGN_MUX_SEL_RESULT    = 0
-SIGN_MUX_SEL_SIGNED    = 1
-SIGN_MUX_SEL_X         = 0
-
 #=========================================================================
 # Iterative Var Latency Integer Multiplier Dapapath
 #=========================================================================
@@ -64,14 +59,11 @@ class IntMulIterVarLatDpath (Model):
     s.b_mux_sel      = InPort  (B_MUX_SEL_NBITS)
     s.result_mux_sel = InPort  (RESULT_MUX_SEL_NBITS)
     s.add_mux_sel    = InPort  (ADD_MUX_SEL_NBITS)
-    s.sign_mux_sel   = InPort  (SIGN_MUX_SEL_NBITS)
     s.shamt          = InPort  (6)
     s.swap_mux_sel   = InPort  (IN_SWAP_MUX_SEL_NBITS)
 
     # Status signals (dpath -> ctrl)
 
-    s.in_msg_a_msb   = OutPort (1)
-    s.in_msg_b_msb   = OutPort (1)
     s.b_reg_lsb      = OutPort (1)
     s.b_equ_zero     = OutPort (1)
     s.b_leading_zero = OutPort (6)
@@ -93,44 +85,18 @@ class IntMulIterVarLatDpath (Model):
     connect( s.in_msg_b_reg.in_, s.in_msg_b )
 
     #---------------------------------------------------------------------
-    # Combinational logic sending the MSBs after registered the inputs
-    #---------------------------------------------------------------------
-
-    # Send most significant bit of swaped A to control unit
-
-    connect( s.in_msg_a_reg.out[31], s.in_msg_a_msb )
-
-    # Send most significant bit of swaped B to control unit
-
-    connect( s.in_msg_b_reg.out[31], s.in_msg_b_msb )
-
-    #---------------------------------------------------------------------
-    # Unsign inputs before swap
-    #---------------------------------------------------------------------
-
-    # A unsign unit
-
-    s.a_unsign = pmlib.arith.UnsignUnit(32)
-    connect( s.a_unsign.in_, s.in_msg_a_reg.out )
-
-    # B unsign unit
-
-    s.b_unsign = pmlib.arith.UnsignUnit(32)
-    connect( s.b_unsign.in_, s.in_msg_b_reg.out )
-
-    #---------------------------------------------------------------------
     # Combinational logic comparing number of ones in A and B
     #---------------------------------------------------------------------
 
-    # Count how many leftbounds are in the unsigned input A
+    # Count how many leftbounds are in the input A
 
     s.in_msg_a_bits_cnt = LeftBoundCounter()
-    connect( s.in_msg_a_bits_cnt.in_, s.a_unsign.out )
+    connect( s.in_msg_a_bits_cnt.in_, s.in_msg_a_reg.out )
 
-    # Count how many leftbounds are in the unsigned input B
+    # Count how many leftbounds are in the input B
 
     s.in_msg_b_bits_cnt = LeftBoundCounter()
-    connect( s.in_msg_b_bits_cnt.in_, s.b_unsign.out )
+    connect( s.in_msg_b_bits_cnt.in_, s.in_msg_b_reg.out )
 
     # Compare number of ones in A and B
 
@@ -150,8 +116,8 @@ class IntMulIterVarLatDpath (Model):
     s.swap_a_mux = m = pmlib.muxes.Mux2(32)
     connect({
       m.sel                         : s.swap_mux_sel,
-      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.a_unsign.out,
-      m.in_[ IN_MUX_SEL_SWAP ]      : s.b_unsign.out,
+      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.in_msg_a_reg.out,
+      m.in_[ IN_MUX_SEL_SWAP ]      : s.in_msg_b_reg.out,
     })
 
     # B swap mux
@@ -159,8 +125,8 @@ class IntMulIterVarLatDpath (Model):
     s.swap_b_mux = m = pmlib.muxes.Mux2(32)
     connect({
       m.sel                         : s.swap_mux_sel,
-      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.b_unsign.out,
-      m.in_[ IN_MUX_SEL_SWAP ]      : s.a_unsign.out,
+      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.in_msg_b_reg.out,
+      m.in_[ IN_MUX_SEL_SWAP ]      : s.in_msg_a_reg.out,
     })
 
     #---------------------------------------------------------------------
@@ -322,20 +288,9 @@ class IntMulIterVarLatDpath (Model):
 
     connect( s.add_mux.out, s.add_mux_out )
 
-    # Sign result register
+    # Direct output result register
 
-    s.result_sign_unit = pmlib.arith.SignUnit(64)
-    connect( s.result_sign_unit.in_, s.result_reg.out )
-
-    # Sign mux
-
-    s.sign_mux = m = pmlib.muxes.Mux2(64)
-    connect({
-      m.sel                        : s.sign_mux_sel,
-      m.in_[ SIGN_MUX_SEL_RESULT ] : s.result_reg.out,
-      m.in_[ SIGN_MUX_SEL_SIGNED ] : s.result_sign_unit.out,
-      m.out                        : s.out_msg,
-    })
+    connect( s.result_reg.out, s.out_msg )
 
 #=========================================================================
 # Iterative Var Latency Integer Multiplier Control
@@ -364,14 +319,11 @@ class IntMulIterVarLatCtrl( Model ):
     s.b_mux_sel      = OutPort (B_MUX_SEL_NBITS)
     s.result_mux_sel = OutPort (RESULT_MUX_SEL_NBITS)
     s.add_mux_sel    = OutPort (ADD_MUX_SEL_NBITS)
-    s.sign_mux_sel   = OutPort (SIGN_MUX_SEL_NBITS)
     s.shamt          = OutPort (6)
     s.swap_mux_sel   = OutPort (IN_SWAP_MUX_SEL_NBITS)
 
     # Status signals (dpath -> ctrl)
 
-    s.in_msg_a_msb   = InPort  (1)
-    s.in_msg_b_msb   = InPort  (1)
     s.b_reg_lsb      = InPort  (1)
     s.b_equ_zero     = InPort  (1)
     s.b_leading_zero = InPort  (6)
@@ -398,7 +350,6 @@ class IntMulIterVarLatCtrl( Model ):
     s.STATE_DONE  = 3
 
     s.state    = pmlib.regs.RegRst( s.STATE_NBITS, reset_value = s.STATE_IDLE )
-    s.sign_bit = pmlib.regs.RegEnRst( 1, reset_value = 0 )
 
   #-----------------------------------------------------------------------
   # State transitions
@@ -451,12 +402,10 @@ class IntMulIterVarLatCtrl( Model ):
       s.in_rdy.value          = 1
       s.out_val.value         = 0
 
-      s.sign_bit.en.value     = 1
       s.result_en.value       = 1
       s.a_mux_sel.value       = A_MUX_SEL_X
       s.b_mux_sel.value       = B_MUX_SEL_X
       s.result_mux_sel.value  = RESULT_MUX_SEL_X
-      s.sign_mux_sel.value    = SIGN_MUX_SEL_X
 
     # In SETUP state we prepare the operands for processing
 
@@ -465,12 +414,10 @@ class IntMulIterVarLatCtrl( Model ):
       s.in_rdy.value          = 0
       s.out_val.value         = 0
 
-      s.sign_bit.en.value     = 0
       s.result_en.value       = 1
       s.a_mux_sel.value       = A_MUX_SEL_SETUP
       s.b_mux_sel.value       = B_MUX_SEL_SETUP
       s.result_mux_sel.value  = RESULT_MUX_SEL_SETUP
-      s.sign_mux_sel.value    = SIGN_MUX_SEL_X
 
     # In CALC state we iteratively add/shift to caculate mult
 
@@ -479,46 +426,30 @@ class IntMulIterVarLatCtrl( Model ):
       s.in_rdy.value          = 0
       s.out_val.value         = 0
 
-      s.sign_bit.en.value     = 0
       s.result_en.value       = 1
       s.a_mux_sel.value       = A_MUX_SEL_CALC
       s.b_mux_sel.value       = B_MUX_SEL_CALC
       s.result_mux_sel.value  = RESULT_MUX_SEL_CALC
-      s.sign_mux_sel.value    = SIGN_MUX_SEL_X
 
-    # In DONE state we choose whether to use the unsigned or signed
-    # version of the output and wait for the output transaction to occur
+    # In DONE state we directly output result register
 
     elif current_state == s.STATE_DONE:
 
       s.in_rdy.value          = 0
       s.out_val.value         = 1
 
-      s.sign_bit.en.value     = 0
       s.result_en.value       = 0
       s.a_mux_sel.value       = A_MUX_SEL_X
       s.b_mux_sel.value       = B_MUX_SEL_X
       s.result_mux_sel.value  = RESULT_MUX_SEL_X
 
-      if s.sign_bit.out.value:
-        s.sign_mux_sel.value = SIGN_MUX_SEL_SIGNED
-      else:
-        s.sign_mux_sel.value = SIGN_MUX_SEL_RESULT
-
   #-----------------------------------------------------------------------
   # Extra logic
   #-----------------------------------------------------------------------
 
-  # Always set input to sign bit register
-
   @combinational
   def extra_logic( s ):
 
-  	# MSBs of A and B are from the input register
-  	# If MSBs of A and B are different, the result will be negative
-
-    s.sign_bit.in_.value = s.in_msg_a_msb.value ^ s.in_msg_b_msb.value
-    
     # Assign shift amount to B's number leading zeros but at least 1
     
     s.shamt.value = s.b_leading_zero.value if s.b_leading_zero.value > 0 \
@@ -596,8 +527,8 @@ class IntMulIterVarLat( Model ):
     line_trace_str = "?"
     
     line_trace_str += " {} {} | {} {} | {} {} | {} " \
-        .format( self.dpath.a_unsign.out.value,
-                 self.dpath.b_unsign.out.value,
+        .format( self.dpath.in_msg_a_reg.out.value,
+                 self.dpath.in_msg_b_reg.out.value,
                  self.dpath.swap_a_mux.out.value,
                  self.dpath.swap_b_mux.out.value,
                  self.dpath.a_reg.out.value,
