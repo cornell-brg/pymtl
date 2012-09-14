@@ -160,6 +160,15 @@ class IntMulIterVarLatDpath (Model):
       m.in_[ B_MUX_SEL_CALC  ] : s.b_shift_out,
     })
 
+    # B zero comparator
+    
+    s.b_zcmp = m = pmlib.arith.ZeroComparator(32)
+    connect({
+      m.in_   : s.b_mux.out,
+      m.out   : s.b_equ_zero,
+    })
+
+    # B trailing zero counter
     #---------------------------------------------------------------------
     # Combinational logic before result register
     #---------------------------------------------------------------------
@@ -229,15 +238,6 @@ class IntMulIterVarLatDpath (Model):
 
     connect( s.b_shift.out, s.b_shift_out )
 
-    # B zero comparator
-    
-    s.b_zcmp = m = pmlib.arith.ZeroComparator(32)
-    connect({
-      m.in_   : s.b_reg.out,
-      m.out   : s.b_equ_zero,
-    })
-
-    # B trailing zero counter
     # Number of consecutive zeros in the LSB and is considered the 
     # leading zeros
     
@@ -370,7 +370,10 @@ class IntMulIterVarLatCtrl( Model ):
     # Transistions out of SETUP state
 
     if ( s.state.out.value == s.STATE_SETUP ):
-      next_state = s.STATE_CALC
+      if ( s.b_equ_zero.value == 1 ):
+        next_state = s.STATE_DONE
+      else:
+        next_state = s.STATE_CALC
 
     # Transistions out of CALC state
 
