@@ -71,32 +71,18 @@ class IntMulIterVarLatDpath (Model):
     s.swap_ab        = OutPort (1)
 
     #---------------------------------------------------------------------
-    # Input registers
-    #---------------------------------------------------------------------
-
-    # A register
-
-    s.in_msg_a_reg = pmlib.regs.Reg(32)
-    connect( s.in_msg_a_reg.in_, s.in_msg_a )
-
-    # B register
-
-    s.in_msg_b_reg = pmlib.regs.Reg(32)
-    connect( s.in_msg_b_reg.in_, s.in_msg_b )
-
-    #---------------------------------------------------------------------
     # Combinational logic comparing number of ones in A and B
     #---------------------------------------------------------------------
 
     # Count how many leftbounds are in the input A
 
     s.in_msg_a_bits_cnt = LeftBoundCounter()
-    connect( s.in_msg_a_bits_cnt.in_, s.in_msg_a_reg.out )
+    connect( s.in_msg_a_bits_cnt.in_, s.in_msg_a )
 
     # Count how many leftbounds are in the input B
 
     s.in_msg_b_bits_cnt = LeftBoundCounter()
-    connect( s.in_msg_b_bits_cnt.in_, s.in_msg_b_reg.out )
+    connect( s.in_msg_b_bits_cnt.in_, s.in_msg_b )
 
     # Compare number of ones in A and B
 
@@ -116,8 +102,8 @@ class IntMulIterVarLatDpath (Model):
     s.swap_a_mux = m = pmlib.muxes.Mux2(32)
     connect({
       m.sel                         : s.swap_mux_sel,
-      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.in_msg_a_reg.out,
-      m.in_[ IN_MUX_SEL_SWAP ]      : s.in_msg_b_reg.out,
+      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.in_msg_a,
+      m.in_[ IN_MUX_SEL_SWAP ]      : s.in_msg_b,
     })
 
     # B swap mux
@@ -125,8 +111,8 @@ class IntMulIterVarLatDpath (Model):
     s.swap_b_mux = m = pmlib.muxes.Mux2(32)
     connect({
       m.sel                         : s.swap_mux_sel,
-      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.in_msg_b_reg.out,
-      m.in_[ IN_MUX_SEL_SWAP ]      : s.in_msg_a_reg.out,
+      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.in_msg_b,
+      m.in_[ IN_MUX_SEL_SWAP ]      : s.in_msg_a,
     })
 
     #---------------------------------------------------------------------
@@ -365,15 +351,10 @@ class IntMulIterVarLatCtrl( Model ):
 
     if ( s.state.out.value == s.STATE_IDLE ):
       if ( s.in_val.value and s.in_rdy.value ):
-        next_state = s.STATE_SETUP
-
-    # Transistions out of SETUP state
-
-    if ( s.state.out.value == s.STATE_SETUP ):
-      if ( s.b_equ_zero.value == 1 ):
-        next_state = s.STATE_DONE
-      else:
-        next_state = s.STATE_CALC
+        if ( s.b_equ_zero.value == 1 ):
+          next_state = s.STATE_DONE
+        else:
+          next_state = s.STATE_CALC
 
     # Transistions out of CALC state
 
@@ -403,18 +384,6 @@ class IntMulIterVarLatCtrl( Model ):
     if current_state == s.STATE_IDLE:
 
       s.in_rdy.value          = 1
-      s.out_val.value         = 0
-
-      s.result_en.value       = 1
-      s.a_mux_sel.value       = A_MUX_SEL_X
-      s.b_mux_sel.value       = B_MUX_SEL_X
-      s.result_mux_sel.value  = RESULT_MUX_SEL_X
-
-    # In SETUP state we prepare the operands for processing
-
-    if current_state == s.STATE_SETUP:
-
-      s.in_rdy.value          = 0
       s.out_val.value         = 0
 
       s.result_en.value       = 1
@@ -530,8 +499,8 @@ class IntMulIterVarLat( Model ):
     line_trace_str = "?"
     
     line_trace_str += " {} {} | {} {} | {} {} | {} " \
-        .format( self.dpath.in_msg_a_reg.out.value,
-                 self.dpath.in_msg_b_reg.out.value,
+        .format( self.dpath.in_msg_a.value,
+                 self.dpath.in_msg_b.value,
                  self.dpath.swap_a_mux.out.value,
                  self.dpath.swap_b_mux.out.value,
                  self.dpath.a_reg.out.value,
@@ -540,8 +509,6 @@ class IntMulIterVarLat( Model ):
 
     if self.ctrl.state.out.value == self.ctrl.STATE_IDLE:
       line_trace_str += "I"
-    if self.ctrl.state.out.value == self.ctrl.STATE_SETUP:
-      line_trace_str += "S"
     if self.ctrl.state.out.value == self.ctrl.STATE_CALC:
       line_trace_str += "C"
     if self.ctrl.state.out.value == self.ctrl.STATE_DONE:
