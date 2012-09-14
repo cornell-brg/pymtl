@@ -5,6 +5,7 @@
 from pymtl import *
 import pmlib
 import random
+from pmlib.MemMsg import mk_req, mk_resp
 
 from ProcIterParcV1 import ProcIterParcV1
 
@@ -19,9 +20,10 @@ class TestHarness (Model):
 
     # Instantiate models
 
-    self.sink = pmlib.TestSink   ( 32, sink_msgs, sink_delay )
-    self.proc = ModelType        ( 32, 32 )
-    self.src  = pmlib.TestSource ( 32, src_msgs,  src_delay  )
+    # TODO: replace 67/35 with pmlib.MemMsg constants
+    self.sink = pmlib.TestSink   ( 67, sink_msgs, sink_delay )
+    self.proc = ModelType        ( 32 )
+    self.src  = pmlib.TestSource ( 35, src_msgs,  src_delay  )
 
     # Connect chain
 
@@ -38,9 +40,10 @@ class TestHarness (Model):
   def line_trace( self ):
     return ( self.proc.ireq_trace()  + " > " +
              self.sink.line_trace()  + " | " +
-             self.proc.state_trace() + " | " +
              self.src.line_trace()   + " > " +
-             self.proc.iresp_trace() )
+             self.proc.iresp_trace() + " | " +
+             self.proc.ctrl_trace()  )
+             #self.proc.state_trace() )
 
 #-------------------------------------------------------------------------
 # Test Driver
@@ -50,6 +53,8 @@ def run_test( dump_vcd, vcd_file_name,
 
   sink_msgs = test_msgs[::2]
   src_msgs  = test_msgs[1::2]
+  print test_msgs
+  print sink_msgs
 
   # Instantiate and elaborate the model
 
@@ -81,24 +86,135 @@ def run_test( dump_vcd, vcd_file_name,
   sim.cycle()
   sim.cycle()
 
+  return sim
+
 #-------------------------------------------------------------------------
 # Temp Test
 #-------------------------------------------------------------------------
-test_msgs = [
-    Bits(32,  0), Bits(32, 0x24440000), # addiu
-    Bits(32,  4), Bits(32, 0x3463beef), # ori
-    Bits(32,  8), Bits(32, 0x3c030000), # lui
-    Bits(32, 12), Bits(32, 0x8c44fff8), # addu
-    Bits(32, 16), Bits(32, 0x00000000), # nop
-    Bits(32, 20), Bits(32, 0x8c440004), # lw
-    Bits(32, 24), Bits(32, 0xac430008), # sw
-    #Bits(32, 24), Bits(32, 0x0c000110), # jal
-    #Bits(32, 24), Bits(32, 0x00400008), # jr
-    #Bits(32, 24), Bits(32, 0x149e0104), # bne
-    # Pseudo-instructions?
-    Bits(32, 28), Bits(32, 0x24040001), # li
-    #Bits(32, 24), Bits(32, 0x17a000a6), # bnez
-    Bits(32, 32), Bits(32, 0x00000000), # nop
-    ]
-def test_temp( dump_vcd ):
+def test_proc_fetch( dump_vcd ):
+  test_msgs = [
+      # Inst Req            Inst Resp
+      mk_req(0,  0, 0, 0),  mk_resp(0, 0, 0x24440000), # addiu
+      mk_req(0,  4, 0, 0),  mk_resp(0, 0, 0x3463beef), # ori
+      mk_req(0,  8, 0, 0),  mk_resp(0, 0, 0x3c030000), # lui
+      mk_req(0, 12, 0, 0),  mk_resp(0, 0, 0x00432021), # addu
+      mk_req(0, 16, 0, 0),  mk_resp(0, 0, 0x00000000), # nop
+      mk_req(0, 20, 0, 0),  mk_resp(0, 0, 0x8c440004), # lw
+      mk_req(0, 24, 0, 0),  mk_resp(0, 0, 0xac430008), # sw
+      mk_req(0, 28, 0, 0),  mk_resp(0, 0, 0x0c000110), # jal
+      mk_req(0, 32, 0, 0),  mk_resp(0, 0, 0x00400008), # jr
+      mk_req(0, 36, 0, 0),  mk_resp(0, 0, 0x149e0104), # bne
+      # Pseudo-instructions?
+      #mk_req(0, 36, 0, 0), mk_resp(0, 0, 0x17a000a6), # bnez
+      mk_req(0, 40, 0, 0),  mk_resp(0, 0, 0x24040001), # li
+      mk_req(0, 44, 0, 0),  mk_resp(0, 0, 0x00000000), # nop
+      ]
   run_test( dump_vcd, "proc_temp.vcd", ProcIterParcV1, 0, 0, test_msgs )
+
+#-------------------------------------------------------------------------
+# Temp Test 2
+#-------------------------------------------------------------------------
+def test_proc_reg( dump_vcd ):
+  test_msgs = [
+      # Inst Req            Inst Resp
+      mk_req(0,  0, 0, 0),  mk_resp(0, 0, 24020001),
+      #mk_req(0,  4, 0, 0),  mk_resp(0, 0, 24030001),
+      #mk_req(0,  8, 0, 0),  mk_resp(0, 0, 00432021),
+      ]
+  sim = run_test( dump_vcd, "proc_temp.vcd", ProcIterParcV1, 0, 0, test_msgs )
+  print sim.model.proc.dpath.rf.line_trace()
+
+
+#-------------------------------------------------------------------------
+# Test 2
+#-------------------------------------------------------------------------
+class TestHarness2 (Model):
+
+  def __init__( self, ModelType, mem_delay ):
+
+    # Instantiate models
+
+    self.mem  = pmlib.TestSimpleMemory( nports=2 )
+    self.proc = ModelType( nbits=32 )
+
+    # Connect chain
+
+    connect( self.mem.memreq[0],      self.proc.imem_req_msg  )
+    connect( self.mem.memreq_val[0],  self.proc.imem_req_val  )
+    connect( self.mem.memreq_rdy[0],  self.proc.imem_req_rdy  )
+    connect( self.mem.memresp[0],     self.proc.imem_resp_msg )
+    connect( self.mem.memresp_val[0], self.proc.imem_resp_val )
+    connect( self.mem.memresp_rdy[0], self.proc.imem_resp_rdy )
+
+  def done( self ):
+    return False
+    #return self.src.done.value and self.sink.done.value
+
+  def line_trace( self ):
+    return ( self.proc.ireq_trace()  + " > " +
+             #str(self.mem.memreq_val[0].value.uint) + " " +
+             #str(self.mem.memreq_rdy[0].value.uint) + " " +
+             #hex(self.mem.memreq[0].value.uint) + " " +
+             self.proc.iresp_trace() + " | " +
+             self.proc.ctrl_trace()  + " || i: " +
+             self.mem.line_trace() )
+
+##-------------------------------------------------------------------------
+## Test Driver 2
+##-------------------------------------------------------------------------
+#def run_test2( dump_vcd, vcd_file_name,
+#               ModelType, mem_delay, test_msgs ):
+#
+#  # Instantiate and elaborate the model
+#
+#  model = TestHarness2( ModelType, mem_delay )
+#  model.elaborate()
+#  for i, inst in enumerate(test_msgs):
+#    inst_bits = Bits( 32, inst )
+#    model.mem.mem[4*i:4*i+4] = [inst_bits[0:8].uint,   inst_bits[8:16].uint,
+#                                inst_bits[16:24].uint, inst_bits[24:32].uint]
+#
+#  import pprint
+#  pprint.pprint( [hex(x) for x in model.mem.mem[0:16]] )
+#
+#  # Create a simulator using the simulation tool
+#
+#  sim = SimulationTool( model )
+#  if dump_vcd:
+#    sim.dump_vcd( vcd_file_name )
+#
+#  # Run the simulation
+#
+#  print ""
+#
+#  sim.reset()
+#  while not model.done() and sim.num_cycles < 20:
+#    sim.print_line_trace()
+#    sim.cycle()
+#
+#  print "DONE:", model.done()
+#  assert model.done()
+#
+#  # Add a couple extra ticks so that the VCD dump is nicer
+#
+#  sim.cycle()
+#  sim.cycle()
+#  sim.cycle()
+#
+#test_msgs2 = [
+#    Bits(32, 0x24440000), # addiu
+#    Bits(32, 0x3463beef), # ori
+#    Bits(32, 0x3c030000), # lui
+#    Bits(32, 0x00432021), # addu
+#    Bits(32, 0x00000000), # nop
+#    Bits(32, 0x8c440004), # lw
+#    Bits(32, 0xac430008), # sw
+#    Bits(32, 0x0c000110), # jal
+#    Bits(32, 0x00400008), # jr
+#    Bits(32, 0x149e0104), # bne
+#    Bits(32, 0x24040001), # li
+#    Bits(32, 0x17a000a6), # bnez
+#    ]
+#
+#def test_mem( dump_vcd ):
+#  run_test2( dump_vcd, "proc_temp2.vcd", ProcIterParcV1, 0, test_msgs2 )
