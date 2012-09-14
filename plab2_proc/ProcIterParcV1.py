@@ -5,10 +5,10 @@
 from pymtl import *
 import pmlib
 
-import InstDecoder
-from InstDecoder import inst_to_str
+from DecodeInstType import DecodeInstType
 from RegisterFile import RegisterFile
 from ALU import ALU
+import ParcISA as isa
 
 STATE_F  = 0
 STATE_D  = 1
@@ -115,13 +115,13 @@ class ProcIterParcV1Ctrl( Model ):
     #connect( self.inst_mux.in_[1], self.imem_resp_msg )
 
     # Instruction Decoder
-    self.decoder = InstDecoder.InstDecoder()
-    connect( self.inst,     self.decoder.bits     )
-    connect( self.rd_addr0, self.decoder.rd_addr0 )
-    connect( self.rd_addr1, self.decoder.rd_addr1 )
-    connect( self.wr_en,    self.decoder.wr_en    )
-    connect( self.wr_addr,  self.decoder.wr_addr  )
-    connect( self.alu_sel,  self.decoder.alu_sel  )
+    self.inst_type = DecodeInstType()
+    connect( self.inst,     self.inst_type.in_ )
+    #connect( self.rd_addr0, self.decoder.rd_addr0 )
+    #connect( self.rd_addr1, self.decoder.rd_addr1 )
+    #connect( self.wr_en,    self.decoder.wr_en    )
+    #connect( self.wr_addr,  self.decoder.wr_addr  )
+    #connect( self.alu_sel,  self.decoder.alu_sel  )
 
     self.state    = Wire(3)
     self.dispatch = Wire(3)
@@ -163,27 +163,27 @@ class ProcIterParcV1Ctrl( Model ):
     if self.imem_resp_val.value and self.imem_resp_rdy.value:
       self.inst.value = self.imem_resp_msg.value[pmlib.MemMsg.RESP_DATA]
     elif self.state.value == STATE_F:
-      self.inst.value = InstDecoder.NOP
+      self.inst.value = isa.NOP
 
-    if   self.decoder.itype.value == InstDecoder.NOP:
+    if   self.inst_type.out.value == isa.NOP:
       self.dispatch.value = STATE_F
-    elif self.decoder.itype.value == InstDecoder.ADDIU:
+    elif self.inst_type.out.value == isa.ADDIU:
       self.dispatch.value = STATE_AA
-    elif self.decoder.itype.value == InstDecoder.ORI:
+    elif self.inst_type.out.value == isa.ORI:
       self.dispatch.value = STATE_AA
-    #elif self.decoder.itype.value == InstDecoder.LUI:
+    #elif self.inst_type.out.value == isa.LUI:
     #  self.dispatch.value = STATE_AA
-    elif self.decoder.itype.value == InstDecoder.ADDU:
+    elif self.inst_type.out.value == isa.ADDU:
       self.dispatch.value = STATE_AA
-    elif self.decoder.itype.value == InstDecoder.LW:
+    elif self.inst_type.out.value == isa.LW:
       self.dispatch.value = STATE_MA
-    elif self.decoder.itype.value == InstDecoder.SW:
+    elif self.inst_type.out.value == isa.SW:
       self.dispatch.value = STATE_MA
-    #elif self.decoder.itype.value == InstDecoder.JAL:
+    #elif self.inst_type.out.value == isa.JAL:
     #  self.dispatch.value = STATE_??
-    #elif self.decoder.itype.value == InstDecoder.JR:
+    #elif self.inst_type.out.value == isa.JR:
     #  self.dispatch.value = STATE_??
-    #elif self.decoder.itype.value == InstDecoder.BNE:
+    #elif self.inst_type.out.value == isa.BNE:
     #  self.dispatch.value = STATE_??
 
 
@@ -256,13 +256,13 @@ class ProcIterParcV1( Model ):
 
   def state_trace( self ):
     line =  "state: {:2} ".format( state_to_str[self.ctrl.state.value.uint]  )
-    line += " inst: {:5} ".format( inst_to_str[self.ctrl.decoder.itype.value.uint] )
+    line += " inst: {:5} ".format( isa.inst_to_str[self.ctrl.inst_type.out.value.uint] )
     return line
 
   def ctrl_trace( self ):
     line =  "{:2} {:5} {} {} {} {} {}".format(
              state_to_str[self.ctrl.state.value.uint],
-             inst_to_str[self.ctrl.decoder.itype.value.uint],
+             isa.inst_to_str[self.ctrl.inst_type.out.value.uint],
              self.dpath.rd_addr0.value.uint,
              self.dpath.rd_addr1.value.uint,
              self.dpath.wr_en.value.uint,

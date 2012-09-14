@@ -1,14 +1,15 @@
 #=========================================================================
-# Instruction Decoder Test
+# Decode Instruction Type Test
 #=========================================================================
 
 from pymtl import *
 import pmlib
 
-import InstDecoder
+from DecodeInstType import DecodeInstType, DecodeException
+import ParcISA
 
 #-------------------------------------------------------------------------
-# Test Instruction Decoder
+# Test Instruction Type Decoder
 #-------------------------------------------------------------------------
 
 def test_instdecoder( dump_vcd ):
@@ -17,37 +18,37 @@ def test_instdecoder( dump_vcd ):
 
   test_vectors = [
     # Bits                                Instruction
-    [ 0b00000000000000000000000000000000, InstDecoder.NOP    ],
-    [ 0b00100100000000000000000000000000, InstDecoder.ADDIU  ],
-    [ 0b00110100000000000000000000000000, InstDecoder.ORI    ],
-    [ 0b00111100000000000000000000000000, InstDecoder.LUI    ],
-    [ 0b00000000000000000000000000100001, InstDecoder.ADDU   ],
-    [ 0b10001100000000000000000000000000, InstDecoder.LW     ],
-    [ 0b10101100000000000000000000000000, InstDecoder.SW     ],
-    [ 0b00001100000000000000000000000000, InstDecoder.JAL    ],
-    [ 0b00000000000000000000000000001000, InstDecoder.JR     ],
-    [ 0b00010100000000000000000000000000, InstDecoder.BNE    ],
+    [ 0b00000000000000000000000000000000, ParcISA.NOP    ],
+    [ 0b00100100000000000000000000000000, ParcISA.ADDIU  ],
+    [ 0b00110100000000000000000000000000, ParcISA.ORI    ],
+    [ 0b00111100000000000000000000000000, ParcISA.LUI    ],
+    [ 0b00000000000000000000000000100001, ParcISA.ADDU   ],
+    [ 0b10001100000000000000000000000000, ParcISA.LW     ],
+    [ 0b10101100000000000000000000000000, ParcISA.SW     ],
+    [ 0b00001100000000000000000000000000, ParcISA.JAL    ],
+    [ 0b00000000000000000000000000001000, ParcISA.JR     ],
+    [ 0b00010100000000000000000000000000, ParcISA.BNE    ],
   ]
 
   # Instantiate and elaborate the model
 
-  model = InstDecoder.InstDecoder()
+  model = DecodeInstType()
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
 
   def tv_in( model, test_vector ):
-    model.bits.value = test_vector[0]
+    model.in_.value = test_vector[0]
 
   def tv_out( model, test_vector ):
     #if test_vector[3] != '?':
-    assert model.itype.value == test_vector[1]
+    assert model.out.value == test_vector[1]
 
   # Run the test
 
   sim = pmlib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
-    sim.dump_vcd( "plab2-test_instdecoder.vcd" )
+    sim.dump_vcd( "plab2-test_DecodeInstType.vcd" )
   sim.run_test()
 
 
@@ -56,27 +57,27 @@ def test_instdecoder( dump_vcd ):
 #-------------------------------------------------------------------------
 
 import pytest
-with pytest.raises(InstDecoder.DecodeException):
+with pytest.raises( DecodeException ):
 
   # Test vectors
   test_vectors = [
     # Bits                                Instruction
-    [ 0b00111100000000000000000000000000, InstDecoder.LUI    ],
-    [ 0b00000000000000000000000000100001, InstDecoder.ADDU   ],
-    [ 0b10001100000000000000000000000000, InstDecoder.LW     ],
-    [ 0b11010100000000000000000000000000, InstDecoder.BNE    ],
+    [ 0b00111100000000000000000000000000, ParcISA.LUI    ],
+    [ 0b00000000000000000000000000100001, ParcISA.ADDU   ],
+    [ 0b10001100000000000000000000000000, ParcISA.LW     ],
+    [ 0b11010100000000000000000000000000, ParcISA.BNE    ],
   ]
 
   # Instantiate and elaborate the model
-  model = InstDecoder.InstDecoder()
+  model = DecodeInstType()
   model.elaborate()
   # Define functions mapping the test vector to ports in model
 
   def tv_in( model, test_vector ):
-    model.bits.value = test_vector[0]
+    model.in_.value = test_vector[0]
 
   def tv_out( model, test_vector ):
-    assert model.itype.value == test_vector[1]
+    assert model.out.value == test_vector[1]
 
   # Run the test
 
