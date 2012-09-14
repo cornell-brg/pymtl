@@ -8,8 +8,9 @@ import pmlib
 import InstDecoder
 
 #-------------------------------------------------------------------------
-# Test 1R1W Register File
+# Test Instruction Decoder
 #-------------------------------------------------------------------------
+
 def test_instdecoder( dump_vcd ):
 
   # Test vectors
@@ -49,6 +50,10 @@ def test_instdecoder( dump_vcd ):
     sim.dump_vcd( "plab2-test_instdecoder.vcd" )
   sim.run_test()
 
+
+#-------------------------------------------------------------------------
+# Test Decode Exception
+#-------------------------------------------------------------------------
 
 import pytest
 with pytest.raises(InstDecoder.DecodeException):
