@@ -4,16 +4,19 @@
 
 from pymtl import *
 
+import math
+
 class RegisterFile( Model ):
 
   def __init__( self, nbits = 32, nregs = 32, rd_ports = 1 ):
 
     self.rd_ports = rd_ports
     self.nregs    = nregs
+    addr_bits     = int( math.ceil( math.log( nbits, 2 ) ) )
 
-    self.rd_addr  = [ InPort( nbits )  for x in xrange(rd_ports) ]
-    self.rd_data  = [ OutPort( nbits ) for x in xrange(rd_ports) ]
-    self.wr_addr  = InPort( nbits )
+    self.rd_addr  = [ InPort( addr_bits ) for x in xrange(rd_ports) ]
+    self.rd_data  = [ OutPort( nbits )    for x in xrange(rd_ports) ]
+    self.wr_addr  = InPort( addr_bits )
     self.wr_data  = InPort( nbits )
     self.wr_en    = InPort( 1 )
 
