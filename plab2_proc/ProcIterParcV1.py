@@ -5,10 +5,16 @@
 from pymtl import *
 import pmlib
 
-from DecodeInstType import DecodeInstType
-from RegisterFile import RegisterFile
-from ALU import ALU
+from DecodeInstType    import DecodeInstType
+from DecodeCtrlSignals import DecodeCtrlSignals
+from RegisterFile      import RegisterFile
+from ALU               import ALU
+
 import ParcISA as isa
+
+#-------------------------------------------------------------------------
+# Constants
+#-------------------------------------------------------------------------
 
 STATE_F  = 0
 STATE_D  = 1
@@ -29,37 +35,9 @@ state_to_str = {
 }
 
 #=========================================================================
-# Iterative ParcV1 Processor Datapath
-#=========================================================================
-class ProcIterParcV1Dpath(Model):
-
-  #-----------------------------------------------------------------------
-  # Constructor
-  #-----------------------------------------------------------------------
-
-  def __init__( self, nbits ):
-
-    self.rd_addr0 = InPort( 5 )
-    self.rd_addr1 = InPort( 5 )
-    self.wr_en    = InPort( 1 )
-    self.wr_addr  = InPort( 5 )
-    self.alu_sel  = InPort( 1 )
-
-    self.rf = RegisterFile( nbits=nbits, nregs=32, rd_ports=2 )
-    connect( self.rf.rd_addr[0], self.rd_addr0 )
-    connect( self.rf.rd_addr[1], self.rd_addr1 )
-    connect( self.rf.wr_addr,    self.wr_addr  )
-    connect( self.rf.wr_en,      self.wr_en    )
-
-    self.alu = ALU( nbits=nbits )
-    connect( self.alu_sel,       self.alu.sel )
-    connect( self.rf.rd_data[0], self.alu.in0 )
-    connect( self.rf.rd_data[1], self.alu.in1 )
-    connect( self.rf.wr_data,    self.alu.out )
-
-#=========================================================================
 # Iterative ParcV1 Processor Control
 #=========================================================================
+
 class ProcIterParcV1Ctrl( Model ):
 
   #-----------------------------------------------------------------------
@@ -88,11 +66,14 @@ class ProcIterParcV1Ctrl( Model ):
 
     # Control Signals
 
-    self.rd_addr0 = OutPort( 5 )
-    self.rd_addr1 = OutPort( 5 )
-    self.wr_en    = OutPort( 1 )
-    self.wr_addr  = OutPort( 5 )
-    self.alu_sel  = OutPort( 1 )
+    self.rd_addr0     = OutPort( 5 )
+    self.rd_addr1     = OutPort( 5 )
+    self.wr_en        = OutPort( 1 )
+    self.wr_addr      = OutPort( 5 )
+    self.alu_sel      = OutPort( 1 )
+    self.rd_mux0_sel  = OutPort( 1 )
+    self.rd_mux1_sel  = OutPort( 2 )
+    self.wr_mux_sel   = OutPort( 2 )
 
     # PC
     self.pc = Wire(nbits)
@@ -117,11 +98,18 @@ class ProcIterParcV1Ctrl( Model ):
     # Instruction Decoder
     self.inst_type = DecodeInstType()
     connect( self.inst,     self.inst_type.in_ )
-    #connect( self.rd_addr0, self.decoder.rd_addr0 )
-    #connect( self.rd_addr1, self.decoder.rd_addr1 )
-    #connect( self.wr_en,    self.decoder.wr_en    )
-    #connect( self.wr_addr,  self.decoder.wr_addr  )
-    #connect( self.alu_sel,  self.decoder.alu_sel  )
+
+    self.ctrl_signals = DecodeCtrlSignals()
+    connect( self.inst,           self.ctrl_signals.inst_bits )
+    connect( self.inst_type.out,  self.ctrl_signals.inst_type )
+    connect( self.rd_addr0,       self.ctrl_signals.rd_addr0  )
+    connect( self.rd_addr1,       self.ctrl_signals.rd_addr1  )
+    connect( self.wr_en,          self.ctrl_signals.wr_en     )
+    connect( self.wr_addr,        self.ctrl_signals.wr_addr   )
+    connect( self.alu_sel,        self.ctrl_signals.alu_sel   )
+    connect( self.rd_mux0_sel,    self.ctrl_signals.rd_mux0   )
+    connect( self.rd_mux1_sel,    self.ctrl_signals.rd_mux1   )
+    connect( self.wr_mux_sel,     self.ctrl_signals.wr_mux    )
 
     self.state    = Wire(3)
     self.dispatch = Wire(3)
@@ -188,6 +176,57 @@ class ProcIterParcV1Ctrl( Model ):
 
 
 #=========================================================================
+# Iterative ParcV1 Processor Datapath
+#=========================================================================
+
+class ProcIterParcV1Dpath(Model):
+
+  #-----------------------------------------------------------------------
+  # Constructor
+  #-----------------------------------------------------------------------
+
+  def __init__( self, nbits ):
+
+    self.rd_addr0     = InPort( 5 )
+    self.rd_addr1     = InPort( 5 )
+    self.wr_en        = InPort( 1 )
+    self.wr_addr      = InPort( 5 )
+    self.alu_sel      = InPort( 1 )
+    self.rd_mux0_sel  = InPort( 1 )
+    self.rd_mux1_sel  = InPort( 2 )
+    self.wr_mux_sel   = InPort( 2 )
+
+    self.rf = RegisterFile( nbits=nbits, nregs=32, rd_ports=2 )
+    connect( self.rf.rd_addr[0], self.rd_addr0 )
+    connect( self.rf.rd_addr[1], self.rd_addr1 )
+    connect( self.rf.wr_addr,    self.wr_addr  )
+    connect( self.rf.wr_en,      self.wr_en    )
+
+    self.rd_mux0 = pmlib.muxes.Mux2( nbits )
+    connect( self.rd_mux0_sel,   self.rd_mux0.sel    )
+    connect( self.rf.rd_data[0], self.rd_mux0.in_[0] )
+    #connect( self.rf.rd_data[0], self.rd_mux0.in_[1] )
+
+    self.rd_mux1 = pmlib.muxes.Mux3( nbits )
+    connect( self.rd_mux1_sel,   self.rd_mux1.sel    )
+    connect( self.rf.rd_data[1], self.rd_mux1.in_[0] )
+    #connect( self.rf.rd_data[1], self.rd_mux1.in_[1] )
+    #connect( self.rf.rd_data[1], self.rd_mux1.in_[2] )
+
+    self.alu = ALU( nbits=nbits )
+    connect( self.alu_sel,       self.alu.sel )
+    connect( self.rd_mux0.out,   self.alu.in0 )
+    connect( self.rd_mux1.out,   self.alu.in1 )
+
+    self.wr_mux  = pmlib.muxes.Mux3( nbits )
+    connect( self.wr_mux_sel,    self.wr_mux.sel    )
+    connect( self.alu.out,       self.wr_mux.in_[0] )
+    #connect( self.rf.wr_data,    self.wr_mux.in_[1] )
+    #connect( self.rf.wr_data,    self.wr_mux.in_[2] )
+    connect( self.wr_mux.out,    self.rf.wr_data    )
+
+
+#=========================================================================
 # Iterative ParcV1 Processor
 #=========================================================================
 
@@ -244,11 +283,14 @@ class ProcIterParcV1( Model ):
     connect( self.ctrl.dmem_resp_val, self.dmem_resp_val )
     connect( self.ctrl.dmem_resp_rdy, self.dmem_resp_rdy )
 
-    connect( self.ctrl.rd_addr0, self.dpath.rd_addr0 )
-    connect( self.ctrl.rd_addr1, self.dpath.rd_addr1 )
-    connect( self.ctrl.wr_en,    self.dpath.wr_en    )
-    connect( self.ctrl.wr_addr,  self.dpath.wr_addr  )
-    connect( self.ctrl.alu_sel,  self.dpath.alu_sel  )
+    connect( self.ctrl.rd_addr0,    self.dpath.rd_addr0    )
+    connect( self.ctrl.rd_addr1,    self.dpath.rd_addr1    )
+    connect( self.ctrl.wr_en,       self.dpath.wr_en       )
+    connect( self.ctrl.wr_addr,     self.dpath.wr_addr     )
+    connect( self.ctrl.alu_sel,     self.dpath.alu_sel     )
+    connect( self.ctrl.rd_mux0_sel, self.dpath.rd_mux0_sel )
+    connect( self.ctrl.rd_mux1_sel, self.dpath.rd_mux1_sel )
+    connect( self.ctrl.wr_mux_sel,  self.dpath.wr_mux_sel  )
 
   #-----------------------------------------------------------------------
   # Line tracing
@@ -260,7 +302,7 @@ class ProcIterParcV1( Model ):
     return line
 
   def ctrl_trace( self ):
-    line =  "{:2} {:5} {} {} {} {} {}".format(
+    line =  "{:2} {:6} {} {} {} {} {}".format(
              state_to_str[self.ctrl.state.value.uint],
              isa.inst_to_str[self.ctrl.inst_type.out.value.uint],
              self.dpath.rd_addr0.value.uint,

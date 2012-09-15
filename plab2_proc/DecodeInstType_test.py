@@ -12,7 +12,7 @@ import ParcISA
 # Test Instruction Type Decoder
 #-------------------------------------------------------------------------
 
-def test_instdecoder( dump_vcd ):
+def test_decodeinsttype( dump_vcd ):
 
   # Test vectors
 
