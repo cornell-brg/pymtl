@@ -366,7 +366,7 @@ def quad_port_mem_test_msgs():
   return [ src_msgs, sink_msgs ]
 
 #-------------------------------------------------------------------------
-# TestSimpleMemoryNports unit test with delay = 0 x 0, Ports = 1
+# TestSimpleMemoryNPorts unit test with delay = 0 x 0, Ports = 1
 #-------------------------------------------------------------------------
 
 def test_single_port_delay0x0( dump_vcd ):
@@ -374,7 +374,7 @@ def test_single_port_delay0x0( dump_vcd ):
                 0, 0, 1, single_port_mem_test_msgs() )
 
 #-------------------------------------------------------------------------
-# TestSimpleMemoryNports unit test with delay = 5 x 10, Ports = 1
+# TestSimpleMemoryNPorts unit test with delay = 5 x 10, Ports = 1
 #-------------------------------------------------------------------------
 
 def test_single_port_delay10x5( dump_vcd ):
@@ -382,7 +382,7 @@ def test_single_port_delay10x5( dump_vcd ):
                 5, 10, 1, single_port_mem_test_msgs() )
 
 #-------------------------------------------------------------------------
-# TestSimpleMemoryNports unit test with delay = 10 x 5, Ports = 1
+# TestSimpleMemoryNPorts unit test with delay = 10 x 5, Ports = 1
 #-------------------------------------------------------------------------
 
 def test_single_port_delay5x10( dump_vcd ):
@@ -390,7 +390,7 @@ def test_single_port_delay5x10( dump_vcd ):
                 10, 5, 1, single_port_mem_test_msgs() )
 
 #-------------------------------------------------------------------------
-# TestSimpleMemoryNports unit test with delay = 0 x 0, Ports = 2
+# TestSimpleMemoryNPorts unit test with delay = 0 x 0, Ports = 2
 #-------------------------------------------------------------------------
 
 def test_dual_port_delay0x0( dump_vcd ):
@@ -398,7 +398,7 @@ def test_dual_port_delay0x0( dump_vcd ):
                 0, 0, 2, dual_port_mem_test_msgs() )
 
 #-------------------------------------------------------------------------
-# TestSimpleMemoryNports unit test with delay = 5 x 10, Ports = 2
+# TestSimpleMemoryNPorts unit test with delay = 5 x 10, Ports = 2
 #-------------------------------------------------------------------------
 
 def test_dual_port_delay10x5( dump_vcd ):
@@ -406,7 +406,7 @@ def test_dual_port_delay10x5( dump_vcd ):
                 5, 10, 2, dual_port_mem_test_msgs() )
 
 #-------------------------------------------------------------------------
-# TestSimpleMemoryNports unit test with delay = 10 x 5, Ports = 2
+# TestSimpleMemoryNPorts unit test with delay = 10 x 5, Ports = 2
 #-------------------------------------------------------------------------
 
 def test_dual_port_delay5x10( dump_vcd ):
@@ -414,7 +414,7 @@ def test_dual_port_delay5x10( dump_vcd ):
                 10, 5, 2, dual_port_mem_test_msgs() )
 
 #-------------------------------------------------------------------------
-# TestSimpleMemoryNports unit test with delay = 0 x 0, Ports = 4
+# TestSimpleMemoryNPorts unit test with delay = 0 x 0, Ports = 4
 #-------------------------------------------------------------------------
 
 def test_quad_port_delay0x0( dump_vcd ):
@@ -422,7 +422,7 @@ def test_quad_port_delay0x0( dump_vcd ):
                 0, 0, 4, quad_port_mem_test_msgs() )
 
 #-------------------------------------------------------------------------
-# TestSimpleMemoryNports unit test with delay = 5 x 10, Ports = 4
+# TestSimpleMemoryNPorts unit test with delay = 5 x 10, Ports = 4
 #-------------------------------------------------------------------------
 
 def test_quad_port_delay10x5( dump_vcd ):
@@ -430,7 +430,7 @@ def test_quad_port_delay10x5( dump_vcd ):
                 5, 10, 4, quad_port_mem_test_msgs() )
 
 #-------------------------------------------------------------------------
-# TestSimpleMemoryNports unit test with delay = 10 x 5, Ports = 4
+# TestSimpleMemoryNPorts unit test with delay = 10 x 5, Ports = 4
 #-------------------------------------------------------------------------
 
 def test_quad_port_delay5x10( dump_vcd ):
