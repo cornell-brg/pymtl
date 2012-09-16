@@ -5,7 +5,8 @@
 from pymtl import *
 import pmlib
 import random
-from pmlib.MemMsg import mk_req, mk_resp
+import pmlib.mem_msgs
+#from pmlib.mem_msgs import MemReqParams, MemRespParams
 
 from ProcIterParcV1 import ProcIterParcV1
 
@@ -92,22 +93,25 @@ def run_test( dump_vcd, vcd_file_name,
 # Temp Test
 #-------------------------------------------------------------------------
 def test_proc_fetch( dump_vcd ):
+  mreq  = pmlib.mem_msgs.MemReqParams( 32, 32 )
+  mresp = pmlib.mem_msgs.MemRespParams( 32 )
+
   test_msgs = [
       # Inst Req            Inst Resp
-      mk_req(0,  0, 0, 0),  mk_resp(0, 0, 0x24440000), # addiu
-      mk_req(0,  4, 0, 0),  mk_resp(0, 0, 0x3463beef), # ori
-      mk_req(0,  8, 0, 0),  mk_resp(0, 0, 0x3c030000), # lui
-      mk_req(0, 12, 0, 0),  mk_resp(0, 0, 0x00432021), # addu
-      mk_req(0, 16, 0, 0),  mk_resp(0, 0, 0x00000000), # nop
-      mk_req(0, 20, 0, 0),  mk_resp(0, 0, 0x8c440004), # lw
-      mk_req(0, 24, 0, 0),  mk_resp(0, 0, 0xac430008), # sw
-      mk_req(0, 28, 0, 0),  mk_resp(0, 0, 0x0c000110), # jal
-      mk_req(0, 32, 0, 0),  mk_resp(0, 0, 0x00400008), # jr
-      mk_req(0, 36, 0, 0),  mk_resp(0, 0, 0x149e0104), # bne
+      mreq.mk_req(0,  0, 0, 0),  mresp.mk_resp(0, 0, 0x24440000), # addiu
+      mreq.mk_req(0,  4, 0, 0),  mresp.mk_resp(0, 0, 0x3463beef), # ori
+      mreq.mk_req(0,  8, 0, 0),  mresp.mk_resp(0, 0, 0x3c030000), # lui
+      mreq.mk_req(0, 12, 0, 0),  mresp.mk_resp(0, 0, 0x00432021), # addu
+      mreq.mk_req(0, 16, 0, 0),  mresp.mk_resp(0, 0, 0x00000000), # nop
+      mreq.mk_req(0, 20, 0, 0),  mresp.mk_resp(0, 0, 0x8c440004), # lw
+      mreq.mk_req(0, 24, 0, 0),  mresp.mk_resp(0, 0, 0xac430008), # sw
+      mreq.mk_req(0, 28, 0, 0),  mresp.mk_resp(0, 0, 0x0c000110), # jal
+      mreq.mk_req(0, 32, 0, 0),  mresp.mk_resp(0, 0, 0x00400008), # jr
+      mreq.mk_req(0, 36, 0, 0),  mresp.mk_resp(0, 0, 0x149e0104), # bne
       # Pseudo-instructions?
-      #mk_req(0, 36, 0, 0), mk_resp(0, 0, 0x17a000a6), # bnez
-      mk_req(0, 40, 0, 0),  mk_resp(0, 0, 0x24040001), # li
-      mk_req(0, 44, 0, 0),  mk_resp(0, 0, 0x00000000), # nop
+      #mreq.mk_req(0, 36, 0, 0), mresp.mk_resp(0, 0, 0x17a000a6), # bnez
+      mreq.mk_req(0, 40, 0, 0),  mresp.mk_resp(0, 0, 0x24040001), # li
+      mreq.mk_req(0, 44, 0, 0),  mresp.mk_resp(0, 0, 0x00000000), # nop
       ]
   run_test( dump_vcd, "proc_temp.vcd", ProcIterParcV1, 0, 0, test_msgs )
 
@@ -115,20 +119,22 @@ def test_proc_fetch( dump_vcd ):
 # Temp Test 2
 #-------------------------------------------------------------------------
 def test_proc_reg( dump_vcd ):
+  mreq  = pmlib.mem_msgs.MemReqParams( 32, 32 )
+  mresp = pmlib.mem_msgs.MemRespParams( 32 )
   test_msgs = [
       # Inst Req            Inst Resp
-      mk_req(0,  0, 0, 0),  mk_resp(0, 0, 24020001),
-      #mk_req(0,  4, 0, 0),  mk_resp(0, 0, 24030001),
-      #mk_req(0,  8, 0, 0),  mk_resp(0, 0, 00432021),
+      mreq.mk_req(0,  0, 0, 0),  mresp.mk_resp(0, 0, 24020001),
+      #mreq.mk_req(0,  4, 0, 0),  mresp.mk_resp(0, 0, 24030001),
+      #mreq.mk_req(0,  8, 0, 0),  mresp.mk_resp(0, 0, 00432021),
       ]
   sim = run_test( dump_vcd, "proc_temp.vcd", ProcIterParcV1, 0, 0, test_msgs )
   print sim.model.proc.dpath.rf.line_trace()
 
 
 #-------------------------------------------------------------------------
-# Test 2
+# Test Processor with TestMemory
 #-------------------------------------------------------------------------
-class TestHarness2 (Model):
+class TestProcMem(Model):
 
   def __init__( self, ModelType, mem_delay ):
 

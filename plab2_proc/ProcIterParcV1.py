@@ -11,6 +11,7 @@ from RegisterFile      import RegisterFile
 from ALU               import ALU
 
 import ParcISA as isa
+import pmlib
 
 #-------------------------------------------------------------------------
 # Constants
@@ -45,22 +46,25 @@ class ProcIterParcV1Ctrl( Model ):
   #-----------------------------------------------------------------------
 
   def __init__( self, nbits ):
+    self.mreq = mreq = pmlib.mem_msgs.MemReqParams( nbits, nbits )
+    mresp = pmlib.mem_msgs.MemRespParams( nbits )
+
     self.status_msg    = OutPort (32)
     self.status_go     = InPort  (1 )
 
-    self.imem_req_msg  = OutPort (pmlib.MemMsg.NREQBITS)
+    self.imem_req_msg  = OutPort (mreq.nbits)
     self.imem_req_val  = OutPort (1 )
     self.imem_req_rdy  = InPort  (1 )
 
-    self.imem_resp_msg = InPort  (pmlib.MemMsg.NRESPBITS)
+    self.imem_resp_msg = InPort  (mresp.nbits)
     self.imem_resp_val = InPort  (1 )
     self.imem_resp_rdy = OutPort (1 )
 
-    self.dmem_req_msg  = OutPort (pmlib.MemMsg.NREQBITS)
+    self.dmem_req_msg  = OutPort (mreq.nbits)
     self.dmem_req_val  = OutPort (1 )
     self.dmem_req_rdy  = InPort  (1 )
 
-    self.dmem_resp_msg = InPort  (pmlib.MemMsg.NRESPBITS)
+    self.dmem_resp_msg = InPort  (mresp.nbits)
     self.dmem_resp_val = InPort  (1 )
     self.dmem_resp_rdy = OutPort (1 )
 
@@ -77,7 +81,7 @@ class ProcIterParcV1Ctrl( Model ):
 
     # PC
     self.pc = Wire(nbits)
-    connect( self.pc , self.imem_req_msg[ pmlib.MemMsg.REQ_ADDR ] )
+    connect( self.pc , self.imem_req_msg[ mreq.addr_slice ] )
     #self.pc = pmlib.regs.RegEn(nbits)
     #connect( self.pc.en , self.imem_req_rdy )
     #connect( self.pc.out, self.imem_req_msg )
@@ -149,7 +153,7 @@ class ProcIterParcV1Ctrl( Model ):
     self.dmem_resp_rdy.value = (self.state.value >  STATE_D)
 
     if self.imem_resp_val.value and self.imem_resp_rdy.value:
-      self.inst.value = self.imem_resp_msg.value[pmlib.MemMsg.RESP_DATA]
+      self.inst.value = self.imem_resp_msg.value[self.mreq.data_slice]
     elif self.state.value == STATE_F:
       self.inst.value = isa.NOP
 
@@ -237,23 +241,25 @@ class ProcIterParcV1( Model ):
     #---------------------------------------------------------------------
     # Declare Interface
     #---------------------------------------------------------------------
+    mreq  = pmlib.mem_msgs.MemReqParams( nbits, nbits )
+    mresp = pmlib.mem_msgs.MemRespParams( nbits )
 
     self.status_msg    = OutPort (32)
     self.status_go     = InPort  (1 )
 
-    self.imem_req_msg  = OutPort (pmlib.MemMsg.NREQBITS)
+    self.imem_req_msg  = OutPort (mreq.nbits)
     self.imem_req_val  = OutPort (1 )
     self.imem_req_rdy  = InPort  (1 )
 
-    self.imem_resp_msg = InPort  (pmlib.MemMsg.NRESPBITS)
+    self.imem_resp_msg = InPort  (mresp.nbits)
     self.imem_resp_val = InPort  (1 )
     self.imem_resp_rdy = OutPort (1 )
 
-    self.dmem_req_msg  = OutPort (pmlib.MemMsg.NREQBITS)
+    self.dmem_req_msg  = OutPort (mreq.nbits)
     self.dmem_req_val  = OutPort (1 )
     self.dmem_req_rdy  = InPort  (1 )
 
-    self.dmem_resp_msg = InPort  (pmlib.MemMsg.NRESPBITS)
+    self.dmem_resp_msg = InPort  (mresp.nbits)
     self.dmem_resp_val = InPort  (1 )
     self.dmem_resp_rdy = OutPort (1 )
 
