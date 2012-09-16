@@ -16,71 +16,72 @@ from IntMulIterVarLat import IntMulIterVarLat
 # We can use the same test harness from the behavioral-level model
 
 from IntMulBL_test import run_imul_test
+from IntMulBL_test import BitsMessage
+from IntMulBL_test import Op
+from IntMulBL_test import B
+from IntMulBL_test import idx
 
 # Helper function to create 32b Bits objects
-
-def B( num ):
-  return Bits( 32, num )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for small positive * positive
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import test_msgs_small_pp
+from IntMulBL_test import mul_test_msgs_small_pp
 
 def test_small_pp( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_pp.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_small_pp )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_pp )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for small negative * positive
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import test_msgs_small_np
+from IntMulBL_test import mul_test_msgs_small_np
 
 def test_small_np( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_np.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_small_np )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_np )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for small positive * negative
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import test_msgs_small_pn
+from IntMulBL_test import mul_test_msgs_small_pn
 
 def test_small_pn( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_pn.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_small_pn )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_pn )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for small negative * negative
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import test_msgs_small_nn
+from IntMulBL_test import mul_test_msgs_small_nn
 
 def test_small_nn( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_nn.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_small_nn )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_nn )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for large positive * positive
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import test_msgs_large_pp
+from IntMulBL_test import mul_test_msgs_large_pp
 
 def test_large_pp( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_large_pp.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_large_pp )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_large_pp )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for large negative * negative
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import test_msgs_large_nn
+from IntMulBL_test import mul_test_msgs_large_nn
 
 def test_large_nn( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_large_nn.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_large_nn )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_large_nn )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test with delay = 50 x 50
@@ -96,15 +97,15 @@ def test_delay5x10( dump_vcd ):
 # IntMulIterVarLat random testing
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import test_msgs_random
+from IntMulBL_test import mul_test_msgs_random
 
 def test_random( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_random.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_random )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_random )
 
 def test_random_delay5x10( dump_vcd ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_random_delay5x10.vcd",
-                 IntMulIterVarLat, 50, 50, test_msgs_random )
+                 IntMulIterVarLat, 50, 50, mul_test_msgs_random )
 
 #-------------------------------------------------------------------------
 # Extra tests specifically for variable latency multiplier
@@ -119,35 +120,36 @@ def test_random_delay5x10( dump_vcd ):
 #-------------------------------------------------------------------------
 
 test_msgs_var_lat_tz = [
-  #           operand A        operand B           result
-  concat([ B( 0x00000002 ), B( 0x00000000 ) ]), B( 0x00000000 ),
-  concat([ B( 0xffffffff ), B( 0x00000000 ) ]), B( 0x00000000 ),
-  concat([ B( 0x00000002 ), B( 0x00000001 ) ]), B( 0x00000002 ),
-  concat([ B( 0xffffffff ), B( 0x00000001 ) ]), B( 0xffffffff ),
-  concat([ B( 0x00000002 ), B( 0x00000002 ) ]), B( 0x00000004 ),
-  concat([ B( 0xffffffff ), B( 0x00000002 ) ]), B( 0xfffffffe ),
-  concat([ B( 0x00000002 ), B( 0x00000003 ) ]), B( 0x00000006 ),
-  concat([ B( 0xffffffff ), B( 0x00000003 ) ]), B( 0xfffffffd ),
-  concat([ B( 0x00000002 ), B( 0x00000004 ) ]), B( 0x00000008 ),
-  concat([ B( 0xffffffff ), B( 0x00000004 ) ]), B( 0xfffffffc ),
-  concat([ B( 0x00000002 ), B( 0x00000005 ) ]), B( 0x0000000a ),
-  concat([ B( 0xffffffff ), B( 0x00000005 ) ]), B( 0xfffffffb ),
-  concat([ B( 0x00000002 ), B( 0x00000007 ) ]), B( 0x0000000e ),
-  concat([ B( 0xffffffff ), B( 0x00000007 ) ]), B( 0xfffffff9 ),
-  concat([ B( 0x00000002 ), B( 0x0000000f ) ]), B( 0x0000001e ),
-  concat([ B( 0xffffffff ), B( 0x0000000f ) ]), B( 0xfffffff1 ),
-  concat([ B( 0x00000002 ), B( 0x000000ff ) ]), B( 0x000001fe ),
-  concat([ B( 0xffffffff ), B( 0x000000ff ) ]), B( 0xffffff01 ),
-  concat([ B( 0x00000002 ), B( 0x0000ffff ) ]), B( 0x0001fffe ),
-  concat([ B( 0xffffffff ), B( 0x0000ffff ) ]), B( 0xffff0001 ),
-  concat([ B( 0x00000002 ), B( 0x3fffffff ) ]), B( 0x7ffffffe ),
-  concat([ B( 0xffffffff ), B( 0x3fffffff ) ]), B( 0xC0000001 ),
-  concat([ B( 0x00000002 ), B( 0x7fffffff ) ]), B( 0xfffffffe ),
-  concat([ B( 0xffffffff ), B( 0x7fffffff ) ]), B( 0x80000001 ),
-  concat([ B( 0x00000002 ), B( 0x7aaaaaaa ) ]), B( 0xf5555554 ),
-  concat([ B( 0xffffffff ), B( 0x7aaaaaaa ) ]), B( 0x85555556 ),
-  concat([ B( 0x00000002 ), B( 0xffffffff ) ]), B( 0xfffffffe ),
-  concat([ B( 0xffffffff ), B( 0xffffffff ) ]), B( 0x00000001 ),
+  #                        operand A   operand B         result
+  BitsMessage( idx.MUL_OP, 0x00000000, 0x00000000), B( 0x00000000 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x00000000), B( 0x00000000 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x00000000), B( 0x00000000 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x00000001), B( 0x00000002 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x00000001), B( 0xffffffff ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x00000002), B( 0x00000004 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x00000002), B( 0xfffffffe ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x00000003), B( 0x00000006 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x00000003), B( 0xfffffffd ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x00000004), B( 0x00000008 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x00000004), B( 0xfffffffc ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x00000005), B( 0x0000000a ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x00000005), B( 0xfffffffb ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x00000007), B( 0x0000000e ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x00000007), B( 0xfffffff9 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x0000000f), B( 0x0000001e ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x0000000f), B( 0xfffffff1 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x000000ff), B( 0x000001fe ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x000000ff), B( 0xffffff01 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x0000ffff), B( 0x0001fffe ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x0000ffff), B( 0xffff0001 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x3fffffff), B( 0x7ffffffe ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x3fffffff), B( 0xC0000001 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x7fffffff), B( 0xfffffffe ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x7fffffff), B( 0x80000001 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x7aaaaaaa), B( 0xf5555554 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x7aaaaaaa), B( 0x85555556 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0xffffffff), B( 0xfffffffe ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0xffffffff), B( 0x00000001 ),
 ]
 
 def test_var_lat_tz( dump_vcd ):
@@ -164,30 +166,30 @@ def test_var_lat_tz( dump_vcd ):
 
 test_msgs_var_lat_lz = [
   #           operand A        operand B           result
-  concat([ B( 0x00000002 ), B( 0xfffffffe ) ]), B( 0xfffffffc ),
-  concat([ B( 0xffffffff ), B( 0xfffffffe ) ]), B( 0x00000002 ),
-  concat([ B( 0x00000002 ), B( 0xfffffffc ) ]), B( 0xfffffff8 ),
-  concat([ B( 0xffffffff ), B( 0xfffffffc ) ]), B( 0x00000004 ),
-  concat([ B( 0x00000002 ), B( 0xfffffff8 ) ]), B( 0xfffffff0 ),
-  concat([ B( 0xffffffff ), B( 0xfffffff8 ) ]), B( 0x00000008 ),
-  concat([ B( 0x00000002 ), B( 0xfffffff0 ) ]), B( 0xffffffe0 ),
-  concat([ B( 0xffffffff ), B( 0xfffffff0 ) ]), B( 0x00000010 ),
-  concat([ B( 0x00000002 ), B( 0xffffff00 ) ]), B( 0xfffffe00 ),
-  concat([ B( 0xffffffff ), B( 0xffffff00 ) ]), B( 0x00000100 ),
-  concat([ B( 0x00000002 ), B( 0xff00ff00 ) ]), B( 0xfe01fe00 ),
-  concat([ B( 0xffffffff ), B( 0xff00ff00 ) ]), B( 0x00ff0100 ),
-  concat([ B( 0x00000002 ), B( 0xff000000 ) ]), B( 0xfe000000 ),
-  concat([ B( 0xffffffff ), B( 0xff000000 ) ]), B( 0x01000000 ),
-  concat([ B( 0x00000002 ), B( 0x80000000 ) ]), B( 0x00000000 ),
-  concat([ B( 0xffffffff ), B( 0x80000000 ) ]), B( 0x80000000 ),
-  concat([ B( 0x00000002 ), B( 0x80000001 ) ]), B( 0x00000002 ),
-  concat([ B( 0xffffffff ), B( 0x80000001 ) ]), B( 0x7fffffff ),
-  concat([ B( 0x00000002 ), B( 0x80010001 ) ]), B( 0x00020002 ),
-  concat([ B( 0xffffffff ), B( 0x80010001 ) ]), B( 0x7ffeffff ),
-  concat([ B( 0x00000002 ), B( 0xaaaaaaaa ) ]), B( 0x55555554 ),
-  concat([ B( 0xffffffff ), B( 0xaaaaaaaa ) ]), B( 0x55555556 ),
-  concat([ B( 0x00000002 ), B( 0x99999999 ) ]), B( 0x33333332 ),
-  concat([ B( 0xffffffff ), B( 0x99999999 ) ]), B( 0x66666667 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0xfffffffe), B( 0xfffffffc ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0xfffffffe), B( 0x00000002 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0xfffffffc), B( 0xfffffff8 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0xfffffffc), B( 0x00000004 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0xfffffff8), B( 0xfffffff0 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0xfffffff8), B( 0x00000008 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0xfffffff0), B( 0xffffffe0 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0xfffffff0), B( 0x00000010 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0xffffff00), B( 0xfffffe00 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0xffffff00), B( 0x00000100 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0xff00ff00), B( 0xfe01fe00 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0xff00ff00), B( 0x00ff0100 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0xff000000), B( 0xfe000000 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0xff000000), B( 0x01000000 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x80000000), B( 0x00000000 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x80000000), B( 0x80000000 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x80000001), B( 0x00000002 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x80000001), B( 0x7fffffff ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x80010001), B( 0x00020002 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x80010001), B( 0x7ffeffff ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0xaaaaaaaa), B( 0x55555554 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0xaaaaaaaa), B( 0x55555556 ),
+  BitsMessage( idx.MUL_OP, 0x00000002, 0x99999999), B( 0x33333332 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x99999999), B( 0x66666667 ),
 ]
 
 def test_var_lat_lz( dump_vcd ):
@@ -204,16 +206,16 @@ def test_var_lat_lz( dump_vcd ):
 
 test_msgs_var_lat_is = [
   #           operand A        operand B           result
-  concat([ B( 0x00000000 ), B( 0xffffffff ) ]), B( 0x00000000 ),
-  concat([ B( 0xffffffff ), B( 0x00000000 ) ]), B( 0x00000000 ),
-  concat([ B( 0x00000001 ), B( 0xffffffff ) ]), B( 0xffffffff ),
-  concat([ B( 0xffffffff ), B( 0x00000001 ) ]), B( 0xffffffff ),
-  concat([ B( 0x000000ff ), B( 0xffffffff ) ]), B( 0xffffff01 ),
-  concat([ B( 0xffffffff ), B( 0x000000ff ) ]), B( 0xffffff01 ),
-  concat([ B( 0x0000ffff ), B( 0xffffffff ) ]), B( 0xffff0001 ),
-  concat([ B( 0xffffffff ), B( 0x0000ffff ) ]), B( 0xffff0001 ),
-  concat([ B( 0x0000ffff ), B( 0x0001ffff ) ]), B( 0xfffd0001 ),
-  concat([ B( 0x0001ffff ), B( 0x0000ffff ) ]), B( 0xfffd0001 ),
+  BitsMessage( idx.MUL_OP, 0x00000000, 0xffffffff), B( 0x00000000 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x00000000), B( 0x00000000 ),
+  BitsMessage( idx.MUL_OP, 0x00000001, 0xffffffff), B( 0xffffffff ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x00000001), B( 0xffffffff ),
+  BitsMessage( idx.MUL_OP, 0x000000ff, 0xffffffff), B( 0xffffff01 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x000000ff), B( 0xffffff01 ),
+  BitsMessage( idx.MUL_OP, 0x0000ffff, 0xffffffff), B( 0xffff0001 ),
+  BitsMessage( idx.MUL_OP, 0xffffffff, 0x0000ffff), B( 0xffff0001 ),
+  BitsMessage( idx.MUL_OP, 0x0000ffff, 0x0001ffff), B( 0xfffd0001 ),
+  BitsMessage( idx.MUL_OP, 0x0001ffff, 0x0000ffff), B( 0xfffd0001 ),
 ]
 
 def test_var_lat_is( dump_vcd ):
@@ -230,20 +232,20 @@ def test_var_lat_is( dump_vcd ):
 
 test_msgs_var_lat_lo = [
   #           operand A        operand B           result
-  concat([ B( 0x0fffffff ), B( 0x00000001 ) ]), B( 0x0fffffff ),
-  concat([ B( 0x0fffffff ), B( 0x00000003 ) ]), B( 0x2ffffffd ),
-  concat([ B( 0x0fffffff ), B( 0x00000007 ) ]), B( 0x6ffffff9 ),
-  concat([ B( 0x0fffffff ), B( 0x0000000f ) ]), B( 0xeffffff1 ),
-  concat([ B( 0x0fffffff ), B( 0x0000ffff ) ]), B( 0xefff0001 ),
-  concat([ B( 0x0fffffff ), B( 0x00ffffff ) ]), B( 0xef000001 ),
-  concat([ B( 0x0fffffff ), B( 0x00000010 ) ]), B( 0xfffffff0 ),
-  concat([ B( 0x0fffffff ), B( 0x00000030 ) ]), B( 0xffffffd0 ),
-  concat([ B( 0x0fffffff ), B( 0x00000070 ) ]), B( 0xffffff90 ),
-  concat([ B( 0x0fffffff ), B( 0x000000f0 ) ]), B( 0xffffff10 ),
-  concat([ B( 0x0fffffff ), B( 0x00000ff0 ) ]), B( 0xfffff010 ),
-  concat([ B( 0x0fffffff ), B( 0x000ffff0 ) ]), B( 0xfff00010 ),
-  concat([ B( 0x0fffffff ), B( 0x0f0f0f0f ) ]), B( 0xe0f0f0f1 ),
-  concat([ B( 0x0fffffff ), B( 0x07777777 ) ]), B( 0x68888889 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x00000001), B( 0x0fffffff ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x00000003), B( 0x2ffffffd ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x00000007), B( 0x6ffffff9 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x0000000f), B( 0xeffffff1 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x0000ffff), B( 0xefff0001 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x00ffffff), B( 0xef000001 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x00000010), B( 0xfffffff0 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x00000030), B( 0xffffffd0 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x00000070), B( 0xffffff90 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x000000f0), B( 0xffffff10 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x00000ff0), B( 0xfffff010 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x000ffff0), B( 0xfff00010 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x0f0f0f0f), B( 0xe0f0f0f1 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x07777777), B( 0x68888889 ),
 ]
 
 def test_var_lat_lo( dump_vcd ):
@@ -260,23 +262,23 @@ def test_var_lat_lo( dump_vcd ):
 
 test_msgs_var_lat_lb = [
   #           operand A        operand B           result
-  concat([ B( 0x00000010 ), B( 0x00000001 ) ]), B( 0x00000010 ),
-  concat([ B( 0x00000001 ), B( 0x00000010 ) ]), B( 0x00000010 ),
-  concat([ B( 0x0fffffff ), B( 0x00000001 ) ]), B( 0x0fffffff ),
-  concat([ B( 0x00000001 ), B( 0x0fffffff ) ]), B( 0x0fffffff ),
-  concat([ B( 0x0fffffff ), B( 0x0000ffff ) ]), B( 0xefff0001 ),
-  concat([ B( 0x0000ffff ), B( 0x00ffffff ) ]), B( 0xfeff0001 ),
-  concat([ B( 0x0fffffff ), B( 0x0aaaaaaa ) ]), B( 0x95555556 ),
-  concat([ B( 0x0aaaaaaa ), B( 0x00ffffff ) ]), B( 0x9f555556 ),
-  concat([ B( 0x0fffffff ), B( 0x0f0f0f0f ) ]), B( 0xe0f0f0f1 ),
-  concat([ B( 0x0fffffff ), B( 0x07777777 ) ]), B( 0x68888889 ),
-  concat([ B( 0x07777777 ), B( 0x0fffffff ) ]), B( 0x68888889 ),
-  concat([ B( 0x0aaaaaaa ), B( 0x07777777 ) ]), B( 0x45B05B06 ),
-  concat([ B( 0x07777777 ), B( 0x0aaaaaaa ) ]), B( 0x45B05B06 ),
-  concat([ B( 0x0ccccccc ), B( 0x03333333 ) ]), B( 0x8A3D70A4 ),
-  concat([ B( 0x03333333 ), B( 0x0ccccccc ) ]), B( 0x8A3D70A4 ),
-  concat([ B( 0x8ccccccc ), B( 0x03333333 ) ]), B( 0x0A3D70A4 ),
-  concat([ B( 0x83333333 ), B( 0x0ccccccc ) ]), B( 0x8A3D70A4 ),
+  BitsMessage( idx.MUL_OP, 0x00000010, 0x00000001), B( 0x00000010 ),
+  BitsMessage( idx.MUL_OP, 0x00000001, 0x00000010), B( 0x00000010 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x00000001), B( 0x0fffffff ),
+  BitsMessage( idx.MUL_OP, 0x00000001, 0x0fffffff), B( 0x0fffffff ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x0000ffff), B( 0xefff0001 ),
+  BitsMessage( idx.MUL_OP, 0x0000ffff, 0x00ffffff), B( 0xfeff0001 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x0aaaaaaa), B( 0x95555556 ),
+  BitsMessage( idx.MUL_OP, 0x0aaaaaaa, 0x00ffffff), B( 0x9f555556 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x0f0f0f0f), B( 0xe0f0f0f1 ),
+  BitsMessage( idx.MUL_OP, 0x0fffffff, 0x07777777), B( 0x68888889 ),
+  BitsMessage( idx.MUL_OP, 0x07777777, 0x0fffffff), B( 0x68888889 ),
+  BitsMessage( idx.MUL_OP, 0x0aaaaaaa, 0x07777777), B( 0x45B05B06 ),
+  BitsMessage( idx.MUL_OP, 0x07777777, 0x0aaaaaaa), B( 0x45B05B06 ),
+  BitsMessage( idx.MUL_OP, 0x0ccccccc, 0x03333333), B( 0x8A3D70A4 ),
+  BitsMessage( idx.MUL_OP, 0x03333333, 0x0ccccccc), B( 0x8A3D70A4 ),
+  BitsMessage( idx.MUL_OP, 0x8ccccccc, 0x03333333), B( 0x0A3D70A4 ),
+  BitsMessage( idx.MUL_OP, 0x83333333, 0x0ccccccc), B( 0x8A3D70A4 ),
 ]
 
 def test_var_lat_lb( dump_vcd ):
@@ -297,14 +299,14 @@ def test_var_lat_lb( dump_vcd ):
 
 test_msgs_var_lat_sb = [
   #           operand A        operand B           result
-  concat([ B( 1 ), B( 1 ) ]), B( 1 ),
-  concat([ B( -1 ), B( 4 ) ]), B( -4 ),
-  concat([ B( -16 ), B( 5 ) ]), B( -80 ),
-  concat([ B( 5 ), B( 21 ) ]), B( 105 ),
-  concat([ B( 5 ), B( -21 ) ]), B( -105 ),
-  concat([ B( 1231 ), B( -1 ) ]), B( -1231 ),
-  concat([ B( -1231 ), B( -1 ) ]), B( 1231 ),
-  concat([ B( 22222 ), B( 2 ) ]), B( 44444 ),
+  BitsMessage( idx.MUL_OP, 1, 1), B( 1 ),
+  BitsMessage( idx.MUL_OP, -1, 4), B( -4 ),
+  BitsMessage( idx.MUL_OP, -16, 5), B( -80 ),
+  BitsMessage( idx.MUL_OP, 5, 21), B( 105 ),
+  BitsMessage( idx.MUL_OP, 5, -21), B( -105 ),
+  BitsMessage( idx.MUL_OP, 1231, -1), B( -1231 ),
+  BitsMessage( idx.MUL_OP, -1231, -1), B( 1231 ),
+  BitsMessage( idx.MUL_OP, 22222, 2), B( 44444 ),
 ]
 
 def test_var_lat_sb( dump_vcd ):

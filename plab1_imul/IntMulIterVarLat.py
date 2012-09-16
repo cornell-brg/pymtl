@@ -5,6 +5,7 @@
 from pymtl import *
 import pmlib
 from bitscount import *
+from muldiv_msg import BitStructIndex
 
 # Define datapath and control unit models here
 
@@ -430,13 +431,15 @@ class IntMulIterVarLatCtrl( Model ):
 
 class IntMulIterVarLat( Model ):
 
+  idx= BitStructIndex()
+
   def __init__( s ):
 
     #---------------------------------------------------------------------
     # Declare ports and wires
     #---------------------------------------------------------------------
 
-    s.in_msg  = InPort  (64)
+    s.in_msg  = InPort  (s.idx.length)
     s.in_val  = InPort  (1 )
     s.in_rdy  = OutPort (1 )
 
@@ -462,8 +465,8 @@ class IntMulIterVarLat( Model ):
 
     # Connect input interface to dpath/ctrl
 
-    connect( s.in_msg[ 0:32], s.dpath.in_msg_a  )
-    connect( s.in_msg[32:64], s.dpath.in_msg_b  )
+    connect( s.in_msg[s.idx.arg_A], s.dpath.in_msg_a  )
+    connect( s.in_msg[s.idx.arg_B], s.dpath.in_msg_b  )
     connect( s.in_val,        s.ctrl.in_val     )
     connect( s.in_rdy,        s.ctrl.in_rdy     )
 

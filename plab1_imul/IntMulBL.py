@@ -4,16 +4,18 @@
 
 from pymtl import *
 import pmlib
+from muldiv_msg import BitStructIndex
 
 class IntMulBL (Model):
 
+  idx= BitStructIndex()
   #-----------------------------------------------------------------------
   # Constructor
   #-----------------------------------------------------------------------
 
   def __init__( self ):
 
-    self.in_msg  = InPort  ( 64 )
+    self.in_msg  = InPort  ( self.idx.length )
     self.in_val  = InPort  ( 1  )
     self.in_rdy  = OutPort ( 1  )
 
@@ -55,8 +57,8 @@ class IntMulBL (Model):
     # our internal buffer and update the buffer full bit
 
     if in_go:
-      self.buf_a    = self.in_msg.value[ 0:32].int
-      self.buf_b    = self.in_msg.value[32:64].int
+      self.buf_a    = self.in_msg.value[self.idx.arg_A].int
+      self.buf_b    = self.in_msg.value[self.idx.arg_B].int
       self.buf_full = True
 
     # The output message is always the multiplication of the operands
