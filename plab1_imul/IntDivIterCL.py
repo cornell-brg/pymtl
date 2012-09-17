@@ -8,13 +8,10 @@ from muldiv_msg import BitStructIndex
 
 
 
-
-
-
-
 class IntDivIterCL (Model):
   # Constants
   idx= BitStructIndex()
+  latency= 34
 
   #-----------------------------------------------------------------------
   # Constructor
@@ -41,7 +38,6 @@ class IntDivIterCL (Model):
 
     # Connect ready signal to input to ensure pipeline behavior
 
-    #connect( self.in_rdy, self.out_rdy )
 
   #-----------------------------------------------------------------------
   # Tick
@@ -72,7 +68,7 @@ class IntDivIterCL (Model):
       self.buf_a    = self.in_msg.value[self.idx.arg_A].int
 
       self.buf_full = True
-      self.counter  = 35
+      self.counter  = self.latency
 
     # The output message is always the division of the operands
     # stored in the buffer
@@ -85,8 +81,8 @@ class IntDivIterCL (Model):
         self.out_msg.next = Bits( 32, self.buf_a % self.buf_b, trunc=True )
     else:
       self.out_msg.next = 0
+      
     # The output message is valid if the buffer is full
-
     self.out_val.next = self.buf_full and (self.counter == 0)
     self.in_rdy.next=  (self.counter == 0)
     

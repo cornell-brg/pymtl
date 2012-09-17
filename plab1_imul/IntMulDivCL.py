@@ -40,15 +40,14 @@ class IntMulDivCL (Model):
     
     connect(self.in_msg, self.intMul.in_msg)
     connect(self.in_msg, self.intDiv.in_msg)
-
+    connect(self.intMul.out_rdy, self.out_rdy)
+    connect(self.intDiv.out_rdy, self.out_rdy)
 
     
   @combinational
   def comblogic(self):
     self.in_rdy.value= self.intDiv.in_rdy.value and self.intMul.in_rdy.value
     self.out_val.value= self.intDiv.out_val.value or self.intMul.out_val.value
-    self.intMul.out_rdy.value= self.out_rdy.value
-    self.intDiv.out_rdy.value= self.out_rdy.value
     self.intMul.in_val.value= self.in_val.value and self.in_rdy.value \
                                                 and Bits(1,(self.in_msg.value[self.idx.muldiv_op] == self.idx.MUL_OP))
     self.intDiv.in_val.value= self.in_val.value and self.in_rdy.value \
