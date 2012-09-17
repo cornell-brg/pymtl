@@ -157,8 +157,9 @@ class ProcIterParcV1Ctrl( Model ):
     self.imem_resp_rdy.value = 1
     self.dmem_req_val.value  = (self.state.value == STATE_MA)
     self.dmem_resp_rdy.value = 1
-    self.t_wr_en.value = ( self.ctrl_signals.wr_en.value
-                         and self.state.value == STATE_AW )
+    self.t_wr_en.value = ( self.ctrl_signals.wr_en.value and
+                          (self.state.value == STATE_AW or
+                           self.state.value == STATE_MW ))
 
     if self.imem_resp_val.value and self.imem_resp_rdy.value:
       self.inst.value = self.imem_resp_msg.value[self.mreq.data_slice]
@@ -265,11 +266,11 @@ class ProcIterParcV1Dpath(Model):
     connect( self.rd_reg0.out,   self.alu.in0 )
     connect( self.rd_reg1.out,   self.alu.in1 )
 
-    self.wr_reg = pmlib.regs.Reg( nbits )
-    connect( self.rf.rd_data[0], self.wr_reg.in_ )
+    self.wdata_reg = pmlib.regs.Reg( nbits )
+    connect( self.rf.rd_data[0], self.wdata_reg.in_ )
 
-    connect( self.alu.out,    self.dmem_req_msg[ mreq.addr_slice ]  )
-    connect( self.wr_reg.out, self.dmem_req_msg[ mreq.data_slice ]  )
+    connect( self.alu.out,       self.dmem_req_msg[ mreq.addr_slice ]  )
+    connect( self.wdata_reg.out, self.dmem_req_msg[ mreq.data_slice ]  )
 
     #---------------------------------------------------------------------
     # M Stage
@@ -281,11 +282,14 @@ class ProcIterParcV1Dpath(Model):
     #---------------------------------------------------------------------
     # W Stage
     #---------------------------------------------------------------------
+    self.dmem_reg = pmlib.regs.Reg( nbits )
+    connect( self.dmem_resp_msg[ mresp.data_slice ], self.dmem_reg.in_ )
+
     self.wr_mux  = pmlib.muxes.Mux3( nbits )
     connect( self.wr_mux_sel,    self.wr_mux.sel    )
     connect( self.alu_reg.out,   self.wr_mux.in_[0] )
-    #connect( pc+4,    self.wr_mux.in_[1] )
-    #connect( dmemresp,    self.wr_mux.in_[2] )
+    connect( self.dmem_reg.out,  self.wr_mux.in_[1] )
+    #connect( pc+4,    self.wr_mux.in_[2] )
 
     connect( self.rf.wr_en,   self.wr_en      )
     connect( self.rf.wr_addr, self.wr_addr    )

@@ -48,11 +48,13 @@ class TestProcMem(Model):
 # ASM Test Macros
 #=========================================================================
 
-def load_mem( mem, test_insts ):
+def load_mem( mem, test_insts, base=0 ):
   for i, inst in enumerate(test_insts):
     inst_bits = Bits( 32, inst )
-    mem[4*i:4*i+4] = [inst_bits[0:8].uint,   inst_bits[8:16].uint,
-                      inst_bits[16:24].uint, inst_bits[24:32].uint]
+    start = 4*i + base
+    stop  = start + 4
+    mem[start:stop] = [inst_bits[0:8].uint,   inst_bits[8:16].uint,
+                       inst_bits[16:24].uint, inst_bits[24:32].uint]
 
 #-------------------------------------------------------------------------
 # IMM Op Inst
@@ -115,9 +117,34 @@ def rr_op_test( sim, inst_func, src0, src1, result ):
     sim.print_line_trace()
     sim.cycle()
 
-  print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
-  print sim.model.proc.dpath.rf.regs[ 4 ].value, result
+  #print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
   assert sim.model.proc.dpath.rf.regs[ 4 ].value == result
+
+#-------------------------------------------------------------------------
+# LD Op Inst
+#-------------------------------------------------------------------------
+def ld_op_test( sim, inst, offset, base, result ):
+  inst = inst
+  li  = 0b001001
+  insts = [ isa.mk_itype( li,   rt=2,       imm=base   ),
+            isa.mk_itype( inst, rt=4, rs=2, imm=offset ),
+          ]
+  print [hex(x.uint) for x in insts]
+  load_mem( sim.model.mem.mem, insts )
+
+  #import pprint
+  #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
+
+  print
+  sim.reset()
+  while sim.model.proc.ctrl.pc.value < (len( insts ) + 2) * 4:
+    sim.print_line_trace()
+    sim.cycle()
+
+  #print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
+  #print sim.model.proc.dpath.rf.regs[ 4 ].value, result
+  assert sim.model.proc.dpath.rf.regs[ 4 ].value == result
+
 
 #=========================================================================
 # Assembly Tests
@@ -242,27 +269,42 @@ def test_addu( dump_vcd ):
 #def test_jr( dump_vcd ):
 #  sim = setup_sim( dump_vcd, 'proc_test_jr.vcd', ProcIterParcV1, 0 )
 #  jr = 0b000000
-##-------------------------------------------------------------------------
-## lw
-##-------------------------------------------------------------------------
-#def test_lw( dump_vcd ):
-#  sim = setup_sim( dump_vcd, 'proc_test_lw.vcd', ProcIterParcV1, 0 )
-#  lw = 0b100011
-#  #TEST_LD_OP( lw,   0, tdata_0, 0x000000ff )
-#  #TEST_LD_OP( lw,   4, tdata_0, 0x00007f00 )
-#  #TEST_LD_OP( lw,   8, tdata_0, 0x00000ff0 )
-#  #TEST_LD_OP( lw,  12, tdata_0, 0x0000700f )
-#  #TEST_LD_OP( lw, -12, tdata_3, 0x000000ff )
-#  #TEST_LD_OP( lw,  -8, tdata_3, 0x00007f00 )
-#  #TEST_LD_OP( lw,  -4, tdata_3, 0x00000ff0 )
-#  #TEST_LD_OP( lw,   0, tdata_3, 0x0000700f )
-#  #// Test with a negative base
-#  #la    $2, tdata_0
-#  #addiu $2, $2, -32
-#  #lw    $4, 32($2)
-#  #TEST_CHECK_EQ( $4, 0x000000ff )
-#  #// Test with unaligned base
-#
+#-------------------------------------------------------------------------
+# lw
+#-------------------------------------------------------------------------
+def test_lw( dump_vcd ):
+  #sim = setup_sim( dump_vcd, 'proc_test_lw.vcd', ProcIterParcV1, 0 )
+  sim = setup_sim( dump_vcd, 'proc_test_mem.vcd', ProcIterParcV1, 0 )
+  lw = 0b100011
+
+  data = [0x000000ff,
+          0x00007f00,
+          0x00000ff0,
+          0x0000700f,
+         ]
+  load_mem( sim.model.mem.mem, data, base=0x400 )
+
+  ld_op_test( sim, lw,   0, 0x400, 0x000000ff )
+  ld_op_test( sim, lw,   4, 0x400, 0x00007f00 )
+  ld_op_test( sim, lw,   8, 0x400, 0x00000ff0 )
+  ld_op_test( sim, lw,  12, 0x400, 0x0000700f )
+  ld_op_test( sim, lw, -12, 0x40C, 0x000000ff )
+  ld_op_test( sim, lw,  -8, 0x40C, 0x00007f00 )
+  ld_op_test( sim, lw,  -4, 0x40C, 0x00000ff0 )
+  ld_op_test( sim, lw,   0, 0x40C, 0x0000700f )
+
+  # TODO: Test with a negative base
+  # la    $2, tdata_0
+  # addiu $2, $2, -32
+  # lw    $4, 32($2)
+  # TEST_CHECK_EQ( $4, 0x000000ff )
+
+  # TODO: Test with unaligned base
+  # la    $2, tdata_0
+  # addiu $2, $2, -3
+  # lw    $4, 7($2)
+  # TEST_CHECK_EQ( $4, 0x00007f00 )
+
 ##-------------------------------------------------------------------------
 ## sw
 ##-------------------------------------------------------------------------
@@ -299,4 +341,4 @@ def test_addu( dump_vcd ):
 #  plot = VisualizationTool(model)
 #  plot.generate()
 #  plot.to_diagram('proc.png')
-#
+

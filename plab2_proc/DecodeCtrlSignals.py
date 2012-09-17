@@ -104,10 +104,18 @@ class DecodeCtrlSignals( Model ):
       self.rd_mux0.value  = RD0_16
       self.rd_mux1.value  = RD1_ZEXT
       self.wr_mux.value   = WR_ALU
-    #elif self.inst_type.value == LW
-    #elif self.inst_type.value == SW
-    #elif self.inst_type.value == JAL
-    #elif self.inst_type.value == JR
-    #elif self.inst_type.value == BNE
-    #else:
-    #  assert False
+    elif self.inst_type.value == isa.LW:
+      self.alu_sel.value  = ALU_ADD
+      self.rd_addr0.value = self.inst_bits[ isa.RS ].value
+      self.rd_addr1.value = X
+      self.wr_en.value    = 1
+      self.wr_addr.value  = self.inst_bits[ isa.RT ].value
+      self.rd_mux0.value  = RD0_RF
+      self.rd_mux1.value  = RD1_SEXT
+      self.wr_mux.value   = WR_MEM
+    #elif self.inst_type.value == alu.SW:
+    #elif self.inst_type.value == alu.JAL:
+    #elif self.inst_type.value == alu.JR:
+    #elif self.inst_type.value == alu.BNE:
+    else:
+      assert False
