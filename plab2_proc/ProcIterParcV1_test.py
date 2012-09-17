@@ -44,9 +44,9 @@ class TestProcMem(Model):
              self.mem.line_trace() )
 
 
-#-------------------------------------------------------------------------
+#=========================================================================
 # ASM Test Macros
-#-------------------------------------------------------------------------
+#=========================================================================
 
 def load_mem( mem, test_insts ):
   for i, inst in enumerate(test_insts):
@@ -54,6 +54,9 @@ def load_mem( mem, test_insts ):
     mem[4*i:4*i+4] = [inst_bits[0:8].uint,   inst_bits[8:16].uint,
                       inst_bits[16:24].uint, inst_bits[24:32].uint]
 
+#-------------------------------------------------------------------------
+# IMM Op Inst
+#-------------------------------------------------------------------------
 def imm_op_test( sim, inst, src0, imm, result ):
   li  = 0b001001
   lui = 0b001111
@@ -68,7 +71,7 @@ def imm_op_test( sim, inst, src0, imm, result ):
               isa.mk_itype( ori,  rt=2, rs=2, imm=(src0 & 0x0000FFFF) ),
               isa.mk_itype( inst, rt=4, rs=2, imm=imm ),
             ]
-  print [hex(x.uint) for x in insts]
+  #print [hex(x.uint) for x in insts]
   load_mem( sim.model.mem.mem, insts )
 
   #import pprint
@@ -82,6 +85,38 @@ def imm_op_test( sim, inst, src0, imm, result ):
 
 
   #print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
+  assert sim.model.proc.dpath.rf.regs[ 4 ].value == result
+
+#-------------------------------------------------------------------------
+# RR Op Inst
+#-------------------------------------------------------------------------
+def rr_op_test( sim, inst_func, src0, src1, result ):
+  inst, func = inst_func
+  li  = 0b001001
+  lui = 0b001111
+  ori = 0b001101
+  #insts = [ isa.mk_itype( li,   rt=2,             imm=src0  ),
+  #          isa.mk_itype( li,   rt=3,             imm=src1  ),
+  insts = [ isa.mk_itype( lui,  rt=2,       imm=((src0 & 0xFFFF0000) >> 16) ),
+            isa.mk_itype( ori,  rt=2, rs=2, imm=(src0 & 0x0000FFFF) ),
+            isa.mk_itype( lui,  rt=3,       imm=((src1 & 0xFFFF0000) >> 16) ),
+            isa.mk_itype( ori,  rt=3, rs=3, imm=(src1 & 0x0000FFFF) ),
+            isa.mk_rtype( inst, rs=2, rt=3, rd=4, func=func ),
+          ]
+  print [hex(x.uint) for x in insts]
+  load_mem( sim.model.mem.mem, insts )
+
+  #import pprint
+  #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
+
+  print
+  sim.reset()
+  while sim.model.proc.ctrl.pc.value < (len( insts ) + 2) * 4:
+    sim.print_line_trace()
+    sim.cycle()
+
+  print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
+  print sim.model.proc.dpath.rf.regs[ 4 ].value, result
   assert sim.model.proc.dpath.rf.regs[ 4 ].value == result
 
 #=========================================================================
@@ -157,28 +192,29 @@ def test_lui( dump_vcd ):
 #-------------------------------------------------------------------------
 # addu
 #-------------------------------------------------------------------------
-#def test_addu( dump_vcd ):
-#  sim = setup_sim( dump_vcd, 'proc_test_addu.vcd', ProcIterParcV1, 0 )
-#  addu = 0b001001
-#  #TEST_RR_OP( sim, addu, 0x00000000, 0x00000000, 0x00000000 )
-#  #TEST_RR_OP( sim, addu, 0x00000001, 0x00000001, 0x00000002 )
-#  #TEST_RR_OP( sim, addu, 0x00000003, 0x00000007, 0x0000000a )
-#
-#  #TEST_RR_OP( sim, addu, 0x00000000, 0xffff8000, 0xffff8000 )
-#  #TEST_RR_OP( sim, addu, 0x80000000, 0x00000000, 0x80000000 )
-#  #TEST_RR_OP( sim, addu, 0x80000000, 0xffff8000, 0x7fff8000 )
-#
-#  #TEST_RR_OP( sim, addu, 0x00000000, 0x00007fff, 0x00007fff )
-#  #TEST_RR_OP( sim, addu, 0x7fffffff, 0x00000000, 0x7fffffff )
-#  #TEST_RR_OP( sim, addu, 0x7fffffff, 0x00007fff, 0x80007ffe )
-#
-#  #TEST_RR_OP( sim, addu, 0x80000000, 0x00007fff, 0x80007fff )
-#  #TEST_RR_OP( sim, addu, 0x7fffffff, 0xffff8000, 0x7fff7fff )
-#
-#  #TEST_RR_OP( sim, addu, 0x00000000, 0xffffffff, 0xffffffff )
-#  #TEST_RR_OP( sim, addu, 0xffffffff, 0x00000001, 0x00000000 )
-#  #TEST_RR_OP( sim, addu, 0xffffffff, 0xffffffff, 0xfffffffe )
-#
+def test_addu( dump_vcd ):
+  #sim = setup_sim( dump_vcd, 'proc_test_addu.vcd', ProcIterParcV1, 0 )
+  sim = setup_sim( dump_vcd, 'proc_test_mem.vcd', ProcIterParcV1, 0 )
+  addu = (0b000000, 0b100001)
+  rr_op_test( sim, addu, 0x00000000, 0x00000000, 0x00000000 )
+  rr_op_test( sim, addu, 0x00000001, 0x00000001, 0x00000002 )
+  rr_op_test( sim, addu, 0x00000003, 0x00000007, 0x0000000a )
+
+  rr_op_test( sim, addu, 0x00000000, 0xffff8000, 0xffff8000 )
+  rr_op_test( sim, addu, 0x80000000, 0x00000000, 0x80000000 )
+  rr_op_test( sim, addu, 0x80000000, 0xffff8000, 0x7fff8000 )
+
+  rr_op_test( sim, addu, 0x00000000, 0x00007fff, 0x00007fff )
+  rr_op_test( sim, addu, 0x7fffffff, 0x00000000, 0x7fffffff )
+  rr_op_test( sim, addu, 0x7fffffff, 0x00007fff, 0x80007ffe )
+
+  rr_op_test( sim, addu, 0x80000000, 0x00007fff, 0x80007fff )
+  rr_op_test( sim, addu, 0x7fffffff, 0xffff8000, 0x7fff7fff )
+
+  rr_op_test( sim, addu, 0x00000000, 0xffffffff, 0xffffffff )
+  rr_op_test( sim, addu, 0xffffffff, 0x00000001, 0x00000000 )
+  rr_op_test( sim, addu, 0xffffffff, 0xffffffff, 0xfffffffe )
+
 ##-------------------------------------------------------------------------
 ## bne
 ##-------------------------------------------------------------------------
@@ -252,3 +288,15 @@ def test_lui( dump_vcd ):
 #
 #  #      // Test with unaligned base
 
+
+#-------------------------------------------------------------------------
+# Debugging: Block Diagram
+#-------------------------------------------------------------------------
+#def test_viz():
+#  model = ProcIterParcV1( 32 )
+#  model.elaborate()
+#  #import VisualizationTool
+#  plot = VisualizationTool(model)
+#  plot.generate()
+#  plot.to_diagram('proc.png')
+#

@@ -63,26 +63,26 @@ inst_to_str = {
 # Parc ASM Test Macros
 #-------------------------------------------------------------------------
 def mk_rtype( op, rs=0, rt=0, rd=0, sa=0, func=0 ):
-  inst       = Bits(32)
-  inst[OP]   = op
-  inst[RS]   = rs
-  inst[RT]   = rt
-  inst[RD]   = rd
-  inst[SA]   = sa
-  inst[FUNC] = func
+  inst        = Bits(32)
+  inst[OP]    = op
+  inst[RS]    = rs
+  inst[RT]    = rt
+  inst[RD]    = rd
+  inst[SHAMT] = sa
+  inst[FUNC]  = func
   return inst
 
 def mk_itype( op, rs=0, rt=0, imm=0 ):
-  inst       = Bits(32)
-  inst[OP]   = op
-  inst[RS]   = rs
-  inst[RT]   = rt
-  inst[IMM]  = imm
+  inst        = Bits(32)
+  inst[OP]    = op
+  inst[RS]    = rs
+  inst[RT]    = rt
+  inst[IMM]   = imm
   return inst
 
 def mk_jtype( op, tgt ):
-  inst       = Bits(32)
-  inst[OP]   = op
-  inst[TGT]  = tgt
+  inst        = Bits(32)
+  inst[OP]    = op
+  inst[TGT]   = tgt
 
 

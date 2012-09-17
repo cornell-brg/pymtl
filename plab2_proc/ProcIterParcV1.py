@@ -62,11 +62,9 @@ class ProcIterParcV1Ctrl( Model ):
     self.imem_resp_val = InPort  (1 )
     self.imem_resp_rdy = OutPort (1 )
 
-    self.dmem_req_msg  = OutPort (mreq.nbits)
     self.dmem_req_val  = OutPort (1 )
     self.dmem_req_rdy  = InPort  (1 )
 
-    self.dmem_resp_msg = InPort  (mresp.nbits)
     self.dmem_resp_val = InPort  (1 )
     self.dmem_resp_rdy = OutPort (1 )
 
@@ -157,9 +155,8 @@ class ProcIterParcV1Ctrl( Model ):
   def comb_logic(self):
     self.imem_req_val.value  = (self.state.value == STATE_P)
     self.imem_resp_rdy.value = 1
-    #self.imem_resp_rdy.value = (self.state.value == STATE_D)
-    self.dmem_req_val.value  = (self.state.value >  STATE_D)
-    self.dmem_resp_rdy.value = (self.state.value >  STATE_D)
+    self.dmem_req_val.value  = (self.state.value == STATE_MA)
+    self.dmem_resp_rdy.value = 1
     self.t_wr_en.value = ( self.ctrl_signals.wr_en.value
                          and self.state.value == STATE_AW )
 
@@ -203,6 +200,12 @@ class ProcIterParcV1Dpath(Model):
   #-----------------------------------------------------------------------
 
   def __init__( self, nbits ):
+
+    mreq  = pmlib.mem_msgs.MemReqParams( nbits, nbits )
+    mresp = pmlib.mem_msgs.MemRespParams( nbits )
+
+    self.dmem_req_msg  = OutPort (mreq.nbits)
+    self.dmem_resp_msg = InPort  (mresp.nbits)
 
     self.rd_addr0     = InPort( 5 )
     self.rd_addr1     = InPort( 5 )
@@ -261,6 +264,12 @@ class ProcIterParcV1Dpath(Model):
     connect( self.alu_sel,       self.alu.sel )
     connect( self.rd_reg0.out,   self.alu.in0 )
     connect( self.rd_reg1.out,   self.alu.in1 )
+
+    self.wr_reg = pmlib.regs.Reg( nbits )
+    connect( self.rf.rd_data[0], self.wr_reg.in_ )
+
+    connect( self.alu.out,    self.dmem_req_msg[ mreq.addr_slice ]  )
+    connect( self.wr_reg.out, self.dmem_req_msg[ mreq.data_slice ]  )
 
     #---------------------------------------------------------------------
     # M Stage
@@ -323,24 +332,24 @@ class ProcIterParcV1( Model ):
     self.ctrl  = ProcIterParcV1Ctrl ( nbits )
     self.dpath = ProcIterParcV1Dpath( nbits )
 
-    connect( self.ctrl.status_msg,    self.status_msg )
-    connect( self.ctrl.status_go,     self.status_go  )
+    connect( self.ctrl.status_msg,     self.status_msg )
+    connect( self.ctrl.status_go,      self.status_go  )
 
-    connect( self.ctrl.imem_req_msg,  self.imem_req_msg )
-    connect( self.ctrl.imem_req_val,  self.imem_req_val )
-    connect( self.ctrl.imem_req_rdy,  self.imem_req_rdy )
+    connect( self.ctrl.imem_req_msg,   self.imem_req_msg )
+    connect( self.ctrl.imem_req_val,   self.imem_req_val )
+    connect( self.ctrl.imem_req_rdy,   self.imem_req_rdy )
 
-    connect( self.ctrl.imem_resp_msg, self.imem_resp_msg )
-    connect( self.ctrl.imem_resp_val, self.imem_resp_val )
-    connect( self.ctrl.imem_resp_rdy, self.imem_resp_rdy )
+    connect( self.ctrl.imem_resp_msg,  self.imem_resp_msg )
+    connect( self.ctrl.imem_resp_val,  self.imem_resp_val )
+    connect( self.ctrl.imem_resp_rdy,  self.imem_resp_rdy )
 
-    connect( self.ctrl.dmem_req_msg,  self.dmem_req_msg )
-    connect( self.ctrl.dmem_req_val,  self.dmem_req_val )
-    connect( self.ctrl.dmem_req_rdy,  self.dmem_req_rdy )
+    connect( self.dpath.dmem_req_msg,  self.dmem_req_msg )
+    connect( self.ctrl.dmem_req_val,   self.dmem_req_val )
+    connect( self.ctrl.dmem_req_rdy,   self.dmem_req_rdy )
 
-    connect( self.ctrl.dmem_resp_msg, self.dmem_resp_msg )
-    connect( self.ctrl.dmem_resp_val, self.dmem_resp_val )
-    connect( self.ctrl.dmem_resp_rdy, self.dmem_resp_rdy )
+    connect( self.dpath.dmem_resp_msg, self.dmem_resp_msg )
+    connect( self.ctrl.dmem_resp_val,  self.dmem_resp_val )
+    connect( self.ctrl.dmem_resp_rdy,  self.dmem_resp_rdy )
 
     connect( self.ctrl.rd_addr0,    self.dpath.rd_addr0    )
     connect( self.ctrl.rd_addr1,    self.dpath.rd_addr1    )
