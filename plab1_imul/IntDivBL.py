@@ -87,6 +87,7 @@ class IntDivBL (Model):
     # The output message if valid if the buffer is full
 
     self.out_val.next = self.buf_full
+    #self.in_rdy.next=  (self.buf_full == False)
 
   #-----------------------------------------------------------------------
   # Line tracing

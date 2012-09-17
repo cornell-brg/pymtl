@@ -5,8 +5,10 @@
 from pymtl import *
 import pmlib
 from IntDivIterCL import IntDivIterCL
+from IntDivBL import IntDivBL
 from IntMulIterVarLat import IntMulIterVarLat
 from IntMulIterFixedLat import IntMulIterFixedLat
+from IntMulBL import IntMulBL
 from muldiv_msg import BitStructIndex
 
 
@@ -32,7 +34,7 @@ class IntMulDivCL (Model):
     self.out_val = OutPort ( 1  )
     self.out_rdy = InPort  ( 1  ) 
     
-    self.intMul= IntMulIterFixedLat()
+    self.intMul= IntMulIterVarLat()
     self.intDiv= IntDivIterCL()
     
     
@@ -43,19 +45,22 @@ class IntMulDivCL (Model):
     
   @combinational
   def comblogic(self):
-    
     self.in_rdy.value= self.intDiv.in_rdy.value and self.intMul.in_rdy.value
     self.out_val.value= self.intDiv.out_val.value or self.intMul.out_val.value
     self.intMul.out_rdy.value= self.out_rdy.value
     self.intDiv.out_rdy.value= self.out_rdy.value
-    self.intMul.in_val.value= self.in_val.value and Bits(1,(self.in_msg.value[self.idx.muldiv_op] == self.idx.MUL_OP))
-    self.intDiv.in_val.value= self.in_val.value and Bits(1,(self.in_msg.value[self.idx.muldiv_op] == self.idx.DIV_OP or \
+    self.intMul.in_val.value= self.in_val.value and self.in_rdy.value \
+                                                and Bits(1,(self.in_msg.value[self.idx.muldiv_op] == self.idx.MUL_OP))
+    self.intDiv.in_val.value= self.in_val.value and self.in_rdy.value \
+                                                and Bits(1,(self.in_msg.value[self.idx.muldiv_op] == self.idx.DIV_OP or \
                                                             self.in_msg.value[self.idx.muldiv_op] == self.idx.REM_OP))
     
     if (self.intMul.out_val.value == 1):
       self.out_msg.value= self.intMul.out_msg.value
-    if (self.intDiv.out_val.value == 1):
+    elif (self.intDiv.out_val.value == 1):
       self.out_msg.value= self.intDiv.out_msg.value
+    else:
+      self.out_msg.value= 0
     
     
 

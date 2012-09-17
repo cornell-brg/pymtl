@@ -6,6 +6,7 @@ from pymtl import *
 import pmlib
 import random
 from muldiv_msg import BitStructIndex
+from muldiv_msg import createMulDivMessage
 from IntMulBL import IntMulBL
 
 # Fix the random seed so results are reproducible
@@ -17,13 +18,6 @@ idx= BitStructIndex()
 
 def B( num ):
   return Bits( 32, num )
-  
-def Op( num ):
-  return Bits( 2, num )
-  
-def BitsMessage(op, a, b):
-  return concat([ Op(op), B(  a ), B(  b ) ])
-
 
 # Accumulate all test messages for use when doing random delay testing
 
@@ -98,11 +92,11 @@ def run_imul_test( dump_vcd, vcd_file_name,
 #-------------------------------------------------------------------------
 
 mul_test_msgs_small_pp = [
-  BitsMessage( idx.MUL_OP,  2,  3 ), B(  6 ),
-  BitsMessage( idx.MUL_OP,  4,  5 ), B( 20 ),
-  BitsMessage( idx.MUL_OP,  3,  2 ), B(  6 ),
-  BitsMessage( idx.MUL_OP, 10, 13 ), B( 130),
-  BitsMessage( idx.MUL_OP,  8,  7 ), B( 56 ),
+  createMulDivMessage( idx.MUL_OP,  2,  3 ), B(  6 ),
+  createMulDivMessage( idx.MUL_OP,  4,  5 ), B( 20 ),
+  createMulDivMessage( idx.MUL_OP,  3,  4 ), B( 12 ),
+  createMulDivMessage( idx.MUL_OP, 10, 13 ), B( 130),
+  createMulDivMessage( idx.MUL_OP,  8,  7 ), B( 56 ),
 ]
 
 test_msgs_all.extend( mul_test_msgs_small_pp )
@@ -116,11 +110,11 @@ def test_small_pp( dump_vcd ):
 #-------------------------------------------------------------------------
 
 mul_test_msgs_small_np = [
-  BitsMessage( idx.MUL_OP,  -2,  3 ), B(  -6 ),
-  BitsMessage( idx.MUL_OP,  -4,  5 ), B( -20 ),
-  BitsMessage( idx.MUL_OP,  -3,  2 ), B(  -6 ),
-  BitsMessage( idx.MUL_OP, -10, 13 ), B( -130),
-  BitsMessage( idx.MUL_OP,  -8,  7 ), B( -56 ),
+  createMulDivMessage( idx.MUL_OP,  -2,  3 ), B(  -6 ),
+  createMulDivMessage( idx.MUL_OP,  -4,  5 ), B( -20 ),
+  createMulDivMessage( idx.MUL_OP,  -3,  2 ), B(  -6 ),
+  createMulDivMessage( idx.MUL_OP, -10, 13 ), B( -130),
+  createMulDivMessage( idx.MUL_OP,  -8,  7 ), B( -56 ),
 ]
 
 test_msgs_all.extend( mul_test_msgs_small_np )
@@ -134,11 +128,11 @@ def test_small_np( dump_vcd ):
 #-------------------------------------------------------------------------
 
 mul_test_msgs_small_pn = [
-  BitsMessage( idx.MUL_OP,  3,  -2 ), B(  -6 ),
-  BitsMessage( idx.MUL_OP,  5,  -4 ), B( -20 ),
-  BitsMessage( idx.MUL_OP,  2,  -3 ), B(  -6 ),
-  BitsMessage( idx.MUL_OP, 13, -10 ), B( -130),
-  BitsMessage( idx.MUL_OP,  7,  -8 ), B( -56 ),
+  createMulDivMessage( idx.MUL_OP,  3,  -2 ), B(  -6 ),
+  createMulDivMessage( idx.MUL_OP,  5,  -4 ), B( -20 ),
+  createMulDivMessage( idx.MUL_OP,  2,  -3 ), B(  -6 ),
+  createMulDivMessage( idx.MUL_OP, 13, -10 ), B( -130),
+  createMulDivMessage( idx.MUL_OP,  7,  -8 ), B( -56 ),
 ]
 
 test_msgs_all.extend( mul_test_msgs_small_pn )
@@ -152,11 +146,11 @@ def test_small_pn( dump_vcd ):
 #-------------------------------------------------------------------------
 
 mul_test_msgs_small_nn = [
-  BitsMessage( idx.MUL_OP,  -3,  -2 ), B(  6 ),
-  BitsMessage( idx.MUL_OP,  -5,  -4 ), B( 20 ),
-  BitsMessage( idx.MUL_OP,  -2,  -3 ), B(  6 ),
-  BitsMessage( idx.MUL_OP, -13, -10 ), B( 130),
-  BitsMessage( idx.MUL_OP,  -7,  -8 ), B( 56 ),
+  createMulDivMessage( idx.MUL_OP,  -3,  -2 ), B(  6 ),
+  createMulDivMessage( idx.MUL_OP,  -5,  -4 ), B( 20 ),
+  createMulDivMessage( idx.MUL_OP,  -2,  -3 ), B(  6 ),
+  createMulDivMessage( idx.MUL_OP, -13, -10 ), B( 130),
+  createMulDivMessage( idx.MUL_OP,  -7,  -8 ), B( 56 ),
 ]
 
 test_msgs_all.extend( mul_test_msgs_small_nn )
@@ -170,10 +164,10 @@ def test_small_nn( dump_vcd ):
 #-------------------------------------------------------------------------
 
 mul_test_msgs_large_pp = [
-  BitsMessage( idx.MUL_OP,  0x0bcd0000,  0x0000abcd ), B(  0x62290000 ),
-  BitsMessage( idx.MUL_OP,  0x0fff0000,  0x0000ffff ), B(  0xf0010000 ),
-  BitsMessage( idx.MUL_OP,  0x0fff0000,  0x0fff0000 ), B(  0x00000000 ),
-  BitsMessage( idx.MUL_OP,  0x04e5f14d,  0x7839d4fc ), B(  0x10524bcc ),
+  createMulDivMessage( idx.MUL_OP,  0x0bcd0000,  0x0000abcd ), B(  0x62290000 ),
+  createMulDivMessage( idx.MUL_OP,  0x0fff0000,  0x0000ffff ), B(  0xf0010000 ),
+  createMulDivMessage( idx.MUL_OP,  0x0fff0000,  0x0fff0000 ), B(  0x00000000 ),
+  createMulDivMessage( idx.MUL_OP,  0x04e5f14d,  0x7839d4fc ), B(  0x10524bcc ),
 ]
 
 test_msgs_all.extend( mul_test_msgs_large_pp )
@@ -187,9 +181,9 @@ def test_large_pp( dump_vcd ):
 #-------------------------------------------------------------------------
 
 mul_test_msgs_large_nn = [
-  BitsMessage( idx.MUL_OP,  0x80000001,  0x80000001 ), B(  0x00000001 ),
-  BitsMessage( idx.MUL_OP,  0x8000abcd,  0x8000ef00 ), B(  0x20646300 ),
-  BitsMessage( idx.MUL_OP,  0x80340580,  0x8aadefc0 ), B(  0x6fa6a000 ),
+  createMulDivMessage( idx.MUL_OP,  0x80000001,  0x80000001 ), B(  0x00000001 ),
+  createMulDivMessage( idx.MUL_OP,  0x8000abcd,  0x8000ef00 ), B(  0x20646300 ),
+  createMulDivMessage( idx.MUL_OP,  0x80340580,  0x8aadefc0 ), B(  0x6fa6a000 ),
 ]
 
 test_msgs_all.extend( mul_test_msgs_large_nn )
@@ -235,7 +229,7 @@ for i in xrange(50):
 
   # Add this to our test messages
 
-  mul_test_msgs_random.append( BitsMessage( idx.MUL_OP,  a,  b ) )
+  mul_test_msgs_random.append( createMulDivMessage( idx.MUL_OP,  a,  b ) )
   mul_test_msgs_random.append( result )
 
 def test_random( dump_vcd ):

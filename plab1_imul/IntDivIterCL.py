@@ -88,7 +88,7 @@ class IntDivIterCL (Model):
     # The output message is valid if the buffer is full
 
     self.out_val.next = self.buf_full and (self.counter == 0)
-    self.in_rdy.next=  (self.counter == 0) # buf full
+    self.in_rdy.next=  (self.counter == 0)
     
     
     if (self.counter != 0):

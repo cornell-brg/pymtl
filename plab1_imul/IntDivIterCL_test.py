@@ -7,7 +7,7 @@ import pmlib
 import random
 from muldiv_msg import BitStructIndex
 
-from IntDivBL_test import run_idiv_test
+from IntDivBL_test import run_idivrem_test
 
 from IntDivIterCL import IntDivIterCL
 
@@ -61,51 +61,51 @@ class TestHarness (Model):
 
 
 #-------------------------------------------------------------------------
-# IntDivIterCL unit test for small positive * positive
+# IntDivIterCL unit test for small positive / positive division
 #-------------------------------------------------------------------------
 from IntDivBL_test import div_test_msgs_small_pp
 
 test_msgs_all.extend( div_test_msgs_small_pp )
 
 def test_small_pp( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_pp.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_pp.vcd",
                  IntDivIterCL, 0, 0, div_test_msgs_small_pp )
 
 #-------------------------------------------------------------------------
-# IntDivIterCL unit test for small negative * positive
+# IntDivIterCL unit test for small negative / positive division
 #-------------------------------------------------------------------------
 from IntDivBL_test import div_test_msgs_small_np
 
 test_msgs_all.extend( div_test_msgs_small_np )
 
 def test_small_np( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_np.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_np.vcd",
                  IntDivIterCL, 0, 0, div_test_msgs_small_np )
 
 #-------------------------------------------------------------------------
-# IntDivIterCL unit test for small positive * negative
+# IntDivIterCL unit test for small positive / negative division
 #-------------------------------------------------------------------------
 from IntDivBL_test import div_test_msgs_small_pn
 
 test_msgs_all.extend( div_test_msgs_small_pn )
 
 def test_small_pn( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_pn.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_pn.vcd",
                  IntDivIterCL, 0, 0, div_test_msgs_small_pn )
 
 #-------------------------------------------------------------------------
-# IntDivIterCL unit test for small negative * negative
+# IntDivIterCL unit test for small negative / negative division
 #-------------------------------------------------------------------------
 from IntDivBL_test import div_test_msgs_small_nn
 
 test_msgs_all.extend( div_test_msgs_small_nn )
 
 def test_small_nn( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_nn.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_nn.vcd",
                  IntDivIterCL, 0, 0, div_test_msgs_small_nn )
 
 #-------------------------------------------------------------------------
-# IntDivIterCL unit test for large positive * positive
+# IntDivIterCL unit test for large positive / positive division
 #-------------------------------------------------------------------------
 
 from IntDivBL_test import div_test_msgs_large_pp
@@ -113,11 +113,11 @@ from IntDivBL_test import div_test_msgs_large_pp
 test_msgs_all.extend( div_test_msgs_large_pp )
 
 def test_large_pp( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_large_pp.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_large_pp.vcd",
                  IntDivIterCL, 0, 0, div_test_msgs_large_pp )
 
 #-------------------------------------------------------------------------
-# IntDivIterCL unit test for large negative * negative
+# IntDivIterCL unit test for large negative / negative division
 #-------------------------------------------------------------------------
 
 from IntDivBL_test import div_test_msgs_large_nn
@@ -125,27 +125,27 @@ from IntDivBL_test import div_test_msgs_large_nn
 test_msgs_all.extend( div_test_msgs_large_nn )
 
 def test_large_nn( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_large_nn.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_large_nn.vcd",
                  IntDivIterCL, 0, 0, div_test_msgs_large_nn )
 
 #-------------------------------------------------------------------------
-# IntDivIterCL unit test with delay = 10 x 5
+# IntDivIterCL unit test with delay = 10 x 5 division
 #-------------------------------------------------------------------------
 
 def test_delay5x10( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_delay5x10.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_delay5x10.vcd",
                  IntDivIterCL, 5, 10, test_msgs_all )
 
 #-------------------------------------------------------------------------
-# IntDivIterCL unit test with delay = 10 x 5
+# IntDivIterCL unit test with delay = 10 x 5 division
 #-------------------------------------------------------------------------
 
 def test_delay10x5( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_delay10x5.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_delay10x5.vcd",
                  IntDivIterCL, 10, 5, test_msgs_all )
 
 #-------------------------------------------------------------------------
-# IntDivIterCL random testing
+# IntDivIterCL random testing division
 #-------------------------------------------------------------------------
 
 # Create random inputs with reference outputs. Notice how we have to skew
@@ -154,21 +154,21 @@ def test_delay10x5( dump_vcd ):
 
 from IntDivBL_test import div_test_msgs_random
 def test_random( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_random.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_random.vcd",
                  IntDivIterCL, 0, 0, div_test_msgs_random )
 
 def test_random_delay5x10( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_random_delay5x10.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_random_delay5x10.vcd",
                  IntDivIterCL, 5, 10, div_test_msgs_random )
                  
 def test_random_delay10x5( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_random_delay10x5.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_random_delay10x5.vcd",
                  IntDivIterCL, 10, 5, div_test_msgs_random )
 
                  
                  
 #-------------------------------------------------------------------------
-# IntDivIterCL unit test for small positive * positive
+# IntDivIterCL unit test for small positive % positive remainder
 # Test remainder
 #-------------------------------------------------------------------------
 from IntDivBL_test import rem_test_msgs_small_pp
@@ -176,13 +176,79 @@ from IntDivBL_test import rem_test_msgs_small_pp
 test_msgs_all.extend( rem_test_msgs_small_pp )
 
 def test_remainder_small_pp( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_pp.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_pp.vcd",
                  IntDivIterCL, 0, 0, rem_test_msgs_small_pp )
 
 
+#-------------------------------------------------------------------------
+# IntDivIterCL unit test for small positive % negative remainder
+# Test remainder
+#-------------------------------------------------------------------------
+from IntDivBL_test import rem_test_msgs_small_pn
+
+test_msgs_all.extend( rem_test_msgs_small_pn )
+
+def test_remainder_small_pn( dump_vcd ):
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_pn.vcd",
+                 IntDivIterCL, 0, 0, rem_test_msgs_small_pn )
+
+#-------------------------------------------------------------------------
+# IntDivIterCL unit test for small negative % positive remainder
+# Test remainder
+#-------------------------------------------------------------------------
+from IntDivBL_test import rem_test_msgs_small_np
+
+test_msgs_all.extend( rem_test_msgs_small_np )
+
+def test_remainder_small_np( dump_vcd ):
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_np.vcd",
+                 IntDivIterCL, 0, 0, rem_test_msgs_small_np )
+
+#-------------------------------------------------------------------------
+# IntDivIterCL unit test for small negative % negative remainder
+# Test remainder
+#-------------------------------------------------------------------------
+from IntDivBL_test import rem_test_msgs_small_nn
+
+test_msgs_all.extend( rem_test_msgs_small_nn )
+
+def test_remainder_small_nn( dump_vcd ):
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_small_nn.vcd",
+                 IntDivIterCL, 0, 0, rem_test_msgs_small_nn )
+
+                 
+
+#-------------------------------------------------------------------------
+# rem unit test for large positive / positive
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import rem_test_msgs_large_pp
+
+test_msgs_all.extend( rem_test_msgs_large_pp )
+
+def test_remainder_large_pp( dump_vcd ):
+  run_idivrem_test( dump_vcd, "pex-irem-IntDivIterCL_test_large_pp.vcd",
+                 IntDivIterCL, 0, 0, rem_test_msgs_large_pp )
+
+#-------------------------------------------------------------------------
+# rem unit test for large negative / negative
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import rem_test_msgs_large_nn
+
+test_msgs_all.extend( rem_test_msgs_large_nn )
+
+def test_remainder_large_nn( dump_vcd ):
+  run_idivrem_test( dump_vcd, "pex-irem-IntDivIterCL_test_large_nn.vcd",
+                 IntDivIterCL, 0, 0, rem_test_msgs_large_nn )
+
+                 
+
+          
+
                  
 #-------------------------------------------------------------------------
-# IntDivIterCL random testing
+# IntDivIterCL random testing for remainder
 #-------------------------------------------------------------------------
 
 # Create random inputs with reference outputs. Notice how we have to skew
@@ -192,11 +258,11 @@ def test_remainder_small_pp( dump_vcd ):
 from IntDivBL_test import rem_test_msgs_random
 
 def test_remainder_random( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_random.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_random.vcd",
                  IntDivIterCL, 0, 0, rem_test_msgs_random )
 
 def test_remainder_random_delay5x10( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntDivIterCL_test_random_delay5x10.vcd",
+  run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterCL_test_random_delay5x10.vcd",
                  IntDivIterCL, 5, 10, rem_test_msgs_random )
 
            

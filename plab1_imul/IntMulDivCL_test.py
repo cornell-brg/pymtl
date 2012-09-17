@@ -7,8 +7,7 @@ import pmlib
 import random
 
 from IntMulDivCL import IntMulDivCL
-from IntMulBL_test import BitsMessage
-from IntMulBL_test import Op
+from IntMulBL_test import createMulDivMessage
 from IntMulBL_test import B
 from IntMulBL_test import idx
 
@@ -58,7 +57,7 @@ class TestHarness (Model):
 # Run test
 #-------------------------------------------------------------------------
 
-def run_idiv_test( dump_vcd, vcd_file_name,
+def run_imuldiv_test( dump_vcd, vcd_file_name,
                    ModelType, src_delay, sink_delay, test_msgs ):
 
   src_msgs  = test_msgs[::2]
@@ -95,16 +94,126 @@ def run_idiv_test( dump_vcd, vcd_file_name,
 # IntMulDivCL unit test for small positive * positive
 #-------------------------------------------------------------------------
 
+from IntMulBL_test import mul_test_msgs_small_pp
+
+test_msgs_all.extend( mul_test_msgs_small_pp )
+
+def test_mul_small_pp( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_small_pp.vcd",
+                 IntMulDivCL, 0, 0, mul_test_msgs_small_pp )
+
+#-------------------------------------------------------------------------
+# IntMulDivCL unit test for small negative * positive
+#-------------------------------------------------------------------------
+
+from IntMulBL_test import mul_test_msgs_small_np
+
+test_msgs_all.extend( mul_test_msgs_small_np )
+
+def test_mul_small_np( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_small_np.vcd",
+                 IntMulDivCL, 0, 0, mul_test_msgs_small_np )
+
+#-------------------------------------------------------------------------
+# IntMulDivCL unit test for small positive * negative
+#-------------------------------------------------------------------------
+
+from IntMulBL_test import mul_test_msgs_small_pn
+
+test_msgs_all.extend( mul_test_msgs_small_pn )
+
+def test_mul_small_pn( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_small_pn.vcd",
+                 IntMulDivCL, 0, 0, mul_test_msgs_small_pn )
+
+#-------------------------------------------------------------------------
+# IntMulDivCL unit test for small negative * negative
+#-------------------------------------------------------------------------
+
+from IntMulBL_test import mul_test_msgs_small_nn
+
+test_msgs_all.extend( mul_test_msgs_small_nn )
+
+def test_mul_small_nn( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_small_nn.vcd",
+                 IntMulDivCL, 0, 0, mul_test_msgs_small_nn )
+
+#-------------------------------------------------------------------------
+# IntMulDivCL unit test for large positive * positive
+#-------------------------------------------------------------------------
+
+from IntMulBL_test import mul_test_msgs_large_pp 
+
+test_msgs_all.extend( mul_test_msgs_large_pp )
+
+def test_mul_large_pp( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_large_pp.vcd",
+                 IntMulDivCL, 0, 0, mul_test_msgs_large_pp )
+
+#-------------------------------------------------------------------------
+# IntMulDivCL unit test for large negative * negative
+#-------------------------------------------------------------------------
+
+from IntMulBL_test import mul_test_msgs_large_nn
+
+test_msgs_all.extend( mul_test_msgs_large_nn )
+
+def test_mul_large_nn( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_large_nn.vcd",
+                 IntMulDivCL, 0, 0, mul_test_msgs_large_nn )
+
+#-------------------------------------------------------------------------
+# IntMulDivCL unit test with delay = 10 x 5
+#-------------------------------------------------------------------------
+
+def test_mul_delay5x10( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_delay5x10.vcd",
+                 IntMulDivCL, 5, 10, mul_test_msgs_small_pp )
+
+#-------------------------------------------------------------------------
+# IntMulDivCL unit test with delay = 10 x 5
+#-------------------------------------------------------------------------
+
+def test_mul_delay10x5( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_delay10x5.vcd",
+                 IntMulDivCL, 10, 5, mul_test_msgs_small_pp )
+
+#-------------------------------------------------------------------------
+# IntMulDivCL random testing
+#-------------------------------------------------------------------------
+
+# Create random inputs with reference outputs. Notice how we have to skew
+# the reference outputs by two cycles since we are testing a cycle-level
+# model with a two-cycle latency.
+
+from IntMulBL_test import mul_test_msgs_random
+
+def test_mul_random( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_random.vcd",
+                 IntMulDivCL, 0, 0, mul_test_msgs_random )
+
+def test_mul_random_delay5x10( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_random_delay5x10.vcd",
+                 IntMulDivCL, 5, 10, mul_test_msgs_random )
+
+  
+  
+test_msgs_all = []  
+  
+#-------------------------------------------------------------------------
+# IntMulDivCL unit test for small positive / positive
+#-------------------------------------------------------------------------
+
 from IntDivBL_test import div_test_msgs_small_pp
 
 test_msgs_all.extend( div_test_msgs_small_pp )
 
 def test_div_small_pp( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_pp.vcd",
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_pp.vcd",
                  IntMulDivCL, 0, 0, div_test_msgs_small_pp )
 
 #-------------------------------------------------------------------------
-# IntMulDivCL unit test for small negative * positive
+# IntMulDivCL unit test for small negative / positive
 #-------------------------------------------------------------------------
 
 from IntDivBL_test import div_test_msgs_small_np
@@ -112,71 +221,71 @@ from IntDivBL_test import div_test_msgs_small_np
 test_msgs_all.extend( div_test_msgs_small_np )
 
 def test_div_small_np( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_np.vcd",
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_np.vcd",
                  IntMulDivCL, 0, 0, div_test_msgs_small_np )
 
 #-------------------------------------------------------------------------
-# IntMulDivCL unit test for small positive * negative
+# IntMulDivCL unit test for small positive / negative
 #-------------------------------------------------------------------------
 
 from IntDivBL_test import div_test_msgs_small_pn
 
 test_msgs_all.extend( div_test_msgs_small_pn )
 
-def test_small_pn( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_pn.vcd",
+def test_div_small_pn( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_pn.vcd",
                  IntMulDivCL, 0, 0, div_test_msgs_small_pn )
 
 #-------------------------------------------------------------------------
-# IntMulDivCL unit test for small negative * negative
+# IntMulDivCL unit test for small negative / negative
 #-------------------------------------------------------------------------
 
 from IntDivBL_test import div_test_msgs_small_nn
 
 test_msgs_all.extend( div_test_msgs_small_nn )
 
-def test_small_nn( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_nn.vcd",
+def test_div_small_nn( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_nn.vcd",
                  IntMulDivCL, 0, 0, div_test_msgs_small_nn )
 
 #-------------------------------------------------------------------------
-# IntMulDivCL unit test for large positive * positive
+# IntMulDivCL unit test for large positive / positive
 #-------------------------------------------------------------------------
 
 from IntDivBL_test import div_test_msgs_large_pp 
 
 test_msgs_all.extend( div_test_msgs_large_pp )
 
-def test_large_pp( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_large_pp.vcd",
+def test_div_large_pp( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_large_pp.vcd",
                  IntMulDivCL, 0, 0, div_test_msgs_large_pp )
 
 #-------------------------------------------------------------------------
-# IntMulDivCL unit test for large negative * negative
+# IntMulDivCL unit test for large negative / negative
 #-------------------------------------------------------------------------
 
 from IntDivBL_test import div_test_msgs_large_nn
 
 test_msgs_all.extend( div_test_msgs_large_nn )
 
-def test_large_nn( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_large_nn.vcd",
+def test_div_large_nn( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_large_nn.vcd",
                  IntMulDivCL, 0, 0, div_test_msgs_large_nn )
 
 #-------------------------------------------------------------------------
 # IntMulDivCL unit test with delay = 10 x 5
 #-------------------------------------------------------------------------
 
-def test_delay5x10( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_delay5x10.vcd",
+def test_div_delay5x10( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_delay5x10.vcd",
                  IntMulDivCL, 5, 10, div_test_msgs_small_pp )
 
 #-------------------------------------------------------------------------
 # IntMulDivCL unit test with delay = 10 x 5
 #-------------------------------------------------------------------------
 
-def test_delay10x5( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_delay10x5.vcd",
+def test_div_delay10x5( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_delay10x5.vcd",
                  IntMulDivCL, 10, 5, div_test_msgs_small_pp )
 
 #-------------------------------------------------------------------------
@@ -189,33 +298,113 @@ def test_delay10x5( dump_vcd ):
 
 from IntDivBL_test import div_test_msgs_random
 
-def test_random( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_random.vcd",
+def test_div_random( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_random.vcd",
                  IntMulDivCL, 0, 0, div_test_msgs_random )
 
-def test_random_delay5x10( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_random_delay5x10.vcd",
+def test_div_random_delay5x10( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_random_delay5x10.vcd",
                  IntMulDivCL, 5, 10, div_test_msgs_random )
 
                  
                  
+test_msgs_all = []   
 #-------------------------------------------------------------------------
-# IntMulDivCL unit test for small positive * positive
+# IntDivBL unit test for small positive % positive
 # Test remainder
 #-------------------------------------------------------------------------
 
-from IntDivBL_test import rem_test_msgs_small_pp
+from IntDivBL_test import rem_test_msgs_small_pp 
 
 test_msgs_all.extend( rem_test_msgs_small_pp )
 
 def test_remainder_small_pp( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_pp.vcd",
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_pp.vcd",
                  IntMulDivCL, 0, 0, rem_test_msgs_small_pp )
 
+#-------------------------------------------------------------------------
+# IntDivBL unit test for small negative % negative
+# Test remainder
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import rem_test_msgs_small_nn 
+
+test_msgs_all.extend( rem_test_msgs_small_nn )
+
+def test_remainder_small_nn( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_nn.vcd",
+                 IntMulDivCL, 0, 0, rem_test_msgs_small_nn )
+
+#-------------------------------------------------------------------------
+# IntDivBL unit test for small negative % positive
+# Test remainder
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import rem_test_msgs_small_np
+
+test_msgs_all.extend( rem_test_msgs_small_np )
+
+def test_remainder_small_np( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_np.vcd",
+                 IntMulDivCL, 0, 0, rem_test_msgs_small_np )
+
+#-------------------------------------------------------------------------
+# IntDivBL unit test for small positive % positive
+# Test remainder
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import rem_test_msgs_small_pn
+
+test_msgs_all.extend( rem_test_msgs_small_pn )
+
+def test_remainder_small_pn( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_small_pn.vcd",
+                 IntMulDivCL, 0, 0, rem_test_msgs_small_pn )
+    
+#-------------------------------------------------------------------------
+# rem unit test for large positive / positive
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import rem_test_msgs_large_pp
+
+test_msgs_all.extend( rem_test_msgs_large_pp )
+
+def test_remainder_large_pp( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_large_pp.vcd",
+                 IntMulDivCL, 0, 0, rem_test_msgs_large_pp )
+
+#-------------------------------------------------------------------------
+# rem unit test for large negative / negative
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import rem_test_msgs_large_nn
+
+test_msgs_all.extend( rem_test_msgs_large_nn )
+
+def test_remainder_large_nn( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_large_nn.vcd",
+                 IntMulDivCL, 0, 0, rem_test_msgs_large_nn )
+           
+
+#-------------------------------------------------------------------------
+# rem unit test with delay = 10 x 5
+#-------------------------------------------------------------------------
+
+def test_remainder_delay5x10( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_delay5x10.vcd",
+                 IntMulDivCL, 5, 10, test_msgs_all )
+
+#-------------------------------------------------------------------------
+# rem unit test with delay = 10 x 5
+#-------------------------------------------------------------------------
+
+def test_remainder_delay10x5( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_delay10x5.vcd",
+                 IntMulDivCL, 10, 5, test_msgs_all )
 
                  
 #-------------------------------------------------------------------------
-# IntMulDivCL random testing
+# Remainder random testing
 #-------------------------------------------------------------------------
 
 # Create random inputs with reference outputs. Notice how we have to skew
@@ -225,9 +414,31 @@ def test_remainder_small_pp( dump_vcd ):
 from IntDivBL_test import rem_test_msgs_random
 
 def test_remainder_random( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_random.vcd",
+  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_random.vcd",
                  IntMulDivCL, 0, 0, rem_test_msgs_random )
 
 def test_remainder_random_delay5x10( dump_vcd ):
-  run_idiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_random_delay5x10.vcd",
+  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_random_delay5x10.vcd",
                  IntMulDivCL, 5, 10, rem_test_msgs_random )
+                 
+#-------------------------------------------------------------------------
+# Mix Mul, Div, and Rem ops together 
+#-------------------------------------------------------------------------
+test_muldivrem_msgs_combined = [
+  createMulDivMessage( idx.DIV_OP,  56,  7 ), B(  8 ),
+  createMulDivMessage( idx.MUL_OP,  10, 13 ), B( 130),
+  createMulDivMessage( idx.MUL_OP, 13, -10 ), B( -130),
+  createMulDivMessage( idx.REM_OP, 130, 12 ), B( 10 ),
+  createMulDivMessage( idx.MUL_OP,  3,  2 ), B(  6 ),
+  createMulDivMessage( idx.DIV_OP,  43, 17 ), B(  2 ),
+  createMulDivMessage( idx.DIV_OP,  99, 12 ), B(  8 ),
+  createMulDivMessage( idx.REM_OP,  -99,  9 ), B(  0 ),
+]
+test_msgs_all.extend( test_muldivrem_msgs_combined )
+         
+def test_muldivrem_combined( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_combined.vcd",
+                 IntMulDivCL, 0, 0, test_muldivrem_msgs_combined )
+              
+
+
