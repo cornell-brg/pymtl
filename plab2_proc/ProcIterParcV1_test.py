@@ -145,6 +145,40 @@ def ld_op_test( sim, inst, offset, base, result ):
   #print sim.model.proc.dpath.rf.regs[ 4 ].value, result
   assert sim.model.proc.dpath.rf.regs[ 4 ].value == result
 
+#-------------------------------------------------------------------------
+# ST Op Inst
+#-------------------------------------------------------------------------
+def st_op_test( sim, inst, wdata, offset, base, result ):
+  inst = inst
+  li  = 0b001001
+  lui = 0b001111
+  ori = 0b001101
+  insts = [ isa.mk_itype( li,   rt=2,       imm=base   ),
+            isa.mk_itype( lui,  rt=3,       imm=((wdata & 0xFFFF0000) >> 16) ),
+            isa.mk_itype( ori,  rt=3, rs=3, imm=(wdata & 0x0000FFFF) ),
+            isa.mk_itype( inst, rt=3, rs=2, imm=offset ),
+          ]
+  print [hex(x.uint) for x in insts]
+  load_mem( sim.model.mem.mem, insts )
+
+  #import pprint
+  #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
+
+  print
+  sim.reset()
+  while sim.model.proc.ctrl.pc.value < (len( insts ) + 2) * 4:
+    sim.print_line_trace()
+    sim.cycle()
+
+  #print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
+  #print sim.model.proc.dpath.rf.regs[ 4 ].value, result
+  data = Bits( 32 )
+  start = base + offset
+  print hex(start)
+  print [hex(x) for x in sim.model.mem.mem[start:start+4]]
+  (data[0:8], data[8:16], data[16:24], data[24:32]) = \
+    sim.model.mem.mem[start:start+4]
+  assert data == result
 
 #=========================================================================
 # Assembly Tests
@@ -273,8 +307,7 @@ def test_addu( dump_vcd ):
 # lw
 #-------------------------------------------------------------------------
 def test_lw( dump_vcd ):
-  #sim = setup_sim( dump_vcd, 'proc_test_lw.vcd', ProcIterParcV1, 0 )
-  sim = setup_sim( dump_vcd, 'proc_test_mem.vcd', ProcIterParcV1, 0 )
+  sim = setup_sim( dump_vcd, 'proc_test_lw.vcd', ProcIterParcV1, 0 )
   lw = 0b100011
 
   data = [0x000000ff,
@@ -305,31 +338,39 @@ def test_lw( dump_vcd ):
   # lw    $4, 7($2)
   # TEST_CHECK_EQ( $4, 0x00007f00 )
 
-##-------------------------------------------------------------------------
-## sw
-##-------------------------------------------------------------------------
-#def test_sw( dump_vcd ):
-#  sim = setup_sim( dump_vcd, 'proc_test_sw.vcd', ProcIterParcV1, 0 )
-#  sw = 0b101011
-#  #TEST_SW_OP( sw, 0x000000ff,   0, tdata_0, 0x000000ff )
-#  #TEST_SW_OP( sw, 0x00007f00,   4, tdata_0, 0x00007f00 )
-#  #TEST_SW_OP( sw, 0x00000ff0,   8, tdata_0, 0x00000ff0 )
-#  #TEST_SW_OP( sw, 0x0000700f,  12, tdata_0, 0x0000700f )
-#  #TEST_SW_OP( sw, 0xdeadbeef, -12, tdata_3, 0xdeadbeef )
-#  #TEST_SW_OP( sw, 0xdeadbeef,  -8, tdata_3, 0xdeadbeef )
-#  #TEST_SW_OP( sw, 0xdeadbeef,  -4, tdata_3, 0xdeadbeef )
-#  #TEST_SW_OP( sw, 0xdeadbeef,   0, tdata_3, 0xdeadbeef )
-#  #      // Test with a negative base
-#
-#  #      la    $2, tdata_5
-#  #      li    $3, 0xbeefdead
-#  #      addiu $5, $2, -32
-#  #      sw    $3, 32($5)
-#  #      lw    $4, 0($2)
-#  #      TEST_CHECK_EQ( $4, 0xbeefdead )
-#
-#  #      // Test with unaligned base
+#-------------------------------------------------------------------------
+# sw
+#-------------------------------------------------------------------------
+def test_sw( dump_vcd ):
+  #sim = setup_sim( dump_vcd, 'proc_test_sw.vcd', ProcIterParcV1, 0 )
+  sim = setup_sim( dump_vcd, 'proc_test_mem.vcd', ProcIterParcV1, 0 )
+  sw = 0b101011
 
+  st_op_test( sim, sw, 0x000000ff,   0, 0x400, 0x000000ff )
+  st_op_test( sim, sw, 0x00007f00,   4, 0x400, 0x00007f00 )
+  st_op_test( sim, sw, 0x00000ff0,   8, 0x400, 0x00000ff0 )
+  st_op_test( sim, sw, 0x0000700f,  12, 0x400, 0x0000700f )
+  st_op_test( sim, sw, 0xdeadbeef, -12, 0x40C, 0xdeadbeef )
+  st_op_test( sim, sw, 0xdeadbeef,  -8, 0x40C, 0xdeadbeef )
+  st_op_test( sim, sw, 0xdeadbeef,  -4, 0x40C, 0xdeadbeef )
+  st_op_test( sim, sw, 0xdeadbeef,   0, 0x40C, 0xdeadbeef )
+
+  # TODO: Test with a negative base
+  #      la    $2, tdata_5
+  #      li    $3, 0xbeefdead
+  #      addiu $5, $2, -32
+  #      sw    $3, 32($5)
+  #      lw    $4, 0($2)
+  #      TEST_CHECK_EQ( $4, 0xbeefdead )
+
+  # TODO: Test with unaligned base
+  #      la    $2, tdata_6
+  #      li    $3, 0xabcdef01
+  #      addiu $5, $2, -3
+  #      sw    $3, 7($5)
+  #      la    $5, tdata_7
+  #      lw    $4, 0($5)
+  #      TEST_CHECK_EQ( $4, 0xabcdef01 )
 
 #-------------------------------------------------------------------------
 # Debugging: Block Diagram

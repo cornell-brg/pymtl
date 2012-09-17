@@ -72,6 +72,8 @@ def mk_rtype( op, rs=0, rt=0, rd=0, sa=0, func=0 ):
   inst[FUNC]  = func
   return inst
 
+# TODO: make this function automatically handle li with imm > 16 bits?
+#       this scenario would emit a lui/ori inst pair instead
 def mk_itype( op, rs=0, rt=0, imm=0 ):
   inst        = Bits(32)
   inst[OP]    = op

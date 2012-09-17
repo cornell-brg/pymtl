@@ -79,6 +79,8 @@ class ProcIterParcV1Ctrl( Model ):
     self.rd_mux0_sel  = OutPort( 1 )
     self.rd_mux1_sel  = OutPort( 2 )
     self.wr_mux_sel   = OutPort( 2 )
+    self.mreq_type    = OutPort( 1 )
+
 
     # PC
     self.pc = Wire(nbits)
@@ -105,16 +107,17 @@ class ProcIterParcV1Ctrl( Model ):
     connect( self.inst,     self.inst_type.in_ )
 
     self.ctrl_signals = DecodeCtrlSignals()
-    connect( self.inst,           self.ctrl_signals.inst_bits )
-    connect( self.inst_type.out,  self.ctrl_signals.inst_type )
-    connect( self.rd_addr0,       self.ctrl_signals.rd_addr0  )
-    connect( self.rd_addr1,       self.ctrl_signals.rd_addr1  )
-    #connect( self.wr_en,          self.ctrl_signals.wr_en     )
-    connect( self.wr_addr,        self.ctrl_signals.wr_addr   )
-    connect( self.alu_sel,        self.ctrl_signals.alu_sel   )
-    connect( self.rd_mux0_sel,    self.ctrl_signals.rd_mux0   )
-    connect( self.rd_mux1_sel,    self.ctrl_signals.rd_mux1   )
-    connect( self.wr_mux_sel,     self.ctrl_signals.wr_mux    )
+    connect( self.inst,           self.ctrl_signals.inst_bits   )
+    connect( self.inst_type.out,  self.ctrl_signals.inst_type   )
+    connect( self.rd_addr0,       self.ctrl_signals.rd_addr0    )
+    connect( self.rd_addr1,       self.ctrl_signals.rd_addr1    )
+    #connect( self.wr_en,          self.ctrl_signals.wr_en       )
+    connect( self.wr_addr,        self.ctrl_signals.wr_addr     )
+    connect( self.alu_sel,        self.ctrl_signals.alu_sel     )
+    connect( self.rd_mux0_sel,    self.ctrl_signals.rd_mux0     )
+    connect( self.rd_mux1_sel,    self.ctrl_signals.rd_mux1     )
+    connect( self.wr_mux_sel,     self.ctrl_signals.wr_mux      )
+    connect( self.mreq_type,      self.ctrl_signals.mreq_type   )
 
     self.state    = Wire(3)
     self.dispatch = Wire(3)
@@ -208,6 +211,8 @@ class ProcIterParcV1Dpath(Model):
     self.dmem_req_msg  = OutPort (mreq.nbits)
     self.dmem_resp_msg = InPort  (mresp.nbits)
 
+    self.inst         = InPort( nbits )
+
     self.rd_addr0     = InPort( 5 )
     self.rd_addr1     = InPort( 5 )
     self.wr_en        = InPort( 1 )
@@ -216,7 +221,7 @@ class ProcIterParcV1Dpath(Model):
     self.rd_mux0_sel  = InPort( 1 )
     self.rd_mux1_sel  = InPort( 2 )
     self.wr_mux_sel   = InPort( 2 )
-    self.inst         = InPort( nbits )
+    self.mreq_type    = InPort( 1 )
 
     #---------------------------------------------------------------------
     # P Stage
@@ -267,8 +272,9 @@ class ProcIterParcV1Dpath(Model):
     connect( self.rd_reg1.out,   self.alu.in1 )
 
     self.wdata_reg = pmlib.regs.Reg( nbits )
-    connect( self.rf.rd_data[0], self.wdata_reg.in_ )
+    connect( self.rf.rd_data[1], self.wdata_reg.in_ )
 
+    connect( self.mreq_type,     self.dmem_req_msg[ mreq.type_slice ]  )
     connect( self.alu.out,       self.dmem_req_msg[ mreq.addr_slice ]  )
     connect( self.wdata_reg.out, self.dmem_req_msg[ mreq.data_slice ]  )
 
@@ -355,6 +361,7 @@ class ProcIterParcV1( Model ):
     connect( self.ctrl.dmem_resp_val,  self.dmem_resp_val )
     connect( self.ctrl.dmem_resp_rdy,  self.dmem_resp_rdy )
 
+    connect( self.ctrl.inst,        self.dpath.inst )
     connect( self.ctrl.rd_addr0,    self.dpath.rd_addr0    )
     connect( self.ctrl.rd_addr1,    self.dpath.rd_addr1    )
     connect( self.ctrl.wr_en,       self.dpath.wr_en       )
@@ -363,7 +370,7 @@ class ProcIterParcV1( Model ):
     connect( self.ctrl.rd_mux0_sel, self.dpath.rd_mux0_sel )
     connect( self.ctrl.rd_mux1_sel, self.dpath.rd_mux1_sel )
     connect( self.ctrl.wr_mux_sel,  self.dpath.wr_mux_sel  )
-    connect( self.ctrl.inst,        self.dpath.inst )
+    connect( self.ctrl.mreq_type,   self.dpath.mreq_type   )
 
   #-----------------------------------------------------------------------
   # Line tracing
