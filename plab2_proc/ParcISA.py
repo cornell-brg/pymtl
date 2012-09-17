@@ -1,15 +1,17 @@
+from pymtl import *
+
 #-------------------------------------------------------------------------
 # Parc Instruction Fields
 #-------------------------------------------------------------------------
 
-op    = slice( 26, 32 )
-rs    = slice( 21, 26 )
-rt    = slice( 16, 21 )
-rd    = slice( 11, 16 )
-shamt = slice(  6, 11 )
-func  = slice(  0,  6 )
-imm   = slice(  0, 16 )
-tgt   = slice(  0, 26 )
+OP    = slice( 26, 32 )
+RS    = slice( 21, 26 )
+RT    = slice( 16, 21 )
+RD    = slice( 11, 16 )
+SHAMT = slice(  6, 11 )
+FUNC  = slice(  0,  6 )
+IMM   = slice(  0, 16 )
+TGT   = slice(  0, 26 )
 
 #-------------------------------------------------------------------------
 # Parc Instruction Definitions
@@ -56,5 +58,31 @@ inst_to_str = {
 #    BNE  [ ParcInst.op ] : 7,
 #  }
 
+
+#-------------------------------------------------------------------------
+# Parc ASM Test Macros
+#-------------------------------------------------------------------------
+def mk_rtype( op, rs=0, rt=0, rd=0, sa=0, func=0 ):
+  inst       = Bits(32)
+  inst[OP]   = op
+  inst[RS]   = rs
+  inst[RT]   = rt
+  inst[RD]   = rd
+  inst[SA]   = sa
+  inst[FUNC] = func
+  return inst
+
+def mk_itype( op, rs=0, rt=0, imm=0 ):
+  inst       = Bits(32)
+  inst[OP]   = op
+  inst[RS]   = rs
+  inst[RT]   = rt
+  inst[IMM]  = imm
+  return inst
+
+def mk_jtype( op, tgt ):
+  inst       = Bits(32)
+  inst[OP]   = op
+  inst[TGT]  = tgt
 
 

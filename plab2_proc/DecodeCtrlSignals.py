@@ -12,15 +12,24 @@ import ParcISA as isa
 
 X        = 0
 
-ALU_ADD  = 0
-ALU_OR   = 1
+ALU_ADD  =  0
+ALU_SUB  =  1
+ALU_OR   =  2
+ALU_SLL  =  3
+ALU_SLT  =  4
+ALU_SLTU =  5
+ALU_AND  =  6
+ALU_XOR  =  7
+ALU_NOR  =  8
+ALU_SRL  =  9
+ALU_SRA  = 10
 
 RD0_RF   = 0
 RD0_16   = 1
 
 RD1_RF   = 0
-RD1_SEXT = 1
 RD1_ZEXT = 1
+RD1_SEXT = 2
 
 WR_ALU   = 0
 WR_MEM   = 1
@@ -42,7 +51,7 @@ class DecodeCtrlSignals( Model ):
     self.wr_en     = OutPort( 1 )
     self.wr_addr   = OutPort( 5 )
     # ALU
-    self.alu_sel   = OutPort( 1 )
+    self.alu_sel   = OutPort( 4 )
     # Muxes
     self.rd_mux0   = OutPort( 1 )
     self.rd_mux1   = OutPort( 2 )
@@ -61,32 +70,40 @@ class DecodeCtrlSignals( Model ):
       self.wr_mux.value   = X
     elif self.inst_type.value == isa.ADDU:
       self.alu_sel.value  = ALU_ADD
-      self.rd_addr0.value = self.inst_bits[ isa.rs ].value
-      self.rd_addr1.value = self.inst_bits[ isa.rt ].value
+      self.rd_addr0.value = self.inst_bits[ isa.RS ].value
+      self.rd_addr1.value = self.inst_bits[ isa.RT ].value
       self.wr_en.value    = 1
-      self.wr_addr.value  = self.inst_bits[ isa.rd ].value
+      self.wr_addr.value  = self.inst_bits[ isa.RD ].value
       self.rd_mux0.value  = RD0_RF
       self.rd_mux1.value  = RD1_RF
       self.wr_mux.value   = WR_ALU
     elif self.inst_type.value == isa.ADDIU:
       self.alu_sel.value  = ALU_ADD
-      self.rd_addr0.value = self.inst_bits[ isa.rs ].value
+      self.rd_addr0.value = self.inst_bits[ isa.RS ].value
       self.rd_addr1.value = X
       self.wr_en.value    = 1
-      self.wr_addr.value  = self.inst_bits[ isa.rt ].value
+      self.wr_addr.value  = self.inst_bits[ isa.RT ].value
       self.rd_mux0.value  = RD0_RF
-      self.rd_mux1.value  = RD1_RF
+      self.rd_mux1.value  = RD1_SEXT
       self.wr_mux.value   = WR_ALU
     elif self.inst_type.value == isa.ORI:
       self.alu_sel.value  = ALU_OR
-      self.rd_addr0.value = self.inst_bits[ isa.rs ].value
+      self.rd_addr0.value = self.inst_bits[ isa.RS ].value
       self.rd_addr1.value = X
       self.wr_en.value    = 1
-      self.wr_addr.value  = self.inst_bits[ isa.rt ].value
+      self.wr_addr.value  = self.inst_bits[ isa.RT ].value
       self.rd_mux0.value  = RD0_RF
-      self.rd_mux1.value  = RD1_RF
+      self.rd_mux1.value  = RD1_ZEXT
       self.wr_mux.value   = WR_ALU
-    #elif self.inst_type.value == LUI
+    elif self.inst_type.value == isa.LUI:
+      self.alu_sel.value  = ALU_SLL
+      self.rd_addr0.value = self.inst_bits[ isa.RS ].value
+      self.rd_addr1.value = X
+      self.wr_en.value    = 1
+      self.wr_addr.value  = self.inst_bits[ isa.RT ].value
+      self.rd_mux0.value  = RD0_16
+      self.rd_mux1.value  = RD1_ZEXT
+      self.wr_mux.value   = WR_ALU
     #elif self.inst_type.value == LW
     #elif self.inst_type.value == SW
     #elif self.inst_type.value == JAL
