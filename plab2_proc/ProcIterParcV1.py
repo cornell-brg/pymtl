@@ -52,17 +52,13 @@ class ProcIterParcV1Ctrl( Model ):
   #-----------------------------------------------------------------------
 
   def __init__( self, nbits ):
-    self.mreq = mreq = pmlib.mem_msgs.MemReqParams( nbits, nbits )
-    mresp = pmlib.mem_msgs.MemRespParams( nbits )
 
     self.status_msg    = OutPort (32)
     self.status_go     = InPort  (1 )
 
-    self.imem_req_msg  = OutPort (mreq.nbits)
     self.imem_req_val  = OutPort (1 )
     self.imem_req_rdy  = InPort  (1 )
 
-    self.imem_resp_msg = InPort  (mresp.nbits)
     self.imem_resp_val = InPort  (1 )
     self.imem_resp_rdy = OutPort (1 )
 
@@ -74,7 +70,9 @@ class ProcIterParcV1Ctrl( Model ):
 
     # Control Signals
 
-    self.inst         = OutPort( nbits )
+    self.inst         = InPort( nbits )
+    self.inst_en      = OutPort( 1 )
+    self.inst_rst     = OutPort( 1 )
     self.rd_addr0     = OutPort( 5 )
     self.rd_addr1     = OutPort( 5 )
     self.wr_en        = OutPort( 1 )
@@ -85,51 +83,16 @@ class ProcIterParcV1Ctrl( Model ):
     self.wr_mux_sel   = OutPort( 2 )
     self.mreq_type    = OutPort( 1 )
     self.pc_mux_sel   = OutPort( 2 )
+    self.pc_reg_en    = OutPort( 1 )
 
     self.br_eq        = InPort( 1 )
 
-
-    # PC
-    self.pc = Wire(nbits)
-    connect( self.pc , self.imem_req_msg[ mreq.addr_slice ] )
-    #self.pc = pmlib.regs.RegEn(nbits)
-    #connect( self.pc.en , self.imem_req_rdy )
-    #connect( self.pc.out, self.imem_req_msg )
-    # TODO: throw error when connecting an InPort to a constant!
-    connect( self.imem_req_val, 1 )
-
-    # Inst
-    #self.inst = Wire(nbits)
-    #self.inst = pmlib.regs.RegEn(nbits)
-    #connect( self.inst.en , self.imem_resp_val )
-    #connect( self.inst.in_, self.imem_resp_msg )
-
-    #self.inst_mux = pmlib.muxes.Mux2(32)
-    #connect( self.inst_mux.sel   , self.imem_resp_rdy )
-    #connect( self.inst_mux.in_[0], self.inst.out      )
-    #connect( self.inst_mux.in_[1], self.imem_resp_msg )
-
-    # PC + 4
-    self.pc_4 = pmlib.arith.Incrementer( nbits, 4 )
-    connect( self.pc_4.in_, self.pc )
-
-    # Branch Target
-    # TODO: how to make this easier?
-    self.sext = pmlib.arith.SignExtender( in_nbits = 16, out_nbits = nbits )
-    connect( self.inst[isa.IMM], self.sext.in_ )
-
-    self.br_imm = pmlib.arith.LeftLogicalShifter( nbits, 2 )
-    connect( self.br_imm.in_,   self.sext.out  )
-    connect( self.br_imm.shamt, 2              )
-
-    self.br_tgt = pmlib.arith.Adder( nbits )
-    connect( self.pc_4.out,   self.br_tgt.in0 )
-    connect( self.br_imm.out, self.br_tgt.in1 )
-    connect( self.br_tgt.cin, 0               )
-
     # Instruction Decoder
+
     self.inst_type = DecodeInstType()
     connect( self.inst,     self.inst_type.in_ )
+
+    # Control Signal Generator
 
     self.ctrl_signals = DecodeCtrlSignals()
     connect( self.inst,           self.ctrl_signals.inst_bits   )
@@ -143,10 +106,13 @@ class ProcIterParcV1Ctrl( Model ):
     connect( self.rd_mux1_sel,    self.ctrl_signals.rd_mux1     )
     connect( self.wr_mux_sel,     self.ctrl_signals.wr_mux      )
     connect( self.mreq_type,      self.ctrl_signals.mreq_type   )
-    connect( self.pc_mux_sel,     self.ctrl_signals.pc_mux      )
+    #connect( self.pc_mux_sel,     self.ctrl_signals.pc_mux      )
 
-    self.state    = Wire(4)
-    self.dispatch = Wire(4)
+    # Temporarily ports
+    #self.state    = Wire(4)
+    #self.dispatch = Wire(4)
+    self.state    = OutPort(4)
+    self.dispatch = OutPort(4)
 
     self.t_wr_en = Wire(1)
     connect( self.wr_en,          self.t_wr_en     )
@@ -155,7 +121,6 @@ class ProcIterParcV1Ctrl( Model ):
   def seq_logic(self):
     #print self.state.value, self.imem_req_val.value, self.imem_resp_val.value
     if self.reset.value:
-      self.pc.next = 0
       self.state.next = STATE_P
     else:
       if   (self.state.value == STATE_P
@@ -166,14 +131,11 @@ class ProcIterParcV1Ctrl( Model ):
         self.state.next = STATE_D
       elif (self.state.value == STATE_D):
         self.state.next = self.dispatch.value
-        if self.dispatch.value == STATE_P:
-          self.pc.next  = self.pc_4.out.value
       # ALU states
       elif (self.state.value == STATE_AA):
         self.state.next = STATE_AW
       elif (self.state.value == STATE_AW):
         self.state.next = STATE_P
-        self.pc.next    = self.pc_4.out.value
       # Memory states
       # TODO: wait for val & rdy!!!!
       elif (self.state.value == STATE_MA):
@@ -182,18 +144,11 @@ class ProcIterParcV1Ctrl( Model ):
         self.state.next = STATE_MW
       elif (self.state.value == STATE_MW):
         self.state.next = STATE_P
-        self.pc.next    = self.pc_4.out.value
       # Branch states
       elif (self.state.value == STATE_BA):
         self.state.next = STATE_BW
       elif (self.state.value == STATE_BW):
         self.state.next = STATE_P
-        if self.br_eq.value:
-          self.pc.next  = self.pc_4.out.value
-        else:
-          self.pc.next  = self.br_tgt.out.value
-        #wire [31:0] branch_targ = pc_plus4 + ( imm_sext << 2 );
-        #wire [31:0] jump_targ   = { pc_plus4[31:28], inst_targ, 2'b0 };
 
 
   @combinational
@@ -202,14 +157,14 @@ class ProcIterParcV1Ctrl( Model ):
     self.imem_resp_rdy.value = 1
     self.dmem_req_val.value  = (self.state.value == STATE_MA)
     self.dmem_resp_rdy.value = 1
+    # TODO: fix me!
     self.t_wr_en.value = ( self.ctrl_signals.wr_en.value and
                           (self.state.value == STATE_AW or
                            self.state.value == STATE_MW ))
 
-    if self.imem_resp_val.value and self.imem_resp_rdy.value:
-      self.inst.value = self.imem_resp_msg.value[self.mreq.data_slice]
-    elif self.state.value == STATE_P:
-      self.inst.value = isa.NOP
+    self.inst_en.value  = (self.imem_resp_val.value and
+                           self.imem_resp_rdy.value)
+    self.inst_rst.value = (self.state.value == STATE_P)
 
     if   self.inst_type.out.value == isa.NOP:
       self.dispatch.value = STATE_P
@@ -234,6 +189,25 @@ class ProcIterParcV1Ctrl( Model ):
     else:
       raise Exception("inst not implemented yet!")
 
+    # TEMPORARY PC_MUX LOGIC
+    if (self.state.value == STATE_D) and self.dispatch.value == STATE_P:
+      self.pc_reg_en.value = 1
+      self.pc_mux_sel.value = 0
+    elif (self.state.value == STATE_AW):
+      self.pc_reg_en.value = 1
+      self.pc_mux_sel.value = 0
+    elif (self.state.value == STATE_MW):
+      self.pc_reg_en.value = 1
+      self.pc_mux_sel.value = 0
+    elif (self.state.value == STATE_BW) and self.br_eq.value:
+      self.pc_reg_en.value = 1
+      self.pc_mux_sel.value = 0
+    elif (self.state.value == STATE_BW):
+      self.pc_reg_en.value = 1
+      self.pc_mux_sel.value = 1
+    else:
+      self.pc_reg_en.value = 0
+
 
 #=========================================================================
 # Iterative ParcV1 Processor Datapath
@@ -247,13 +221,19 @@ class ProcIterParcV1Dpath(Model):
 
   def __init__( self, nbits ):
 
-    mreq  = pmlib.mem_msgs.MemReqParams( nbits, nbits )
+    self.mreq = mreq = pmlib.mem_msgs.MemReqParams( nbits, nbits )
     mresp = pmlib.mem_msgs.MemRespParams( nbits )
+
+    self.imem_req_msg  = OutPort (mreq.nbits)
+    self.imem_resp_msg = InPort  (mresp.nbits)
 
     self.dmem_req_msg  = OutPort (mreq.nbits)
     self.dmem_resp_msg = InPort  (mresp.nbits)
 
-    self.inst         = InPort( nbits )
+    # TODO: make this a port bundle!
+    self.inst         = OutPort( nbits )
+    self.inst_en      = InPort( 1 )
+    self.inst_rst     = InPort( 1 )
 
     self.rd_addr0     = InPort( 5 )
     self.rd_addr1     = InPort( 5 )
@@ -264,6 +244,8 @@ class ProcIterParcV1Dpath(Model):
     self.rd_mux1_sel  = InPort( 2 )
     self.wr_mux_sel   = InPort( 2 )
     self.mreq_type    = InPort( 1 )
+    self.pc_mux_sel   = InPort( 2 )
+    self.pc_reg_en    = InPort( 1 )
 
     self.br_eq        = OutPort( 1 )
 
@@ -271,9 +253,29 @@ class ProcIterParcV1Dpath(Model):
     # P Stage
     #---------------------------------------------------------------------
 
+    # TODO:
+    #self.pc_mux = pmlib.muxes.Mux4( nbits )
+    #connect( self.pc_mux_sel, self.pc_mux.sel    )
+    #connect( self.pc_4.out,   self.pc_mux.in_[0] )
+    #connect( self.br_targ,    self.pc_mux.in_[1] )
+    #connect( self.j_targ,     self.pc_mux.in_[2] )
+    #connect( self.jr,         self.pc_mux.in_[3] )
+
     #---------------------------------------------------------------------
     # F Stage
     #---------------------------------------------------------------------
+
+    # TODO: TEMPORARY
+    self.state    = InPort(4)
+    self.dispatch = InPort(4)
+    self.pc = Wire(nbits)
+    connect( self.pc , self.imem_req_msg[ mreq.addr_slice ] )
+    #self.pc_reg = pmlib.regs.Reg( nbits )
+    #connect( self.pc_mux.out, self.pc_reg.in_ )
+    # END TEMPORARY
+
+    self.pc_4 = pmlib.arith.Incrementer( nbits, 4 )
+    connect( self.pc_4.in_, self.pc )
 
     #---------------------------------------------------------------------
     # D Stage
@@ -299,6 +301,15 @@ class ProcIterParcV1Dpath(Model):
     connect( self.rf.rd_data[1], self.rd_mux1.in_[0] )
     connect( self.zext.out,      self.rd_mux1.in_[1] )
     connect( self.sext.out,      self.rd_mux1.in_[2] )
+
+    self.br_imm = pmlib.arith.LeftLogicalShifter( nbits, 2 )
+    connect( self.br_imm.in_,   self.sext.out  )
+    connect( self.br_imm.shamt, 2              )
+
+    self.br_tgt = pmlib.arith.Adder( nbits )
+    connect( self.pc_4.out,   self.br_tgt.in0 )
+    connect( self.br_imm.out, self.br_tgt.in1 )
+    connect( self.br_tgt.cin, 0               )
 
     #---------------------------------------------------------------------
     # X Stage
@@ -349,6 +360,24 @@ class ProcIterParcV1Dpath(Model):
     connect( self.rf.wr_addr, self.wr_addr    )
     connect( self.rf.wr_data, self.wr_mux.out )
 
+  @posedge_clk
+  def seq_logic(self):
+    if self.reset.value:
+      self.pc.next = 0
+    elif self.pc_reg_en.value and self.pc_mux_sel.value == 0:
+        self.pc.next  = self.pc_4.out.value
+    elif self.pc_reg_en.value and self.pc_mux_sel.value == 1:
+        self.pc.next  = self.br_tgt.out.value
+    #wire [31:0] branch_targ = pc_plus4 + ( imm_sext << 2 );
+    #wire [31:0] jump_targ   = { pc_plus4[31:28], inst_targ, 2'b0 };
+
+  @combinational
+  def comb_logic(self):
+    # TODO Move to Dpath
+    if self.inst_rst.value:
+      self.inst.value = isa.NOP
+    elif self.inst_en.value:
+      self.inst.value = self.imem_resp_msg.value[self.mreq.data_slice]
 
 #=========================================================================
 # Iterative ParcV1 Processor
@@ -393,11 +422,11 @@ class ProcIterParcV1( Model ):
     connect( self.ctrl.status_msg,     self.status_msg )
     connect( self.ctrl.status_go,      self.status_go  )
 
-    connect( self.ctrl.imem_req_msg,   self.imem_req_msg )
+    connect( self.dpath.imem_req_msg,  self.imem_req_msg )
     connect( self.ctrl.imem_req_val,   self.imem_req_val )
     connect( self.ctrl.imem_req_rdy,   self.imem_req_rdy )
 
-    connect( self.ctrl.imem_resp_msg,  self.imem_resp_msg )
+    connect( self.dpath.imem_resp_msg, self.imem_resp_msg )
     connect( self.ctrl.imem_resp_val,  self.imem_resp_val )
     connect( self.ctrl.imem_resp_rdy,  self.imem_resp_rdy )
 
@@ -409,7 +438,9 @@ class ProcIterParcV1( Model ):
     connect( self.ctrl.dmem_resp_val,  self.dmem_resp_val )
     connect( self.ctrl.dmem_resp_rdy,  self.dmem_resp_rdy )
 
-    connect( self.ctrl.inst,        self.dpath.inst )
+    connect( self.ctrl.inst,        self.dpath.inst        )
+    connect( self.ctrl.inst_en,     self.dpath.inst_en     )
+    connect( self.ctrl.inst_rst,    self.dpath.inst_rst    )
     connect( self.ctrl.rd_addr0,    self.dpath.rd_addr0    )
     connect( self.ctrl.rd_addr1,    self.dpath.rd_addr1    )
     connect( self.ctrl.wr_en,       self.dpath.wr_en       )
@@ -419,7 +450,13 @@ class ProcIterParcV1( Model ):
     connect( self.ctrl.rd_mux1_sel, self.dpath.rd_mux1_sel )
     connect( self.ctrl.wr_mux_sel,  self.dpath.wr_mux_sel  )
     connect( self.ctrl.mreq_type,   self.dpath.mreq_type   )
+    connect( self.ctrl.pc_mux_sel,  self.dpath.pc_mux_sel  )
+    connect( self.ctrl.pc_reg_en,   self.dpath.pc_reg_en   )
     connect( self.ctrl.br_eq,       self.dpath.br_eq       )
+
+    # TODO: temporary
+    connect( self.ctrl.state,    self.dpath.state )
+    connect( self.ctrl.dispatch, self.dpath.dispatch )
 
   #-----------------------------------------------------------------------
   # Line tracing
@@ -427,7 +464,7 @@ class ProcIterParcV1( Model ):
 
   def state_trace( self ):
     line =  "state: {:2} ".format( state_to_str[self.ctrl.state.value.uint]  )
-    line += " pc: {:3} ".format( self.ctrl.pc.value.uint )
+    line += " pc: {:3} ".format( self.dpath.pc.value.uint )
     line += " inst: {:5} ".format( isa.inst_to_str[self.ctrl.inst_type.out.value.uint] )
     return line
 

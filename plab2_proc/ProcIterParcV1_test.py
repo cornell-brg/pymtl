@@ -81,7 +81,7 @@ def imm_op_test( sim, inst, src0, imm, result ):
 
   print
   sim.reset()
-  while sim.model.proc.ctrl.pc.value < (len( insts ) + 2) * 4:
+  while sim.model.proc.dpath.pc.value < (len( insts ) + 2) * 4:
     sim.print_line_trace()
     sim.cycle()
 
@@ -113,7 +113,7 @@ def rr_op_test( sim, inst_func, src0, src1, result ):
 
   print
   sim.reset()
-  while sim.model.proc.ctrl.pc.value < (len( insts ) + 2) * 4:
+  while sim.model.proc.dpath.pc.value < (len( insts ) + 2) * 4:
     sim.print_line_trace()
     sim.cycle()
 
@@ -137,7 +137,7 @@ def ld_op_test( sim, inst, offset, base, result ):
 
   print
   sim.reset()
-  while sim.model.proc.ctrl.pc.value < (len( insts ) + 2) * 4:
+  while sim.model.proc.dpath.pc.value < (len( insts ) + 2) * 4:
     sim.print_line_trace()
     sim.cycle()
 
@@ -166,7 +166,7 @@ def st_op_test( sim, inst, wdata, offset, base, result ):
 
   print
   sim.reset()
-  while sim.model.proc.ctrl.pc.value < (len( insts ) + 2) * 4:
+  while sim.model.proc.dpath.pc.value < (len( insts ) + 2) * 4:
     sim.print_line_trace()
     sim.cycle()
 
@@ -205,7 +205,7 @@ def br_test( sim, inst, src0, src1, taken ):
 
   print
   sim.reset()
-  while sim.model.proc.ctrl.pc.value < (len( insts ) + 4) * 4:
+  while sim.model.proc.dpath.pc.value < (len( insts ) + 4) * 4:
     sim.print_line_trace()
     sim.cycle()
 
