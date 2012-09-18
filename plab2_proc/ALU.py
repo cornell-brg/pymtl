@@ -37,6 +37,8 @@ class ALU( Model ):
 
     if   self.sel.value == ADD:
       self.out.value = self.in0.value + self.in1.value
+    elif self.sel.value == SUB:
+      self.out.value = self.in0.value - self.in1.value
     elif self.sel.value == OR:
       self.out.value = self.in0.value | self.in1.value
     elif self.sel.value == SLL:
