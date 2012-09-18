@@ -189,17 +189,17 @@ class DecodeCtrlSignals( Model ):
       self.pc_mux.value    = PC_JAL
 
     # JR
-    #elif self.inst_type.value == isa.JR:
-    #  self.alu_sel.value  = X
-    #  self.rd_addr0.value = self.inst_bits[ isa.RS ].value
-    #  self.rd_addr1.value = X
-    #  self.wr_en.value    = 0
-    #  self.wr_addr.value  = X
-    #  self.rd_mux0.value  = RD0_RF
-    #  self.rd_mux1.value  = X
-    #  self.wr_mux.value   = X
-    #  self.mreq_type.value = X
-    #  self.pc_mux.value    = PC_JR
+    elif self.inst_type.value == isa.JR:
+      self.alu_sel.value  = X
+      self.rd_addr0.value = self.inst_bits[ isa.RS ].value
+      self.rd_addr1.value = X
+      self.wr_en.value    = 0
+      self.wr_addr.value  = X
+      self.rd_mux0.value  = RD0_RF
+      self.rd_mux1.value  = X
+      self.wr_mux.value   = X
+      self.mreq_type.value = X
+      self.pc_mux.value    = PC_JR
 
     # Unsupported Inst Type
     else:

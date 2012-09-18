@@ -398,11 +398,9 @@ def test_bne( dump_vcd ):
 # jal
 #-------------------------------------------------------------------------
 def test_jal( dump_vcd ):
-  #sim = setup_sim( dump_vcd, 'proc_test_jal.vcd', ProcIterParcV1, 0 )
-  sim = setup_sim( dump_vcd, 'proc_test_mem.vcd', ProcIterParcV1, 0 )
+  sim = setup_sim( dump_vcd, 'proc_test_jal.vcd', ProcIterParcV1, 0 )
   nop   = 0
   li    = 0b001001
-  addiu = 0b001001
   jal   = 0b000011
 
   insts = [ isa.mk_itype( li,   rt=31,  imm=0   ),  #  0
@@ -426,12 +424,37 @@ def test_jal( dump_vcd ):
   assert sim.model.proc.dpath.rf.regs[ 4 ].value  ==  8
   assert sim.model.proc.dpath.rf.regs[ 31 ].value == 12
 
-##-------------------------------------------------------------------------
-## jr
-##-------------------------------------------------------------------------
-#def test_jr( dump_vcd ):
-#  sim = setup_sim( dump_vcd, 'proc_test_jr.vcd', ProcIterParcV1, 0 )
-#  jr = 0b000000
+#-------------------------------------------------------------------------
+# jr
+#-------------------------------------------------------------------------
+def test_jr( dump_vcd ):
+  #sim = setup_sim( dump_vcd, 'proc_test_jr.vcd', ProcIterParcV1, 0 )
+  sim = setup_sim( dump_vcd, 'proc_test_mem.vcd', ProcIterParcV1, 0 )
+  nop   = 0
+  li    = 0b001001
+  jr    = 0b000000
+  jr_f  = 0b001000
+
+  insts = [ isa.mk_itype( li,   rt=31,  imm=0     ),  #  0
+            isa.mk_itype( li,   rt=3,   imm=24    ),  #  4
+            isa.mk_rtype( jr,   rs=3,   func=jr_f ),  #  8
+            isa.mk_itype( nop                     ),  # 12
+            isa.mk_itype( nop                     ),  # 16
+            isa.mk_itype( li,   rt=3,   imm=4     ),  # 20
+            isa.mk_itype( li,   rt=4,   imm=8     ),  # 24
+          ]
+
+  load_mem( sim.model.mem.mem, insts )
+
+  print
+  sim.reset()
+  while sim.model.proc.dpath.pc.value < (len( insts ) + 2) * 4:
+    sim.print_line_trace()
+    sim.cycle()
+
+  assert sim.model.proc.dpath.rf.regs[ 3 ].value  ==  24
+  assert sim.model.proc.dpath.rf.regs[ 4 ].value  ==   8
+  assert sim.model.proc.dpath.rf.regs[ 31 ].value ==   0
 
 #-------------------------------------------------------------------------
 # Debugging: Block Diagram

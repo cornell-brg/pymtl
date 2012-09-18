@@ -211,6 +211,8 @@ class ProcIterParcV1Dpath(Model):
       self.pc.next  = self.br_tgt.out.value
     elif self.pc_reg_en.value and self.pc_mux_sel.value == 2:
       self.pc.next  = self.j_tgt.out.value
+    elif self.pc_reg_en.value and self.pc_mux_sel.value == 3:
+      self.pc.next  = self.rd_reg0.out.value
 
   @combinational
   def comb_logic(self):
@@ -236,7 +238,7 @@ STATE_MW =  7
 STATE_BA =  8
 STATE_BW =  9
 STATE_JL = 10
-#STATE_J1 = 11
+STATE_JR = 11
 
 state_to_str = {
   STATE_P  : "P",
@@ -250,6 +252,7 @@ state_to_str = {
   STATE_BA : "BA",
   STATE_BW : "BW",
   STATE_JL : "JL",
+  STATE_JR : "JR",
 }
 
 #=========================================================================
@@ -363,6 +366,8 @@ class ProcIterParcV1Ctrl( Model ):
       # Jump states
       elif (self.state.value == STATE_JL):
         self.state.next = STATE_P
+      elif (self.state.value == STATE_JR):
+        self.state.next = STATE_P
 
 
   @combinational
@@ -395,14 +400,12 @@ class ProcIterParcV1Ctrl( Model ):
       self.dispatch.value = STATE_MA
     elif self.inst_type.out.value == isa.SW:
       self.dispatch.value = STATE_MA
-    #elif self.inst_type.out.value == isa.JAL:
-    #  self.dispatch.value = STATE_??
-    #elif self.inst_type.out.value == isa.JR:
-    #  self.dispatch.value = STATE_??
     elif self.inst_type.out.value == isa.BNE:
       self.dispatch.value = STATE_BA
     elif self.inst_type.out.value == isa.JAL:
       self.dispatch.value = STATE_JL
+    elif self.inst_type.out.value == isa.JR:
+      self.dispatch.value = STATE_JR
     else:
       raise Exception("inst not implemented yet!")
 
@@ -425,6 +428,9 @@ class ProcIterParcV1Ctrl( Model ):
     elif (self.state.value == STATE_JL):
       self.pc_reg_en.value = 1
       self.pc_mux_sel.value = 2
+    elif (self.state.value == STATE_JR):
+      self.pc_reg_en.value = 1
+      self.pc_mux_sel.value = 3
     else:
       self.pc_reg_en.value = 0
 
