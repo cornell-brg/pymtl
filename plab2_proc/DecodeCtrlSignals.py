@@ -40,7 +40,7 @@ MEM_SW   = 1
 
 PC_PC4   = 0
 PC_BR    = 1
-PC_J     = 2
+PC_JAL   = 2
 PC_JR    = 3
 
 #-------------------------------------------------------------------------
@@ -172,13 +172,34 @@ class DecodeCtrlSignals( Model ):
       self.rd_mux0.value  = RD0_RF
       self.rd_mux1.value  = RD1_RF
       self.wr_mux.value   = X
-      self.mreq_type.value = MEM_SW
+      self.mreq_type.value = X
       self.pc_mux.value    = PC_BR
 
     # JAL
-    #elif self.inst_type.value == isa.JAL:
+    elif self.inst_type.value == isa.JAL:
+      self.alu_sel.value  = X
+      self.rd_addr0.value = X
+      self.rd_addr1.value = X
+      self.wr_en.value    = 1
+      self.wr_addr.value  = 31
+      self.rd_mux0.value  = X
+      self.rd_mux1.value  = X
+      self.wr_mux.value   = WR_PC4
+      self.mreq_type.value = X
+      self.pc_mux.value    = PC_JAL
+
     # JR
     #elif self.inst_type.value == isa.JR:
+    #  self.alu_sel.value  = X
+    #  self.rd_addr0.value = self.inst_bits[ isa.RS ].value
+    #  self.rd_addr1.value = X
+    #  self.wr_en.value    = 0
+    #  self.wr_addr.value  = X
+    #  self.rd_mux0.value  = RD0_RF
+    #  self.rd_mux1.value  = X
+    #  self.wr_mux.value   = X
+    #  self.mreq_type.value = X
+    #  self.pc_mux.value    = PC_JR
 
     # Unsupported Inst Type
     else:

@@ -73,5 +73,6 @@ def mk_jtype( op, tgt ):
   inst        = Bits(32)
   inst[OP]    = op
   inst[TGT]   = tgt
+  return inst
 
 

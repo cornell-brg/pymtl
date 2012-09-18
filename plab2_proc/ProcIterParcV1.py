@@ -26,22 +26,29 @@ class BranchTarget(Model):
     self.imm   = InPort(  16    )
     self.out   = OutPort( nbits )
 
-    #self.br_imm = pmlib.arith.LeftLogicalShifter( nbits, 2 )
-    #connect( self.br_imm.in_,   self.simm )
-    #connect( self.br_imm.shamt, 2         )
-
-    #self.br_tgt = pmlib.arith.Adder( nbits )
-    #connect( self.pc_4,       self.br_tgt.in0 )
-    #connect( self.br_imm.out, self.br_tgt.in1 )
-    #connect( self.br_tgt.cin, 0               )
-
-    #connect( self.out, self.br_tgt.out )
-
   @combinational
   def comb_logic( self ):
     # Verilog: wire [31:0] branch_targ = pc_plus4 + ( imm_sext << 2 );
     self.out.value = ( self.pc_4.value +
                      ( self.imm.value.sext( self.nbits ) << 2 ) )
+
+#=========================================================================
+# Jump Target Unit
+#=========================================================================
+
+class JumpTarget(Model):
+
+  def __init__( self, nbits ):
+    self.nbits = nbits
+    self.pc_4  = InPort(  nbits )
+    self.tgt   = InPort(  26    )
+    self.out   = OutPort( nbits )
+
+  @combinational
+  def comb_logic( self ):
+    # Verilog: wire [31:0] jump_targ = { pc_plus4[31:28], inst_targ, 2'b0 };
+    self.out.value = concat( [self.pc_4.value[28:32],
+                              self.tgt.value, Bits(2, 0)] )
 
 
 #=========================================================================
@@ -141,6 +148,10 @@ class ProcIterParcV1Dpath(Model):
     connect( self.br_tgt.pc_4,   self.pc_4.out      )
     connect( self.br_tgt.imm,    self.inst[isa.IMM] )
 
+    self.j_tgt = JumpTarget( nbits )
+    connect( self.j_tgt.pc_4,    self.pc_4.out      )
+    connect( self.j_tgt.tgt,     self.inst[isa.TGT] )
+
     #---------------------------------------------------------------------
     # X Stage
     #---------------------------------------------------------------------
@@ -184,7 +195,7 @@ class ProcIterParcV1Dpath(Model):
     connect( self.wr_mux_sel,    self.wr_mux.sel    )
     connect( self.alu_reg.out,   self.wr_mux.in_[0] )
     connect( self.dmem_reg.out,  self.wr_mux.in_[1] )
-    #connect( pc+4,    self.wr_mux.in_[2] )
+    connect( self.pc_4.out,      self.wr_mux.in_[2] )
 
     connect( self.rf.wr_en,   self.wr_en      )
     connect( self.rf.wr_addr, self.wr_addr    )
@@ -198,7 +209,8 @@ class ProcIterParcV1Dpath(Model):
       self.pc.next  = self.pc_4.out.value
     elif self.pc_reg_en.value and self.pc_mux_sel.value == 1:
       self.pc.next  = self.br_tgt.out.value
-    #wire [31:0] jump_targ   = { pc_plus4[31:28], inst_targ, 2'b0 };
+    elif self.pc_reg_en.value and self.pc_mux_sel.value == 2:
+      self.pc.next  = self.j_tgt.out.value
 
   @combinational
   def comb_logic(self):
@@ -223,6 +235,8 @@ STATE_MR =  6
 STATE_MW =  7
 STATE_BA =  8
 STATE_BW =  9
+STATE_JL = 10
+#STATE_J1 = 11
 
 state_to_str = {
   STATE_P  : "P",
@@ -235,6 +249,7 @@ state_to_str = {
   STATE_MW : "MW",
   STATE_BA : "BA",
   STATE_BW : "BW",
+  STATE_JL : "JL",
 }
 
 #=========================================================================
@@ -345,6 +360,9 @@ class ProcIterParcV1Ctrl( Model ):
         self.state.next = STATE_BW
       elif (self.state.value == STATE_BW):
         self.state.next = STATE_P
+      # Jump states
+      elif (self.state.value == STATE_JL):
+        self.state.next = STATE_P
 
 
   @combinational
@@ -356,7 +374,8 @@ class ProcIterParcV1Ctrl( Model ):
     # TODO: fix me!
     self.t_wr_en.value = ( self.ctrl_signals.wr_en.value and
                           (self.state.value == STATE_AW or
-                           self.state.value == STATE_MW ))
+                           self.state.value == STATE_MW or
+                           self.state.value == STATE_JL ))
 
     self.inst_en.value  = (self.imem_resp_val.value and
                            self.imem_resp_rdy.value)
@@ -382,6 +401,8 @@ class ProcIterParcV1Ctrl( Model ):
     #  self.dispatch.value = STATE_??
     elif self.inst_type.out.value == isa.BNE:
       self.dispatch.value = STATE_BA
+    elif self.inst_type.out.value == isa.JAL:
+      self.dispatch.value = STATE_JL
     else:
       raise Exception("inst not implemented yet!")
 
@@ -401,6 +422,9 @@ class ProcIterParcV1Ctrl( Model ):
     elif (self.state.value == STATE_BW):
       self.pc_reg_en.value = 1
       self.pc_mux_sel.value = 1
+    elif (self.state.value == STATE_JL):
+      self.pc_reg_en.value = 1
+      self.pc_mux_sel.value = 2
     else:
       self.pc_reg_en.value = 0
 
