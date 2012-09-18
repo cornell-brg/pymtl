@@ -180,6 +180,41 @@ def st_op_test( sim, inst, wdata, offset, base, result ):
     sim.model.mem.mem[start:start+4]
   assert data == result
 
+#-------------------------------------------------------------------------
+# Br Inst
+#-------------------------------------------------------------------------
+def br_test( sim, inst, src0, src1, taken ):
+  inst = inst
+  li    = 0b001001
+  addiu = 0b001001
+  bne   = 0b000101
+  insts = [ isa.mk_itype( li,   rt=2,       imm=src0   ),  #  0
+            isa.mk_itype( li,   rt=3,       imm=src1   ),  #  4
+            isa.mk_itype( li,   rt=4,       imm=0      ),  #  8
+            isa.mk_itype( inst, rt=3, rs=2, imm=3      ),  # 12
+            isa.mk_itype( addiu,rt=4, rs=4, imm=0x1    ),  # 16
+            isa.mk_itype( addiu,rt=4, rs=4, imm=0x1    ),  # 20
+            isa.mk_itype( bne,  rt=4, rs=0, imm=1      ),  # 24
+            isa.mk_itype( inst, rt=3, rs=2, imm=-3     ),  # 28
+          ]
+  print [hex(x.uint) for x in insts]
+  load_mem( sim.model.mem.mem, insts )
+
+  #import pprint
+  #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
+
+  print
+  sim.reset()
+  while sim.model.proc.ctrl.pc.value < (len( insts ) + 4) * 4:
+    sim.print_line_trace()
+    sim.cycle()
+
+  #print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
+  if taken:
+    assert sim.model.proc.dpath.rf.regs[ 4 ].value == 1
+  else:
+    assert sim.model.proc.dpath.rf.regs[ 4 ].value == 2
+
 #=========================================================================
 # Assembly Tests
 #=========================================================================
@@ -276,21 +311,22 @@ def test_addu( dump_vcd ):
   rr_op_test( sim, addu, 0xffffffff, 0x00000001, 0x00000000 )
   rr_op_test( sim, addu, 0xffffffff, 0xffffffff, 0xfffffffe )
 
-##-------------------------------------------------------------------------
-## bne
-##-------------------------------------------------------------------------
-#def test_bne( dump_vcd ):
-#  sim = setup_sim( dump_vcd, 'proc_test_bne.vcd', ProcIterParcV1, 0 )
-#  bne = 0b000101
-#        #TEST_BR2_OP_TAKEN( bne,  0,  1 )
-#        #TEST_BR2_OP_TAKEN( bne,  1,  0 )
-#        #TEST_BR2_OP_TAKEN( bne, -1,  1 )
-#        #TEST_BR2_OP_TAKEN( bne,  1, -1 )
-#
-#        #TEST_BR2_OP_NOTTAKEN( bne,  0,  0 )
-#        #TEST_BR2_OP_NOTTAKEN( bne,  1,  1 )
-#        #TEST_BR2_OP_NOTTAKEN( bne, -1, -1 )
-#
+#-------------------------------------------------------------------------
+# bne
+#-------------------------------------------------------------------------
+def test_bne( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_bne.vcd', ProcIterParcV1, 0 )
+  bne = 0b000101
+
+  br_test( sim, bne,  0,  1, taken=True )
+  br_test( sim, bne,  1,  0, taken=True )
+  br_test( sim, bne, -1,  1, taken=True )
+  br_test( sim, bne,  1, -1, taken=True )
+
+  br_test( sim, bne,  0,  0, taken=False )
+  br_test( sim, bne,  1,  1, taken=False )
+  br_test( sim, bne, -1, -1, taken=False )
+
 ##-------------------------------------------------------------------------
 ## jal
 ##-------------------------------------------------------------------------
