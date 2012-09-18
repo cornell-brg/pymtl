@@ -46,19 +46,6 @@ inst_to_str = {
     BNE    : "bne",
 }
 
-#op_case = {
-#    NOP  [ ParcInst.op ] : 0,
-#    ADDIU[ ParcInst.op ] : 1,
-#    ORI  [ ParcInst.op ] : 2,
-#    LUI  [ ParcInst.op ] : 3,
-#    ADDU [ ParcInst.op ] : 4,
-#    SW   [ ParcInst.op ] : 4,
-#    LW   [ ParcInst.op ] : 5,
-#    JAL  [ ParcInst.op ] : 6,
-#    BNE  [ ParcInst.op ] : 7,
-#  }
-
-
 #-------------------------------------------------------------------------
 # Parc ASM Test Macros
 #-------------------------------------------------------------------------

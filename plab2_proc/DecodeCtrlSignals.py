@@ -71,6 +71,7 @@ class DecodeCtrlSignals( Model ):
 
   @combinational
   def comb_logic( self ):
+    # NOP
     if   self.inst_type.value == isa.NOP:
       self.alu_sel.value   = X
       self.rd_addr0.value  = X
@@ -82,6 +83,8 @@ class DecodeCtrlSignals( Model ):
       self.wr_mux.value    = X
       self.mreq_type.value = X
       self.pc_mux.value    = PC_PC4
+
+    # ADDU
     elif self.inst_type.value == isa.ADDU:
       self.alu_sel.value  = ALU_ADD
       self.rd_addr0.value = self.inst_bits[ isa.RS ].value
@@ -93,6 +96,8 @@ class DecodeCtrlSignals( Model ):
       self.wr_mux.value   = WR_ALU
       self.mreq_type.value = X
       self.pc_mux.value    = PC_PC4
+
+    # ADDIU
     elif self.inst_type.value == isa.ADDIU:
       self.alu_sel.value  = ALU_ADD
       self.rd_addr0.value = self.inst_bits[ isa.RS ].value
@@ -104,6 +109,8 @@ class DecodeCtrlSignals( Model ):
       self.wr_mux.value   = WR_ALU
       self.mreq_type.value = X
       self.pc_mux.value    = PC_PC4
+
+    # ORI
     elif self.inst_type.value == isa.ORI:
       self.alu_sel.value  = ALU_OR
       self.rd_addr0.value = self.inst_bits[ isa.RS ].value
@@ -115,6 +122,8 @@ class DecodeCtrlSignals( Model ):
       self.wr_mux.value   = WR_ALU
       self.mreq_type.value = X
       self.pc_mux.value    = PC_PC4
+
+    # LUI
     elif self.inst_type.value == isa.LUI:
       self.alu_sel.value  = ALU_SLL
       self.rd_addr0.value = self.inst_bits[ isa.RS ].value
@@ -126,6 +135,8 @@ class DecodeCtrlSignals( Model ):
       self.wr_mux.value   = WR_ALU
       self.mreq_type.value = X
       self.pc_mux.value    = PC_PC4
+
+    # LW
     elif self.inst_type.value == isa.LW:
       self.alu_sel.value  = ALU_ADD
       self.rd_addr0.value = self.inst_bits[ isa.RS ].value
@@ -137,6 +148,8 @@ class DecodeCtrlSignals( Model ):
       self.wr_mux.value   = WR_MEM
       self.mreq_type.value = MEM_LW
       self.pc_mux.value    = PC_PC4
+
+    # SW
     elif self.inst_type.value == isa.SW:
       self.alu_sel.value  = ALU_ADD
       self.rd_addr0.value = self.inst_bits[ isa.RS ].value
@@ -148,8 +161,8 @@ class DecodeCtrlSignals( Model ):
       self.wr_mux.value   = X
       self.mreq_type.value = MEM_SW
       self.pc_mux.value    = PC_PC4
-    #elif self.inst_type.value == isa.JAL:
-    #elif self.inst_type.value == isa.JR:
+
+    # BNE
     elif self.inst_type.value == isa.BNE:
       self.alu_sel.value  = ALU_SUB
       self.rd_addr0.value = self.inst_bits[ isa.RS ].value
@@ -161,5 +174,12 @@ class DecodeCtrlSignals( Model ):
       self.wr_mux.value   = X
       self.mreq_type.value = MEM_SW
       self.pc_mux.value    = PC_BR
+
+    # JAL
+    #elif self.inst_type.value == isa.JAL:
+    # JR
+    #elif self.inst_type.value == isa.JR:
+
+    # Unsupported Inst Type
     else:
       assert False

@@ -13,9 +13,205 @@ from ALU               import ALU
 import ParcISA as isa
 import pmlib
 
+
+#=========================================================================
+# Branch Target Unit
+#=========================================================================
+
+class BranchTarget(Model):
+
+  def __init__( self, nbits ):
+    self.nbits = nbits
+    self.pc_4  = InPort(  nbits )
+    self.imm   = InPort(  16    )
+    self.out   = OutPort( nbits )
+
+    #self.br_imm = pmlib.arith.LeftLogicalShifter( nbits, 2 )
+    #connect( self.br_imm.in_,   self.simm )
+    #connect( self.br_imm.shamt, 2         )
+
+    #self.br_tgt = pmlib.arith.Adder( nbits )
+    #connect( self.pc_4,       self.br_tgt.in0 )
+    #connect( self.br_imm.out, self.br_tgt.in1 )
+    #connect( self.br_tgt.cin, 0               )
+
+    #connect( self.out, self.br_tgt.out )
+
+  @combinational
+  def comb_logic( self ):
+    # Verilog: wire [31:0] branch_targ = pc_plus4 + ( imm_sext << 2 );
+    self.out.value = ( self.pc_4.value +
+                     ( self.imm.value.sext( self.nbits ) << 2 ) )
+
+
+#=========================================================================
+# Iterative ParcV1 Processor Datapath
+#=========================================================================
+
+class ProcIterParcV1Dpath(Model):
+
+  #-----------------------------------------------------------------------
+  # Constructor
+  #-----------------------------------------------------------------------
+
+  def __init__( self, nbits ):
+
+    self.mreq = mreq = pmlib.mem_msgs.MemReqParams( nbits, nbits )
+    mresp = pmlib.mem_msgs.MemRespParams( nbits )
+
+    self.imem_req_msg  = OutPort (mreq.nbits)
+    self.imem_resp_msg = InPort  (mresp.nbits)
+
+    self.dmem_req_msg  = OutPort (mreq.nbits)
+    self.dmem_resp_msg = InPort  (mresp.nbits)
+
+    # TODO: make this a port bundle!
+    self.inst         = OutPort( nbits )
+    self.inst_en      = InPort( 1 )
+    self.inst_rst     = InPort( 1 )
+
+    self.rd_addr0     = InPort( 5 )
+    self.rd_addr1     = InPort( 5 )
+    self.wr_en        = InPort( 1 )
+    self.wr_addr      = InPort( 5 )
+    self.alu_sel      = InPort( 4 )
+    self.rd_mux0_sel  = InPort( 1 )
+    self.rd_mux1_sel  = InPort( 2 )
+    self.wr_mux_sel   = InPort( 2 )
+    self.mreq_type    = InPort( 1 )
+    self.pc_mux_sel   = InPort( 2 )
+    self.pc_reg_en    = InPort( 1 )
+
+    self.br_eq        = OutPort( 1 )
+
+    #---------------------------------------------------------------------
+    # P Stage
+    #---------------------------------------------------------------------
+
+    # TODO:
+    #self.pc_mux = pmlib.muxes.Mux4( nbits )
+    #connect( self.pc_mux_sel, self.pc_mux.sel    )
+    #connect( self.pc_4.out,   self.pc_mux.in_[0] )
+    #connect( self.br_targ,    self.pc_mux.in_[1] )
+    #connect( self.j_targ,     self.pc_mux.in_[2] )
+    #connect( self.jr,         self.pc_mux.in_[3] )
+
+    #---------------------------------------------------------------------
+    # F Stage
+    #---------------------------------------------------------------------
+
+    # TODO: TEMPORARY
+    self.state    = InPort(4)
+    self.dispatch = InPort(4)
+    self.pc = Wire(nbits)
+    connect( self.pc , self.imem_req_msg[ mreq.addr_slice ] )
+    #self.pc_reg = pmlib.regs.Reg( nbits )
+    #connect( self.pc_mux.out, self.pc_reg.in_ )
+    # END TEMPORARY
+
+    self.pc_4 = pmlib.arith.Incrementer( nbits, 4 )
+    connect( self.pc_4.in_, self.pc )
+
+    #---------------------------------------------------------------------
+    # D Stage
+    #---------------------------------------------------------------------
+
+    self.rf = RegisterFile( nbits=nbits, nregs=32, rd_ports=2 )
+    connect( self.rf.rd_addr[0], self.rd_addr0 )
+    connect( self.rf.rd_addr[1], self.rd_addr1 )
+
+    self.sext = pmlib.arith.SignExtender( in_nbits = 16, out_nbits = nbits )
+    connect( self.inst[isa.IMM], self.sext.in_ )
+
+    self.zext = pmlib.arith.ZeroExtender( in_nbits = 16, out_nbits = nbits )
+    connect( self.inst[isa.IMM], self.zext.in_ )
+
+    self.rd_mux0 = pmlib.muxes.Mux2( nbits )
+    connect( self.rd_mux0_sel,   self.rd_mux0.sel    )
+    connect( self.rf.rd_data[0], self.rd_mux0.in_[0] )
+    connect( self.rd_mux0.in_[1], 16 )
+
+    self.rd_mux1 = pmlib.muxes.Mux3( nbits )
+    connect( self.rd_mux1_sel,   self.rd_mux1.sel    )
+    connect( self.rf.rd_data[1], self.rd_mux1.in_[0] )
+    connect( self.zext.out,      self.rd_mux1.in_[1] )
+    connect( self.sext.out,      self.rd_mux1.in_[2] )
+
+    self.br_tgt = BranchTarget( nbits )
+    connect( self.br_tgt.pc_4,   self.pc_4.out      )
+    connect( self.br_tgt.imm,    self.inst[isa.IMM] )
+
+    #---------------------------------------------------------------------
+    # X Stage
+    #---------------------------------------------------------------------
+
+    self.rd_reg0 = pmlib.regs.Reg( nbits )
+    connect( self.rd_mux0.out, self.rd_reg0.in_ )
+
+    self.rd_reg1 = pmlib.regs.Reg( nbits )
+    connect( self.rd_mux1.out, self.rd_reg1.in_ )
+
+    self.alu = ALU( nbits=nbits )
+    connect( self.alu_sel,       self.alu.sel )
+    connect( self.rd_reg0.out,   self.alu.in0 )
+    connect( self.rd_reg1.out,   self.alu.in1 )
+
+    self.wdata_reg = pmlib.regs.Reg( nbits )
+    connect( self.rf.rd_data[1], self.wdata_reg.in_ )
+
+    connect( self.mreq_type,     self.dmem_req_msg[ mreq.type_slice ]  )
+    connect( self.alu.out,       self.dmem_req_msg[ mreq.addr_slice ]  )
+    connect( self.wdata_reg.out, self.dmem_req_msg[ mreq.data_slice ]  )
+
+    #---------------------------------------------------------------------
+    # M Stage
+    #---------------------------------------------------------------------
+
+    self.alu_reg = pmlib.regs.Reg( nbits )
+    connect( self.alu.out, self.alu_reg.in_ )
+
+    self.br_cmp = pmlib.arith.ZeroComparator( nbits )
+    connect( self.alu.out, self.br_cmp.in_ )
+    connect( self.br_eq,   self.br_cmp.out )
+
+    #---------------------------------------------------------------------
+    # W Stage
+    #---------------------------------------------------------------------
+    self.dmem_reg = pmlib.regs.Reg( nbits )
+    connect( self.dmem_resp_msg[ mresp.data_slice ], self.dmem_reg.in_ )
+
+    self.wr_mux  = pmlib.muxes.Mux3( nbits )
+    connect( self.wr_mux_sel,    self.wr_mux.sel    )
+    connect( self.alu_reg.out,   self.wr_mux.in_[0] )
+    connect( self.dmem_reg.out,  self.wr_mux.in_[1] )
+    #connect( pc+4,    self.wr_mux.in_[2] )
+
+    connect( self.rf.wr_en,   self.wr_en      )
+    connect( self.rf.wr_addr, self.wr_addr    )
+    connect( self.rf.wr_data, self.wr_mux.out )
+
+  @posedge_clk
+  def seq_logic(self):
+    if self.reset.value:
+      self.pc.next = 0
+    elif self.pc_reg_en.value and self.pc_mux_sel.value == 0:
+      self.pc.next  = self.pc_4.out.value
+    elif self.pc_reg_en.value and self.pc_mux_sel.value == 1:
+      self.pc.next  = self.br_tgt.out.value
+    #wire [31:0] jump_targ   = { pc_plus4[31:28], inst_targ, 2'b0 };
+
+  @combinational
+  def comb_logic(self):
+    # TODO Move to Dpath
+    if self.inst_rst.value:
+      self.inst.value = isa.NOP
+    elif self.inst_en.value:
+      self.inst.value = self.imem_resp_msg.value[self.mreq.data_slice]
+
 #-------------------------------------------------------------------------
 # Constants
 #-------------------------------------------------------------------------
+# TODO: should put in control, but we need this for line tracing...
 
 STATE_P  =  0
 STATE_F  =  1
@@ -208,176 +404,6 @@ class ProcIterParcV1Ctrl( Model ):
     else:
       self.pc_reg_en.value = 0
 
-
-#=========================================================================
-# Iterative ParcV1 Processor Datapath
-#=========================================================================
-
-class ProcIterParcV1Dpath(Model):
-
-  #-----------------------------------------------------------------------
-  # Constructor
-  #-----------------------------------------------------------------------
-
-  def __init__( self, nbits ):
-
-    self.mreq = mreq = pmlib.mem_msgs.MemReqParams( nbits, nbits )
-    mresp = pmlib.mem_msgs.MemRespParams( nbits )
-
-    self.imem_req_msg  = OutPort (mreq.nbits)
-    self.imem_resp_msg = InPort  (mresp.nbits)
-
-    self.dmem_req_msg  = OutPort (mreq.nbits)
-    self.dmem_resp_msg = InPort  (mresp.nbits)
-
-    # TODO: make this a port bundle!
-    self.inst         = OutPort( nbits )
-    self.inst_en      = InPort( 1 )
-    self.inst_rst     = InPort( 1 )
-
-    self.rd_addr0     = InPort( 5 )
-    self.rd_addr1     = InPort( 5 )
-    self.wr_en        = InPort( 1 )
-    self.wr_addr      = InPort( 5 )
-    self.alu_sel      = InPort( 4 )
-    self.rd_mux0_sel  = InPort( 1 )
-    self.rd_mux1_sel  = InPort( 2 )
-    self.wr_mux_sel   = InPort( 2 )
-    self.mreq_type    = InPort( 1 )
-    self.pc_mux_sel   = InPort( 2 )
-    self.pc_reg_en    = InPort( 1 )
-
-    self.br_eq        = OutPort( 1 )
-
-    #---------------------------------------------------------------------
-    # P Stage
-    #---------------------------------------------------------------------
-
-    # TODO:
-    #self.pc_mux = pmlib.muxes.Mux4( nbits )
-    #connect( self.pc_mux_sel, self.pc_mux.sel    )
-    #connect( self.pc_4.out,   self.pc_mux.in_[0] )
-    #connect( self.br_targ,    self.pc_mux.in_[1] )
-    #connect( self.j_targ,     self.pc_mux.in_[2] )
-    #connect( self.jr,         self.pc_mux.in_[3] )
-
-    #---------------------------------------------------------------------
-    # F Stage
-    #---------------------------------------------------------------------
-
-    # TODO: TEMPORARY
-    self.state    = InPort(4)
-    self.dispatch = InPort(4)
-    self.pc = Wire(nbits)
-    connect( self.pc , self.imem_req_msg[ mreq.addr_slice ] )
-    #self.pc_reg = pmlib.regs.Reg( nbits )
-    #connect( self.pc_mux.out, self.pc_reg.in_ )
-    # END TEMPORARY
-
-    self.pc_4 = pmlib.arith.Incrementer( nbits, 4 )
-    connect( self.pc_4.in_, self.pc )
-
-    #---------------------------------------------------------------------
-    # D Stage
-    #---------------------------------------------------------------------
-
-    self.rf = RegisterFile( nbits=nbits, nregs=32, rd_ports=2 )
-    connect( self.rf.rd_addr[0], self.rd_addr0 )
-    connect( self.rf.rd_addr[1], self.rd_addr1 )
-
-    self.sext = pmlib.arith.SignExtender( in_nbits = 16, out_nbits = nbits )
-    connect( self.inst[isa.IMM], self.sext.in_ )
-
-    self.zext = pmlib.arith.ZeroExtender( in_nbits = 16, out_nbits = nbits )
-    connect( self.inst[isa.IMM], self.zext.in_ )
-
-    self.rd_mux0 = pmlib.muxes.Mux2( nbits )
-    connect( self.rd_mux0_sel,   self.rd_mux0.sel    )
-    connect( self.rf.rd_data[0], self.rd_mux0.in_[0] )
-    connect( self.rd_mux0.in_[1], 16 )
-
-    self.rd_mux1 = pmlib.muxes.Mux3( nbits )
-    connect( self.rd_mux1_sel,   self.rd_mux1.sel    )
-    connect( self.rf.rd_data[1], self.rd_mux1.in_[0] )
-    connect( self.zext.out,      self.rd_mux1.in_[1] )
-    connect( self.sext.out,      self.rd_mux1.in_[2] )
-
-    self.br_imm = pmlib.arith.LeftLogicalShifter( nbits, 2 )
-    connect( self.br_imm.in_,   self.sext.out  )
-    connect( self.br_imm.shamt, 2              )
-
-    self.br_tgt = pmlib.arith.Adder( nbits )
-    connect( self.pc_4.out,   self.br_tgt.in0 )
-    connect( self.br_imm.out, self.br_tgt.in1 )
-    connect( self.br_tgt.cin, 0               )
-
-    #---------------------------------------------------------------------
-    # X Stage
-    #---------------------------------------------------------------------
-
-    self.rd_reg0 = pmlib.regs.Reg( nbits )
-    connect( self.rd_mux0.out, self.rd_reg0.in_ )
-
-    self.rd_reg1 = pmlib.regs.Reg( nbits )
-    connect( self.rd_mux1.out, self.rd_reg1.in_ )
-
-    self.alu = ALU( nbits=nbits )
-    connect( self.alu_sel,       self.alu.sel )
-    connect( self.rd_reg0.out,   self.alu.in0 )
-    connect( self.rd_reg1.out,   self.alu.in1 )
-
-    self.wdata_reg = pmlib.regs.Reg( nbits )
-    connect( self.rf.rd_data[1], self.wdata_reg.in_ )
-
-    connect( self.mreq_type,     self.dmem_req_msg[ mreq.type_slice ]  )
-    connect( self.alu.out,       self.dmem_req_msg[ mreq.addr_slice ]  )
-    connect( self.wdata_reg.out, self.dmem_req_msg[ mreq.data_slice ]  )
-
-    #---------------------------------------------------------------------
-    # M Stage
-    #---------------------------------------------------------------------
-
-    self.alu_reg = pmlib.regs.Reg( nbits )
-    connect( self.alu.out, self.alu_reg.in_ )
-
-    self.br_cmp = pmlib.arith.ZeroComparator( nbits )
-    connect( self.alu.out, self.br_cmp.in_ )
-    connect( self.br_eq,   self.br_cmp.out )
-
-    #---------------------------------------------------------------------
-    # W Stage
-    #---------------------------------------------------------------------
-    self.dmem_reg = pmlib.regs.Reg( nbits )
-    connect( self.dmem_resp_msg[ mresp.data_slice ], self.dmem_reg.in_ )
-
-    self.wr_mux  = pmlib.muxes.Mux3( nbits )
-    connect( self.wr_mux_sel,    self.wr_mux.sel    )
-    connect( self.alu_reg.out,   self.wr_mux.in_[0] )
-    connect( self.dmem_reg.out,  self.wr_mux.in_[1] )
-    #connect( pc+4,    self.wr_mux.in_[2] )
-
-    connect( self.rf.wr_en,   self.wr_en      )
-    connect( self.rf.wr_addr, self.wr_addr    )
-    connect( self.rf.wr_data, self.wr_mux.out )
-
-  @posedge_clk
-  def seq_logic(self):
-    if self.reset.value:
-      self.pc.next = 0
-    elif self.pc_reg_en.value and self.pc_mux_sel.value == 0:
-        self.pc.next  = self.pc_4.out.value
-    elif self.pc_reg_en.value and self.pc_mux_sel.value == 1:
-        self.pc.next  = self.br_tgt.out.value
-    #wire [31:0] branch_targ = pc_plus4 + ( imm_sext << 2 );
-    #wire [31:0] jump_targ   = { pc_plus4[31:28], inst_targ, 2'b0 };
-
-  @combinational
-  def comb_logic(self):
-    # TODO Move to Dpath
-    if self.inst_rst.value:
-      self.inst.value = isa.NOP
-    elif self.inst_en.value:
-      self.inst.value = self.imem_resp_msg.value[self.mreq.data_slice]
 
 #=========================================================================
 # Iterative ParcV1 Processor
