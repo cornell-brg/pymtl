@@ -21,7 +21,8 @@ class TestProcMem(Model):
     # Instantiate models
     memreq_params  = pmlib.mem_msgs.MemReqParams( 32, 32 )
     memresp_params = pmlib.mem_msgs.MemRespParams( 32 )
-    self.mem  = pmlib.TestSimpleMemory( memreq_params, memresp_params, nports=2 )
+    self.mem  = pmlib.TestMemory( memreq_params, memresp_params,
+                                  nports=2, max_mem_delay=mem_delay )
     self.proc = ModelType( nbits=32 )
 
     connect( self.mem.memreq_msg[0],  self.proc.imem_req_msg  )
@@ -39,8 +40,7 @@ class TestProcMem(Model):
     connect( self.mem.memresp_rdy[1], self.proc.dmem_resp_rdy )
 
   def line_trace( self ):
-    return ( #self.proc.ctrl_trace()  +
-             self.proc.state_trace() + "||" +
+    return ( self.proc.state_trace() + "||" +
              self.mem.line_trace() )
 
 
@@ -74,7 +74,7 @@ def imm_op_test( sim, inst, src0, imm, result ):
               isa.mk_itype( inst, rt=4, rs=2, imm=imm ),
             ]
   #print [hex(x.uint) for x in insts]
-  load_mem( sim.model.mem.mem, insts )
+  load_mem( sim.model.mem.mem.mem, insts )
 
   #import pprint
   #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
@@ -106,7 +106,7 @@ def rr_op_test( sim, inst_func, src0, src1, result ):
             isa.mk_rtype( inst, rs=2, rt=3, rd=4, func=func ),
           ]
   print [hex(x.uint) for x in insts]
-  load_mem( sim.model.mem.mem, insts )
+  load_mem( sim.model.mem.mem.mem, insts )
 
   #import pprint
   #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
@@ -130,7 +130,7 @@ def ld_op_test( sim, inst, offset, base, result ):
             isa.mk_itype( inst, rt=4, rs=2, imm=offset ),
           ]
   print [hex(x.uint) for x in insts]
-  load_mem( sim.model.mem.mem, insts )
+  load_mem( sim.model.mem.mem.mem, insts )
 
   #import pprint
   #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
@@ -159,7 +159,7 @@ def st_op_test( sim, inst, wdata, offset, base, result ):
             isa.mk_itype( inst, rt=3, rs=2, imm=offset ),
           ]
   print [hex(x.uint) for x in insts]
-  load_mem( sim.model.mem.mem, insts )
+  load_mem( sim.model.mem.mem.mem, insts )
 
   #import pprint
   #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
@@ -175,9 +175,9 @@ def st_op_test( sim, inst, wdata, offset, base, result ):
   data = Bits( 32 )
   start = base + offset
   print hex(start)
-  print [hex(x) for x in sim.model.mem.mem[start:start+4]]
+  print [hex(x) for x in sim.model.mem.mem.mem[start:start+4]]
   (data[0:8], data[8:16], data[16:24], data[24:32]) = \
-    sim.model.mem.mem[start:start+4]
+    sim.model.mem.mem.mem[start:start+4]
   assert data == result
 
 #-------------------------------------------------------------------------
@@ -198,7 +198,7 @@ def br_test( sim, inst, src0, src1, taken ):
             isa.mk_itype( inst, rt=3, rs=2, imm=-3     ),  # 28
           ]
   print [hex(x.uint) for x in insts]
-  load_mem( sim.model.mem.mem, insts )
+  load_mem( sim.model.mem.mem.mem, insts )
 
   #import pprint
   #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
@@ -237,8 +237,7 @@ def setup_sim( dump_vcd, vcd_file_name, ModelType, mem_delay ):
 #-------------------------------------------------------------------------
 # addiu
 #-------------------------------------------------------------------------
-def test_addiu( dump_vcd ):
-  sim = setup_sim( dump_vcd, 'proc_test_addiu.vcd', ProcIterParcV1, 0 )
+def run_addiu( sim ):
   addiu = 0b001001
 
   imm_op_test( sim, addiu, 0x00000000, 0x0000, 0x00000000 )
@@ -260,11 +259,18 @@ def test_addiu( dump_vcd ):
   imm_op_test( sim, addiu, 0xffffffff, 0x0001, 0x00000000 )
   imm_op_test( sim, addiu, 0xffffffff, 0xffff, 0xfffffffe )
 
+def test_addiu( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_addiu.vcd', ProcIterParcV1, 0 )
+  run_addiu( sim )
+
+def test_addiu_delay( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_addiu_d.vcd', ProcIterParcV1, 2 )
+  run_addiu( sim )
+
 #-------------------------------------------------------------------------
 # ori
 #-------------------------------------------------------------------------
-def test_ori( dump_vcd ):
-  sim = setup_sim( dump_vcd, 'proc_test_ori.vcd', ProcIterParcV1, 0 )
+def run_ori( sim ):
   ori = 0b001101
 
   imm_op_test( sim, ori,   0xff00ff00, 0x0f0f, 0xff00ff0f )
@@ -272,11 +278,18 @@ def test_ori( dump_vcd ):
   imm_op_test( sim, ori,   0x00ff00ff, 0x0f0f, 0x00ff0fff )
   imm_op_test( sim, ori,   0xf00ff00f, 0xf0f0, 0xf00ff0ff )
 
+def test_ori( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_ori.vcd', ProcIterParcV1, 0 )
+  run_ori( sim )
+
+def test_ori_delay( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_ori_d.vcd', ProcIterParcV1, 2 )
+  run_ori( sim )
+
 #-------------------------------------------------------------------------
 # lui
 #-------------------------------------------------------------------------
-def test_lui( dump_vcd ):
-  sim = setup_sim( dump_vcd, 'proc_test_lui.vcd', ProcIterParcV1, 0 )
+def run_lui( sim ):
   lui = 0b001111
 
   imm_op_test( sim, lui, 0, 0x0000, 0x00000000 )
@@ -284,11 +297,18 @@ def test_lui( dump_vcd ):
   imm_op_test( sim, lui, 0, 0x7fff, 0x7fff0000 )
   imm_op_test( sim, lui, 0, 0x8000, 0x80000000 )
 
+def test_lui( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_lui.vcd', ProcIterParcV1, 0 )
+  run_lui( sim )
+
+def test_lui_delay( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_lui_d.vcd', ProcIterParcV1, 2 )
+  run_lui( sim )
+
 #-------------------------------------------------------------------------
 # addu
 #-------------------------------------------------------------------------
-def test_addu( dump_vcd ):
-  sim = setup_sim( dump_vcd, 'proc_test_addu.vcd', ProcIterParcV1, 0 )
+def run_addu( sim ):
   addu = (0b000000, 0b100001)
 
   rr_op_test( sim, addu, 0x00000000, 0x00000000, 0x00000000 )
@@ -310,11 +330,18 @@ def test_addu( dump_vcd ):
   rr_op_test( sim, addu, 0xffffffff, 0x00000001, 0x00000000 )
   rr_op_test( sim, addu, 0xffffffff, 0xffffffff, 0xfffffffe )
 
+def test_addu( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_addu.vcd', ProcIterParcV1, 0 )
+  run_addu( sim )
+
+def test_addu_delay( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_addu_d.vcd', ProcIterParcV1, 2 )
+  run_addu( sim )
+
 #-------------------------------------------------------------------------
 # lw
 #-------------------------------------------------------------------------
-def test_lw( dump_vcd ):
-  sim = setup_sim( dump_vcd, 'proc_test_lw.vcd', ProcIterParcV1, 0 )
+def run_lw( sim ):
   lw = 0b100011
 
   data = [0x000000ff,
@@ -322,7 +349,8 @@ def test_lw( dump_vcd ):
           0x00000ff0,
           0x0000700f,
          ]
-  load_mem( sim.model.mem.mem, data, base=0x400 )
+
+  load_mem( sim.model.mem.mem.mem, data, base=0x400 )
 
   ld_op_test( sim, lw,   0, 0x400, 0x000000ff )
   ld_op_test( sim, lw,   4, 0x400, 0x00007f00 )
@@ -345,11 +373,18 @@ def test_lw( dump_vcd ):
   # lw    $4, 7($2)
   # TEST_CHECK_EQ( $4, 0x00007f00 )
 
+def test_lw( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_lw.vcd', ProcIterParcV1, 0 )
+  run_lw( sim )
+
+def test_lw_delay( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_lw_d.vcd', ProcIterParcV1, 2 )
+  run_lw( sim )
+
 #-------------------------------------------------------------------------
 # sw
 #-------------------------------------------------------------------------
-def test_sw( dump_vcd ):
-  sim = setup_sim( dump_vcd, 'proc_test_sw.vcd', ProcIterParcV1, 0 )
+def run_sw( sim ):
   sw = 0b101011
 
   st_op_test( sim, sw, 0x000000ff,   0, 0x400, 0x000000ff )
@@ -378,11 +413,18 @@ def test_sw( dump_vcd ):
   #      lw    $4, 0($5)
   #      TEST_CHECK_EQ( $4, 0xabcdef01 )
 
+def test_sw( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_sw.vcd', ProcIterParcV1, 0 )
+  run_sw( sim )
+
+def test_sw_delay( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_sw_d.vcd', ProcIterParcV1, 2 )
+  run_sw( sim )
+
 #-------------------------------------------------------------------------
 # bne
 #-------------------------------------------------------------------------
-def test_bne( dump_vcd ):
-  sim = setup_sim( dump_vcd, 'proc_test_bne.vcd', ProcIterParcV1, 0 )
+def run_bne( sim ):
   bne = 0b000101
 
   br_test( sim, bne,  0,  1, taken=True )
@@ -394,11 +436,18 @@ def test_bne( dump_vcd ):
   br_test( sim, bne,  1,  1, taken=False )
   br_test( sim, bne, -1, -1, taken=False )
 
+def test_bne( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_bne.vcd', ProcIterParcV1, 0 )
+  run_bne( sim )
+
+def test_bne_delay( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_bne_d.vcd', ProcIterParcV1, 2 )
+  run_bne( sim )
+
 #-------------------------------------------------------------------------
 # jal
 #-------------------------------------------------------------------------
-def test_jal( dump_vcd ):
-  sim = setup_sim( dump_vcd, 'proc_test_jal.vcd', ProcIterParcV1, 0 )
+def run_jal( sim ):
   nop   = 0
   li    = 0b001001
   jal   = 0b000011
@@ -412,7 +461,7 @@ def test_jal( dump_vcd ):
             isa.mk_itype( li,   rt=4,   imm=8   ),  # 24
           ]
 
-  load_mem( sim.model.mem.mem, insts )
+  load_mem( sim.model.mem.mem.mem, insts )
 
   print
   sim.reset()
@@ -424,12 +473,18 @@ def test_jal( dump_vcd ):
   assert sim.model.proc.dpath.rf.regs[ 4 ].value  ==  8
   assert sim.model.proc.dpath.rf.regs[ 31 ].value == 12
 
+def test_jal( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_jal.vcd', ProcIterParcV1, 0 )
+  run_jal( sim )
+
+def test_jal_delay( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_jal_d.vcd', ProcIterParcV1, 2 )
+  run_jal( sim )
+
 #-------------------------------------------------------------------------
 # jr
 #-------------------------------------------------------------------------
-def test_jr( dump_vcd ):
-  #sim = setup_sim( dump_vcd, 'proc_test_jr.vcd', ProcIterParcV1, 0 )
-  sim = setup_sim( dump_vcd, 'proc_test_mem.vcd', ProcIterParcV1, 0 )
+def run_jr( sim ):
   nop   = 0
   li    = 0b001001
   jr    = 0b000000
@@ -444,7 +499,7 @@ def test_jr( dump_vcd ):
             isa.mk_itype( li,   rt=4,   imm=8     ),  # 24
           ]
 
-  load_mem( sim.model.mem.mem, insts )
+  load_mem( sim.model.mem.mem.mem, insts )
 
   print
   sim.reset()
@@ -455,6 +510,14 @@ def test_jr( dump_vcd ):
   assert sim.model.proc.dpath.rf.regs[ 3 ].value  ==  24
   assert sim.model.proc.dpath.rf.regs[ 4 ].value  ==   8
   assert sim.model.proc.dpath.rf.regs[ 31 ].value ==   0
+
+def test_jr( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_jr.vcd', ProcIterParcV1, 0 )
+  run_jr( sim )
+
+def test_jr_delay( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_jr_d.vcd', ProcIterParcV1, 2 )
+  run_jr( sim )
 
 #-------------------------------------------------------------------------
 # Debugging: Block Diagram
