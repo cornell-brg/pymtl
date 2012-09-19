@@ -391,9 +391,11 @@ class ProcIterParcV1Ctrl( Model ):
         self.state.next = STATE_P
       # Memory states
       # TODO: wait for val & rdy!!!!
-      elif (self.state.value == STATE_MA):
+      elif (self.state.value == STATE_MA
+            and self.dmem_req_val.value  and self.dmem_req_rdy.value):
         self.state.next = STATE_MR
-      elif (self.state.value == STATE_MR):
+      elif (self.state.value == STATE_MR
+            and self.dmem_resp_val.value and self.dmem_resp_rdy.value):
         self.state.next = STATE_MW
       elif (self.state.value == STATE_MW):
         self.state.next = STATE_P
@@ -411,7 +413,8 @@ class ProcIterParcV1Ctrl( Model ):
 
   @combinational
   def comb_logic(self):
-    self.imem_req_val.value  = (self.state.value == STATE_P)
+    self.imem_req_val.value  = ((self.state.value == STATE_P) and
+                               (not self.reset.value))
     self.imem_resp_rdy.value = 1
     self.dmem_req_val.value  = (self.state.value == STATE_MA)
     self.dmem_resp_rdy.value = 1
