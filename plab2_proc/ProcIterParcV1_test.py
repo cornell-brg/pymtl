@@ -25,22 +25,22 @@ class TestProcMem(Model):
                                   nports=2, max_mem_delay=mem_delay )
     self.proc = ModelType( nbits=32 )
 
-    connect( self.mem.memreq_msg[0],  self.proc.imem_req_msg  )
-    connect( self.mem.memreq_val[0],  self.proc.imem_req_val  )
-    connect( self.mem.memreq_rdy[0],  self.proc.imem_req_rdy  )
-    connect( self.mem.memresp_msg[0], self.proc.imem_resp_msg )
-    connect( self.mem.memresp_val[0], self.proc.imem_resp_val )
-    connect( self.mem.memresp_rdy[0], self.proc.imem_resp_rdy )
+    connect( self.mem.memreq_msg[0],  self.proc.imemreq_msg  )
+    connect( self.mem.memreq_val[0],  self.proc.imemreq_val  )
+    connect( self.mem.memreq_rdy[0],  self.proc.imemreq_rdy  )
+    connect( self.mem.memresp_msg[0], self.proc.imemresp_msg )
+    connect( self.mem.memresp_val[0], self.proc.imemresp_val )
+    connect( self.mem.memresp_rdy[0], self.proc.imemresp_rdy )
 
-    connect( self.mem.memreq_msg[1],  self.proc.dmem_req_msg  )
-    connect( self.mem.memreq_val[1],  self.proc.dmem_req_val  )
-    connect( self.mem.memreq_rdy[1],  self.proc.dmem_req_rdy  )
-    connect( self.mem.memresp_msg[1], self.proc.dmem_resp_msg )
-    connect( self.mem.memresp_val[1], self.proc.dmem_resp_val )
-    connect( self.mem.memresp_rdy[1], self.proc.dmem_resp_rdy )
+    connect( self.mem.memreq_msg[1],  self.proc.dmemreq_msg  )
+    connect( self.mem.memreq_val[1],  self.proc.dmemreq_val  )
+    connect( self.mem.memreq_rdy[1],  self.proc.dmemreq_rdy  )
+    connect( self.mem.memresp_msg[1], self.proc.dmemresp_msg )
+    connect( self.mem.memresp_val[1], self.proc.dmemresp_val )
+    connect( self.mem.memresp_rdy[1], self.proc.dmemresp_rdy )
 
   def line_trace( self ):
-    return ( self.proc.state_trace() + "||" +
+    return ( self.proc.line_trace() + "||" +
              self.mem.line_trace() )
 
 
@@ -57,12 +57,16 @@ def load_mem( mem, test_insts, base=0 ):
                        inst_bits[16:24].uint, inst_bits[24:32].uint]
 
 #-------------------------------------------------------------------------
-# IMM Op Inst
+# IMM Inst Test Macro
 #-------------------------------------------------------------------------
 def imm_op_test( sim, inst, src0, imm, result ):
   li  = 0b001001
   lui = 0b001111
   ori = 0b001101
+
+  # Hacky! Better way to generate li vs lui+ori?
+  # Could just always generate lui+ori but this would add lots of
+  # unnecessary instructions.
   if src0 <= 0xFFFF:
     insts = [ isa.mk_itype( li,   rt=2,       imm=src0 ),
               isa.mk_itype( inst, rt=4, rs=2, imm=imm  ),
@@ -73,11 +77,8 @@ def imm_op_test( sim, inst, src0, imm, result ):
               isa.mk_itype( ori,  rt=2, rs=2, imm=(src0 & 0x0000FFFF) ),
               isa.mk_itype( inst, rt=4, rs=2, imm=imm ),
             ]
-  #print [hex(x.uint) for x in insts]
-  load_mem( sim.model.mem.mem.mem, insts )
 
-  #import pprint
-  #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
+  load_mem( sim.model.mem.mem.mem, insts )
 
   print
   sim.reset()
@@ -85,31 +86,27 @@ def imm_op_test( sim, inst, src0, imm, result ):
     sim.print_line_trace()
     sim.cycle()
 
-
-  #print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
   assert sim.model.proc.dpath.rf.regs[ 4 ].value == result
 
 #-------------------------------------------------------------------------
-# RR Op Inst
+# RR Inst Test Macro
 #-------------------------------------------------------------------------
 def rr_op_test( sim, inst_func, src0, src1, result ):
   inst, func = inst_func
   li  = 0b001001
   lui = 0b001111
   ori = 0b001101
-  #insts = [ isa.mk_itype( li,   rt=2,             imm=src0  ),
-  #          isa.mk_itype( li,   rt=3,             imm=src1  ),
+
+  # Currently always generating lui+ori but this add lots of unnecessary
+  # instructions when only li is needed.
   insts = [ isa.mk_itype( lui,  rt=2,       imm=((src0 & 0xFFFF0000) >> 16) ),
             isa.mk_itype( ori,  rt=2, rs=2, imm=(src0 & 0x0000FFFF) ),
             isa.mk_itype( lui,  rt=3,       imm=((src1 & 0xFFFF0000) >> 16) ),
             isa.mk_itype( ori,  rt=3, rs=3, imm=(src1 & 0x0000FFFF) ),
             isa.mk_rtype( inst, rs=2, rt=3, rd=4, func=func ),
           ]
-  print [hex(x.uint) for x in insts]
-  load_mem( sim.model.mem.mem.mem, insts )
 
-  #import pprint
-  #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
+  load_mem( sim.model.mem.mem.mem, insts )
 
   print
   sim.reset()
@@ -117,23 +114,17 @@ def rr_op_test( sim, inst_func, src0, src1, result ):
     sim.print_line_trace()
     sim.cycle()
 
-  #print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
   assert sim.model.proc.dpath.rf.regs[ 4 ].value == result
 
 #-------------------------------------------------------------------------
-# LD Op Inst
+# LD Inst Test Macro
 #-------------------------------------------------------------------------
 def ld_op_test( sim, inst, offset, base, result ):
-  inst = inst
   li  = 0b001001
   insts = [ isa.mk_itype( li,   rt=2,       imm=base   ),
             isa.mk_itype( inst, rt=4, rs=2, imm=offset ),
           ]
-  print [hex(x.uint) for x in insts]
   load_mem( sim.model.mem.mem.mem, insts )
-
-  #import pprint
-  #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
 
   print
   sim.reset()
@@ -141,15 +132,12 @@ def ld_op_test( sim, inst, offset, base, result ):
     sim.print_line_trace()
     sim.cycle()
 
-  #print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
-  #print sim.model.proc.dpath.rf.regs[ 4 ].value, result
   assert sim.model.proc.dpath.rf.regs[ 4 ].value == result
 
 #-------------------------------------------------------------------------
-# ST Op Inst
+# ST Inst Test Macro
 #-------------------------------------------------------------------------
 def st_op_test( sim, inst, wdata, offset, base, result ):
-  inst = inst
   li  = 0b001001
   lui = 0b001111
   ori = 0b001101
@@ -158,11 +146,8 @@ def st_op_test( sim, inst, wdata, offset, base, result ):
             isa.mk_itype( ori,  rt=3, rs=3, imm=(wdata & 0x0000FFFF) ),
             isa.mk_itype( inst, rt=3, rs=2, imm=offset ),
           ]
-  print [hex(x.uint) for x in insts]
-  load_mem( sim.model.mem.mem.mem, insts )
 
-  #import pprint
-  #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
+  load_mem( sim.model.mem.mem.mem, insts )
 
   print
   sim.reset()
@@ -170,21 +155,16 @@ def st_op_test( sim, inst, wdata, offset, base, result ):
     sim.print_line_trace()
     sim.cycle()
 
-  #print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
-  #print sim.model.proc.dpath.rf.regs[ 4 ].value, result
   data = Bits( 32 )
   start = base + offset
-  print hex(start)
-  print [hex(x) for x in sim.model.mem.mem.mem[start:start+4]]
   (data[0:8], data[8:16], data[16:24], data[24:32]) = \
     sim.model.mem.mem.mem[start:start+4]
   assert data == result
 
 #-------------------------------------------------------------------------
-# Br Inst
+# BR Inst Test Macro
 #-------------------------------------------------------------------------
 def br_test( sim, inst, src0, src1, taken ):
-  inst = inst
   li    = 0b001001
   addiu = 0b001001
   bne   = 0b000101
@@ -200,20 +180,39 @@ def br_test( sim, inst, src0, src1, taken ):
   print [hex(x.uint) for x in insts]
   load_mem( sim.model.mem.mem.mem, insts )
 
-  #import pprint
-  #pprint.pprint( [hex(x) for x in sim.model.mem.mem[0:16]] )
-
   print
   sim.reset()
   while sim.model.proc.dpath.pc.value < (len( insts ) + 4) * 4:
     sim.print_line_trace()
     sim.cycle()
 
-  #print "REGS", [x.value.uint for x in sim.model.proc.dpath.rf.regs ]
   if taken:
     assert sim.model.proc.dpath.rf.regs[ 4 ].value == 1
   else:
     assert sim.model.proc.dpath.rf.regs[ 4 ].value == 2
+
+#-------------------------------------------------------------------------
+# MTC0 Test Macro
+#-------------------------------------------------------------------------
+def mtc0_op_test( sim, value, cp0_dest, result ):
+  li   = 0b001001
+  mtc0 = 0b010000
+  insts = [ isa.mk_itype( li,   rt=4, imm=value   ),
+            isa.mk_rtype( mtc0, rt=4, rd=cp0_dest ),
+          ]
+
+  load_mem( sim.model.mem.mem.mem, insts )
+
+  print
+  sim.reset()
+  while sim.model.proc.dpath.pc.value < (len( insts ) + 2) * 4:
+    sim.print_line_trace()
+    sim.cycle()
+
+  # TODO: this instruction should really be writing to the cp0 register
+  #       file but currently only assumes one register (status).  All rd
+  #       values write to the same status register.
+  assert sim.model.proc.status.value == result
 
 #=========================================================================
 # Assembly Tests
@@ -229,6 +228,7 @@ def setup_sim( dump_vcd, vcd_file_name, ModelType, mem_delay ):
   # Create a simulator using the simulation tool
 
   sim = SimulationTool( model )
+  model.proc.go.value = 1
   if dump_vcd:
     sim.dump_vcd( vcd_file_name )
 
@@ -518,6 +518,29 @@ def test_jr( dump_vcd ):
 def test_jr_delay( dump_vcd ):
   sim = setup_sim( dump_vcd, 'proc_test_jr_d.vcd', ProcIterParcV1, 2 )
   run_jr( sim )
+
+#-------------------------------------------------------------------------
+# mtc0
+#-------------------------------------------------------------------------
+def run_mtc0( sim ):
+  mtc0 = 0b010000
+  status = 21
+
+  mtc0_op_test( sim, 0x00000000,      0, 0x00000000 )
+  mtc0_op_test( sim, 0x00000001, status, 0x00000001 )
+  mtc0_op_test( sim, 0x0000000a,      7, 0x0000000a )
+  # TODO: values 0x00008000 and higher don't work because
+  #       test macro doesn't use lui / ori
+  mtc0_op_test( sim, 0x00007FFF, status, 0x00007FFF )
+  mtc0_op_test( sim, 0x00000000, status, 0x00000000 )
+
+def test_mtc0( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_mtc0.vcd', ProcIterParcV1, 0 )
+  run_mtc0( sim )
+
+def test_mtc0_delay( dump_vcd ):
+  sim = setup_sim( dump_vcd, 'proc_test_mtc0_d.vcd', ProcIterParcV1, 2 )
+  run_mtc0( sim )
 
 #-------------------------------------------------------------------------
 # Debugging: Block Diagram

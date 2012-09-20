@@ -61,18 +61,20 @@ class ProcIterParcV1Dpath(Model):
   # Constructor
   #-----------------------------------------------------------------------
 
-  def __init__( self, nbits ):
+  def __init__( self, nbits, reset_vector ):
 
     self.mreq = mreq = pmlib.mem_msgs.MemReqParams( nbits, nbits )
     mresp = pmlib.mem_msgs.MemRespParams( nbits )
 
+    self.status       = OutPort ( 32 )
+
     # Instruction and Data Memory Request/Response Ports
 
-    self.imem_req_msg  = OutPort ( mreq.nbits  )
-    self.imem_resp_msg = InPort  ( mresp.nbits )
+    self.imemreq_msg  = OutPort ( mreq.nbits  )
+    self.imemresp_msg = InPort  ( mresp.nbits )
 
-    self.dmem_req_msg  = OutPort ( mreq.nbits  )
-    self.dmem_resp_msg = InPort  ( mresp.nbits )
+    self.dmemreq_msg  = OutPort ( mreq.nbits  )
+    self.dmemresp_msg = InPort  ( mresp.nbits )
 
     # TODO: make this a port bundle!
 
@@ -91,6 +93,7 @@ class ProcIterParcV1Dpath(Model):
     self.mreq_type    = InPort  ( 1 )
     self.pc_mux_sel   = InPort  ( 2 )
     self.pc_reg_en    = InPort  ( 1 )
+    self.status_en    = InPort  ( 1 )
 
     self.br_eq        = OutPort ( 1 )
 
@@ -113,7 +116,7 @@ class ProcIterParcV1Dpath(Model):
 
     # PC Register
 
-    self.pc_reg = pmlib.regs.RegEnRst( nbits )
+    self.pc_reg = pmlib.regs.RegEnRst( nbits, reset_value=reset_vector )
     connect( self.pc_reg.in_ ,  self.pc_mux.out )
     connect( self.pc_reg.en  ,  self.pc_reg_en  )
     connect( self.pc_reg.out ,  self.pc         )
@@ -125,7 +128,7 @@ class ProcIterParcV1Dpath(Model):
 
     # Instruction Memory Request
 
-    connect( self.imem_req_msg[ mreq.addr_slice ], self.pc_reg.out )
+    connect( self.imemreq_msg[ mreq.addr_slice ], self.pc_reg.out )
 
     #---------------------------------------------------------------------
     # D Stage
@@ -135,7 +138,7 @@ class ProcIterParcV1Dpath(Model):
 
     self.inst_reg = pmlib.regs.RegEnRst( nbits )
     connect( self.inst_reg.in_,
-             self.imem_resp_msg[self.mreq.data_slice] )
+             self.imemresp_msg[self.mreq.data_slice] )
     connect( self.inst_reg.en    , self.inst_en  )
     connect( self.inst_reg.out   , self.inst     )
     # TODO: figure out a way to reset inst to nop in P stage?
@@ -212,9 +215,9 @@ class ProcIterParcV1Dpath(Model):
 
     # Data Memory Request
 
-    connect( self.mreq_type     , self.dmem_req_msg[ mreq.type_slice ]  )
-    connect( self.alu.out       , self.dmem_req_msg[ mreq.addr_slice ]  )
-    connect( self.wdata_reg.out , self.dmem_req_msg[ mreq.data_slice ]  )
+    connect( self.mreq_type     , self.dmemreq_msg[ mreq.type_slice ]  )
+    connect( self.alu.out       , self.dmemreq_msg[ mreq.addr_slice ]  )
+    connect( self.wdata_reg.out , self.dmemreq_msg[ mreq.data_slice ]  )
 
     #---------------------------------------------------------------------
     # M Stage
@@ -237,22 +240,29 @@ class ProcIterParcV1Dpath(Model):
 
     # Load Data Register
 
-    self.dmem_reg = pmlib.regs.Reg( nbits )
-    connect( self.dmem_resp_msg[ mresp.data_slice ], self.dmem_reg.in_ )
+    self.dmemreg = pmlib.regs.Reg( nbits )
+    connect( self.dmemresp_msg[ mresp.data_slice ], self.dmemreg.in_ )
 
-    # Register Write Data Mux
+    # Register File Write Data Mux
 
     self.wr_mux  = pmlib.muxes.Mux3( nbits )
     connect( self.wr_mux_sel   ,  self.wr_mux.sel    )
     connect( self.alu_reg.out  ,  self.wr_mux.in_[0] )
-    connect( self.dmem_reg.out ,  self.wr_mux.in_[1] )
+    connect( self.dmemreg.out  ,  self.wr_mux.in_[1] )
     connect( self.pc_4.out     ,  self.wr_mux.in_[2] )
 
-    # Register Write
+    # Register File Write
 
     connect( self.rf.wr_en     , self.wr_en      )
     connect( self.rf.wr_addr   , self.wr_addr    )
     connect( self.rf.wr_data   , self.wr_mux.out )
+
+    # Status Register
+
+    self.status_reg = pmlib.regs.RegEnRst( nbits )
+    connect( self.status_reg.in_ , self.rd_reg1.out )
+    connect( self.status_reg.en  , self.status_en   )
+    connect( self.status_reg.out , self.status      )
 
     #---------------------------------------------------------------------
     # P Stage
@@ -282,6 +292,7 @@ STATE_BA =  8
 STATE_BW =  9
 STATE_JL = 10
 STATE_JR = 11
+STATE_C0 = 12
 
 state_to_str = {
   STATE_P  : "P",
@@ -296,6 +307,7 @@ state_to_str = {
   STATE_BW : "BW",
   STATE_JL : "JL",
   STATE_JR : "JR",
+  STATE_C0 : "C0",
 }
 
 #=========================================================================
@@ -310,22 +322,21 @@ class ProcIterParcV1Ctrl( Model ):
 
   def __init__( self, nbits ):
 
-    self.status_msg    = OutPort ( 32 )
-    self.status_go     = InPort  ( 1  )
+    self.go            = InPort  ( 1  )
 
     # Instruction and Data Memory ValRdy Signals
 
-    self.imem_req_val  = OutPort ( 1 )
-    self.imem_req_rdy  = InPort  ( 1 )
+    self.imemreq_val  = OutPort ( 1 )
+    self.imemreq_rdy  = InPort  ( 1 )
 
-    self.imem_resp_val = InPort  ( 1 )
-    self.imem_resp_rdy = OutPort ( 1 )
+    self.imemresp_val = InPort  ( 1 )
+    self.imemresp_rdy = OutPort ( 1 )
 
-    self.dmem_req_val  = OutPort ( 1 )
-    self.dmem_req_rdy  = InPort  ( 1 )
+    self.dmemreq_val  = OutPort ( 1 )
+    self.dmemreq_rdy  = InPort  ( 1 )
 
-    self.dmem_resp_val = InPort  ( 1 )
-    self.dmem_resp_rdy = OutPort ( 1 )
+    self.dmemresp_val = InPort  ( 1 )
+    self.dmemresp_rdy = OutPort ( 1 )
 
     # Control Signals
 
@@ -344,6 +355,7 @@ class ProcIterParcV1Ctrl( Model ):
     self.mreq_type     = OutPort ( 1 )
     self.pc_mux_sel    = OutPort ( 2 )
     self.pc_reg_en     = OutPort ( 1 )
+    self.status_en     = OutPort ( 1 )
 
     # Instruction Decoder
 
@@ -364,6 +376,7 @@ class ProcIterParcV1Ctrl( Model ):
     connect( self.wr_mux_sel    ,  self.ctrl_signals.wr_mux      )
     connect( self.mreq_type     ,  self.ctrl_signals.mreq_type   )
     #connect( self.pc_mux_sel    ,     self.ctrl_signals.pc_mux      )
+    connect( self.status_en     ,  self.ctrl_signals.cp0_en      )
 
     # State Transition Variables
 
@@ -377,10 +390,10 @@ class ProcIterParcV1Ctrl( Model ):
       self.state.next = STATE_P
     else:
       if   (self.state.value == STATE_P
-            and self.imem_req_val.value  and self.imem_req_rdy.value):
+            and self.imemreq_val.value  and self.imemreq_rdy.value):
         self.state.next = STATE_F
       elif (self.state.value == STATE_F
-            and self.imem_resp_val.value and self.imem_resp_rdy.value):
+            and self.imemresp_val.value and self.imemresp_rdy.value):
         self.state.next = STATE_D
       elif (self.state.value == STATE_D):
         self.state.next = self.dispatch.value
@@ -392,10 +405,10 @@ class ProcIterParcV1Ctrl( Model ):
       # Memory states
       # TODO: wait for val & rdy!!!!
       elif (self.state.value == STATE_MA
-            and self.dmem_req_val.value  and self.dmem_req_rdy.value):
+            and self.dmemreq_val.value  and self.dmemreq_rdy.value):
         self.state.next = STATE_MR
       elif (self.state.value == STATE_MR
-            and self.dmem_resp_val.value and self.dmem_resp_rdy.value):
+            and self.dmemresp_val.value and self.dmemresp_rdy.value):
         self.state.next = STATE_MW
       elif (self.state.value == STATE_MW):
         self.state.next = STATE_P
@@ -409,15 +422,18 @@ class ProcIterParcV1Ctrl( Model ):
         self.state.next = STATE_P
       elif (self.state.value == STATE_JR):
         self.state.next = STATE_P
+      elif (self.state.value == STATE_C0):
+        self.state.next = STATE_P
 
 
   @combinational
   def comb_logic(self):
-    self.imem_req_val.value  = ((self.state.value == STATE_P) and
-                               (not self.reset.value))
-    self.imem_resp_rdy.value = 1
-    self.dmem_req_val.value  = (self.state.value == STATE_MA)
-    self.dmem_resp_rdy.value = 1
+    self.imemreq_val.value  = ((self.state.value == STATE_P) and
+                               (not self.reset.value) and
+                               self.go.value)
+    self.imemresp_rdy.value = 1
+    self.dmemreq_val.value  = (self.state.value == STATE_MA)
+    self.dmemresp_rdy.value = 1
 
     # TODO: have control signal generator make this logic?
     self.wr_en.value = ( self.ctrl_signals.wr_en.value and
@@ -425,8 +441,8 @@ class ProcIterParcV1Ctrl( Model ):
                          self.state.value == STATE_MW or
                          self.state.value == STATE_JL ))
 
-    self.inst_en.value  = (self.imem_resp_val.value and
-                           self.imem_resp_rdy.value)
+    self.inst_en.value  = (self.imemresp_val.value and
+                           self.imemresp_rdy.value)
 
     self.inst_rst.value = (self.state.value == STATE_P)
 
@@ -450,6 +466,8 @@ class ProcIterParcV1Ctrl( Model ):
       self.dispatch.value = STATE_JL
     elif self.inst_type.out.value == isa.JR:
       self.dispatch.value = STATE_JR
+    elif self.inst_type.out.value == isa.MTC0:
+      self.dispatch.value = STATE_C0
     else:
       raise Exception("inst not implemented yet!")
 
@@ -475,6 +493,9 @@ class ProcIterParcV1Ctrl( Model ):
     elif (self.state.value == STATE_JR):
       self.pc_reg_en.value = 1
       self.pc_mux_sel.value = 3
+    elif (self.state.value == STATE_C0):
+      self.pc_reg_en.value = 1
+      self.pc_mux_sel.value = 0
     else:
       self.pc_reg_en.value = 0
 
@@ -485,7 +506,7 @@ class ProcIterParcV1Ctrl( Model ):
 
 class ProcIterParcV1( Model ):
 
-  def __init__( self, nbits ):
+  def __init__( self, nbits, reset_vector=0 ):
 
     #---------------------------------------------------------------------
     # Declare Interface
@@ -496,60 +517,60 @@ class ProcIterParcV1( Model ):
 
     # Test Manager Interface
 
-    self.status_msg    = OutPort ( 32 )
-    self.status_go     = InPort  ( 1  )
+    self.status        = OutPort ( 32 )
+    self.go            = InPort  ( 1  )
 
     # Instruction Memory Request/Response Interface
 
-    self.imem_req_msg  = OutPort ( mreq.nbits )
-    self.imem_req_val  = OutPort ( 1 )
-    self.imem_req_rdy  = InPort  ( 1 )
+    self.imemreq_msg  = OutPort ( mreq.nbits )
+    self.imemreq_val  = OutPort ( 1 )
+    self.imemreq_rdy  = InPort  ( 1 )
 
-    self.imem_resp_msg = InPort  ( mresp.nbits )
-    self.imem_resp_val = InPort  ( 1 )
-    self.imem_resp_rdy = OutPort ( 1 )
+    self.imemresp_msg = InPort  ( mresp.nbits )
+    self.imemresp_val = InPort  ( 1 )
+    self.imemresp_rdy = OutPort ( 1 )
 
     # Data Memory Request/Response Interface
 
-    self.dmem_req_msg  = OutPort ( mreq.nbits )
-    self.dmem_req_val  = OutPort ( 1 )
-    self.dmem_req_rdy  = InPort  ( 1 )
+    self.dmemreq_msg  = OutPort ( mreq.nbits )
+    self.dmemreq_val  = OutPort ( 1 )
+    self.dmemreq_rdy  = InPort  ( 1 )
 
-    self.dmem_resp_msg = InPort  ( mresp.nbits )
-    self.dmem_resp_val = InPort  ( 1 )
-    self.dmem_resp_rdy = OutPort ( 1 )
+    self.dmemresp_msg = InPort  ( mresp.nbits )
+    self.dmemresp_val = InPort  ( 1 )
+    self.dmemresp_rdy = OutPort ( 1 )
 
     #---------------------------------------------------------------------
     # Static elaboration
     #---------------------------------------------------------------------
 
     self.ctrl  = ProcIterParcV1Ctrl ( nbits )
-    self.dpath = ProcIterParcV1Dpath( nbits )
+    self.dpath = ProcIterParcV1Dpath( nbits, reset_vector=reset_vector )
 
     # Test Manager Signals
 
-    connect( self.status_msg     , self.ctrl.status_msg     )
-    connect( self.status_go      , self.ctrl.status_go      )
+    connect( self.status       , self.dpath.status        )
+    connect( self.go           , self.ctrl.go             )
 
     # Instruction Memory Request/Response Signals
 
-    connect( self.imem_req_msg  , self.dpath.imem_req_msg   )
-    connect( self.imem_req_val  , self.ctrl.imem_req_val    )
-    connect( self.imem_req_rdy  , self.ctrl.imem_req_rdy    )
+    connect( self.imemreq_msg  , self.dpath.imemreq_msg   )
+    connect( self.imemreq_val  , self.ctrl.imemreq_val    )
+    connect( self.imemreq_rdy  , self.ctrl.imemreq_rdy    )
 
-    connect( self.imem_resp_msg , self.dpath.imem_resp_msg  )
-    connect( self.imem_resp_val , self.ctrl.imem_resp_val   )
-    connect( self.imem_resp_rdy , self.ctrl.imem_resp_rdy   )
+    connect( self.imemresp_msg , self.dpath.imemresp_msg  )
+    connect( self.imemresp_val , self.ctrl.imemresp_val   )
+    connect( self.imemresp_rdy , self.ctrl.imemresp_rdy   )
 
     # Data Memory Request/Response Signals
 
-    connect( self.dmem_req_msg  , self.dpath.dmem_req_msg   )
-    connect( self.dmem_req_val  , self.ctrl.dmem_req_val    )
-    connect( self.dmem_req_rdy  , self.ctrl.dmem_req_rdy    )
+    connect( self.dmemreq_msg  , self.dpath.dmemreq_msg   )
+    connect( self.dmemreq_val  , self.ctrl.dmemreq_val    )
+    connect( self.dmemreq_rdy  , self.ctrl.dmemreq_rdy    )
 
-    connect( self.dmem_resp_msg , self.dpath.dmem_resp_msg  )
-    connect( self.dmem_resp_val , self.ctrl.dmem_resp_val   )
-    connect( self.dmem_resp_rdy , self.ctrl.dmem_resp_rdy   )
+    connect( self.dmemresp_msg , self.dpath.dmemresp_msg  )
+    connect( self.dmemresp_val , self.ctrl.dmemresp_val   )
+    connect( self.dmemresp_rdy , self.ctrl.dmemresp_rdy   )
 
     # Control Signals
 
@@ -568,12 +589,13 @@ class ProcIterParcV1( Model ):
     connect( self.ctrl.pc_mux_sel  , self.dpath.pc_mux_sel  )
     connect( self.ctrl.pc_reg_en   , self.dpath.pc_reg_en   )
     connect( self.ctrl.br_eq       , self.dpath.br_eq       )
+    connect( self.ctrl.status_en   , self.dpath.status_en   )
 
   #-----------------------------------------------------------------------
   # Line tracing
   #-----------------------------------------------------------------------
 
-  def state_trace( self ):
+  def line_trace( self ):
     line =  "state: {:2}  pc: {:3}  inst {:5}".format(
         state_to_str[self.ctrl.state.value.uint],
         self.dpath.pc.value.uint,
