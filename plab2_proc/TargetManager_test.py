@@ -67,105 +67,120 @@ def test_basic_delay5( dump_vcd ):
 #-------------------------------------------------------------------------
 # ori Test
 #-------------------------------------------------------------------------
-ori_str = genasm_test_imm_op( "ori", 0xff00ff00, 0x0f0f, 0xff00ff0f ) \
-        + genasm_test_imm_op( "ori", 0x0ff00ff0, 0xf0f0, 0x0ff0fff0 ) \
-        + genasm_test_imm_op( "ori", 0x00ff00ff, 0x0f0f, 0x00ff0fff ) \
-        + genasm_test_imm_op( "ori", 0xf00ff00f, 0xf0f0, 0xf00ff0ff )
+ori_str = [ genasm_test_imm_op( "ori", 0xff00ff00, 0x0f0f, 0xff00ff0f ),
+            genasm_test_imm_op( "ori", 0x0ff00ff0, 0xf0f0, 0x0ff0fff0 ),
+            genasm_test_imm_op( "ori", 0x00ff00ff, 0x0f0f, 0x00ff0fff ),
+            genasm_test_imm_op( "ori", 0xf00ff00f, 0xf0f0, 0xf00ff0ff ),
+          ]
 
 def test_ori_delay0( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = ori_str )
-  run_proc_mgr_test( dump_vcd, "test_ori_delay0.vcd", 0,
-                     sparse_mem_img )
+  for i, test in enumerate( ori_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test )
+   run_proc_mgr_test( dump_vcd, "test_ori_delay0_{}.vcd".format(i),
+                      0, sparse_mem_img )
 
 def test_ori_delay5( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = ori_str )
-  run_proc_mgr_test( dump_vcd, "test_ori_delay5.vcd", 5,
-                     sparse_mem_img )
+  for i, test in enumerate( ori_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test )
+   run_proc_mgr_test( dump_vcd, "test_ori_delay5_{}.vcd".format(i),
+                      5, sparse_mem_img )
+
 #-------------------------------------------------------------------------
 # addiu Test
 #-------------------------------------------------------------------------
-addiu_str = genasm_test_imm_op( "addiu", 0x00000000, 0x0000, 0x00000000 )\
-          + genasm_test_imm_op( "addiu", 0x00000001, 0x0001, 0x00000002 )\
-          + genasm_test_imm_op( "addiu", 0x00000003, 0x0007, 0x0000000a )\
-          + genasm_test_imm_op( "addiu", 0x00000000, 0x8000, 0xffff8000 )\
-          + genasm_test_imm_op( "addiu", 0x80000000, 0x0000, 0x80000000 )\
-          + genasm_test_imm_op( "addiu", 0x80000000, 0x8000, 0x7fff8000 )\
-          + genasm_test_imm_op( "addiu", 0x00000000, 0x7fff, 0x00007fff )\
-          + genasm_test_imm_op( "addiu", 0x7fffffff, 0x0000, 0x7fffffff )\
-          + genasm_test_imm_op( "addiu", 0x7fffffff, 0x7fff, 0x80007ffe )\
-          + genasm_test_imm_op( "addiu", 0x80000000, 0x7fff, 0x80007fff )\
-          + genasm_test_imm_op( "addiu", 0x7fffffff, 0x8000, 0x7fff7fff )\
-          + genasm_test_imm_op( "addiu", 0x00000000, 0xffff, 0xffffffff )\
-          + genasm_test_imm_op( "addiu", 0xffffffff, 0x0001, 0x00000000 )\
-          + genasm_test_imm_op( "addiu", 0xffffffff, 0xffff, 0xfffffffe )
+addiu_str = [ genasm_test_imm_op( "addiu", 0x00000000, 0x0000, 0x00000000 ),
+              genasm_test_imm_op( "addiu", 0x00000001, 0x0001, 0x00000002 ),
+              genasm_test_imm_op( "addiu", 0x00000003, 0x0007, 0x0000000a ),
+              genasm_test_imm_op( "addiu", 0x00000000, 0x8000, 0xffff8000 ),
+              genasm_test_imm_op( "addiu", 0x80000000, 0x0000, 0x80000000 ),
+              genasm_test_imm_op( "addiu", 0x80000000, 0x8000, 0x7fff8000 ),
+              genasm_test_imm_op( "addiu", 0x00000000, 0x7fff, 0x00007fff ),
+              genasm_test_imm_op( "addiu", 0x7fffffff, 0x0000, 0x7fffffff ),
+              genasm_test_imm_op( "addiu", 0x7fffffff, 0x7fff, 0x80007ffe ),
+              genasm_test_imm_op( "addiu", 0x80000000, 0x7fff, 0x80007fff ),
+              genasm_test_imm_op( "addiu", 0x7fffffff, 0x8000, 0x7fff7fff ),
+              genasm_test_imm_op( "addiu", 0x00000000, 0xffff, 0xffffffff ),
+              genasm_test_imm_op( "addiu", 0xffffffff, 0x0001, 0x00000000 ),
+              genasm_test_imm_op( "addiu", 0xffffffff, 0xffff, 0xfffffffe ),
+            ]
 
 def test_addiu_delay0( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = addiu_str )
-  run_proc_mgr_test( dump_vcd, "test_addiu_delay0.vcd", 0,
-                     sparse_mem_img )
+  for i, test in enumerate( addiu_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test )
+   run_proc_mgr_test( dump_vcd, "test_addiu_delay0_{}.vcd".format(i),
+                      0, sparse_mem_img )
 
 def test_addiu_delay5( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = addiu_str )
-  run_proc_mgr_test( dump_vcd, "test_addiu_delay5.vcd", 5,
-                     sparse_mem_img )
+  for i, test in enumerate( addiu_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test )
+   run_proc_mgr_test( dump_vcd, "test_addiu_delay5_{}.vcd".format(i),
+                      5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
 # lui Test
 #-------------------------------------------------------------------------
-lui_str = genasm_test_lui_op( "lui", 0x0000, 0x00000000 ) \
-        + genasm_test_lui_op( "lui", 0xffff, 0xffff0000 ) \
-        + genasm_test_lui_op( "lui", 0x7fff, 0x7fff0000 ) \
-        + genasm_test_lui_op( "lui", 0x8000, 0x80000000 )
+lui_str = [ genasm_test_lui_op( "lui", 0x0000, 0x00000000 ),
+            genasm_test_lui_op( "lui", 0xffff, 0xffff0000 ),
+            genasm_test_lui_op( "lui", 0x7fff, 0x7fff0000 ),
+            genasm_test_lui_op( "lui", 0x8000, 0x80000000 ),
+          ]
 
 def test_lui_delay0( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = lui_str )
-  run_proc_mgr_test( dump_vcd, "test_lui_delay0.vcd", 0,
-                     sparse_mem_img )
+  for i, test in enumerate( lui_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test )
+   run_proc_mgr_test( dump_vcd, "test_lui_delay0_{}.vcd".format(i),
+                      0, sparse_mem_img )
 
 def test_lui_delay5( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = lui_str )
-  run_proc_mgr_test( dump_vcd, "test_lui_delay5.vcd", 5,
-                     sparse_mem_img )
+  for i, test in enumerate( lui_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test )
+   run_proc_mgr_test( dump_vcd, "test_lui_delay5_{}.vcd".format(i),
+                      5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
 # addu Test
 #-------------------------------------------------------------------------
-addu_str = genasm_test_rr_op( "addu", 0x00000000, 0x00000000, 0x00000000 ) \
-         + genasm_test_rr_op( "addu", 0x00000001, 0x00000001, 0x00000002 ) \
-         + genasm_test_rr_op( "addu", 0x00000003, 0x00000007, 0x0000000a ) \
-         + genasm_test_rr_op( "addu", 0x00000000, 0xffff8000, 0xffff8000 ) \
-         + genasm_test_rr_op( "addu", 0x80000000, 0x00000000, 0x80000000 ) \
-         + genasm_test_rr_op( "addu", 0x80000000, 0xffff8000, 0x7fff8000 ) \
-         + genasm_test_rr_op( "addu", 0x00000000, 0x00007fff, 0x00007fff ) \
-         + genasm_test_rr_op( "addu", 0x7fffffff, 0x00000000, 0x7fffffff ) \
-         + genasm_test_rr_op( "addu", 0x7fffffff, 0x00007fff, 0x80007ffe ) \
-         + genasm_test_rr_op( "addu", 0x80000000, 0x00007fff, 0x80007fff ) \
-         + genasm_test_rr_op( "addu", 0x7fffffff, 0xffff8000, 0x7fff7fff ) \
-         + genasm_test_rr_op( "addu", 0x00000000, 0xffffffff, 0xffffffff ) \
-         + genasm_test_rr_op( "addu", 0xffffffff, 0x00000001, 0x00000000 ) \
-         + genasm_test_rr_op( "addu", 0xffffffff, 0xffffffff, 0xfffffffe )
+addu_str = [ genasm_test_rr_op( "addu", 0x00000000, 0x00000000, 0x00000000 ),
+             genasm_test_rr_op( "addu", 0x00000001, 0x00000001, 0x00000002 ),
+             genasm_test_rr_op( "addu", 0x00000003, 0x00000007, 0x0000000a ),
+             genasm_test_rr_op( "addu", 0x00000000, 0xffff8000, 0xffff8000 ),
+             genasm_test_rr_op( "addu", 0x80000000, 0x00000000, 0x80000000 ),
+             genasm_test_rr_op( "addu", 0x80000000, 0xffff8000, 0x7fff8000 ),
+             genasm_test_rr_op( "addu", 0x00000000, 0x00007fff, 0x00007fff ),
+             genasm_test_rr_op( "addu", 0x7fffffff, 0x00000000, 0x7fffffff ),
+             genasm_test_rr_op( "addu", 0x7fffffff, 0x00007fff, 0x80007ffe ),
+             genasm_test_rr_op( "addu", 0x80000000, 0x00007fff, 0x80007fff ),
+             genasm_test_rr_op( "addu", 0x7fffffff, 0xffff8000, 0x7fff7fff ),
+             genasm_test_rr_op( "addu", 0x00000000, 0xffffffff, 0xffffffff ),
+             genasm_test_rr_op( "addu", 0xffffffff, 0x00000001, 0x00000000 ),
+             genasm_test_rr_op( "addu", 0xffffffff, 0xffffffff, 0xfffffffe ),
+           ]
 
 def test_addu_delay0( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = addu_str )
-  run_proc_mgr_test( dump_vcd, "test_addu_delay0.vcd", 0,
-                     sparse_mem_img )
+  for i, test in enumerate( addu_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test )
+   run_proc_mgr_test( dump_vcd, "test_addu_delay0_{}.vcd".format(i),
+                      0, sparse_mem_img )
 
 def test_addu_delay5( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = addu_str )
-  run_proc_mgr_test( dump_vcd, "test_addu_delay5.vcd", 5,
-                     sparse_mem_img )
+  for i, test in enumerate( addu_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test )
+   run_proc_mgr_test( dump_vcd, "test_addu_delay5_{}.vcd".format(i),
+                      5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
 # lw Test
 #-------------------------------------------------------------------------
-lw_str = genasm_test_ld_op( "lw",   0, 'tdata_0', 0x000000ff ) \
-       + genasm_test_ld_op( "lw",   4, 'tdata_0', 0x00007f00 ) \
-       + genasm_test_ld_op( "lw",   8, 'tdata_0', 0x00000ff0 ) \
-       + genasm_test_ld_op( "lw",  12, 'tdata_0', 0x0000700f ) \
-       + genasm_test_ld_op( "lw", -12, 'tdata_3', 0x000000ff ) \
-       + genasm_test_ld_op( "lw",  -8, 'tdata_3', 0x00007f00 ) \
-       + genasm_test_ld_op( "lw",  -4, 'tdata_3', 0x00000ff0 ) \
-       + genasm_test_ld_op( "lw",   0, 'tdata_3', 0x0000700f )
+lw_str = [ genasm_test_ld_op( "lw",   0, 'tdata_0', 0x000000ff ),
+           genasm_test_ld_op( "lw",   4, 'tdata_0', 0x00007f00 ),
+           genasm_test_ld_op( "lw",   8, 'tdata_0', 0x00000ff0 ),
+           genasm_test_ld_op( "lw",  12, 'tdata_0', 0x0000700f ),
+           genasm_test_ld_op( "lw", -12, 'tdata_3', 0x000000ff ),
+           genasm_test_ld_op( "lw",  -8, 'tdata_3', 0x00007f00 ),
+           genasm_test_ld_op( "lw",  -4, 'tdata_3', 0x00000ff0 ),
+           genasm_test_ld_op( "lw",   0, 'tdata_3', 0x0000700f ),
+         ]
+
 lw_data_sec = """
            .data
            .align 4
@@ -177,28 +192,32 @@ lw_data_sec = """
            """
 
 def test_lw_delay0( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = lw_str,
-                                      asm_data_str = lw_data_sec )
-  run_proc_mgr_test( dump_vcd, "test_lw_delay0.vcd", 0,
-                     sparse_mem_img )
+  for i, test in enumerate( lw_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test,
+                                       asm_data_str = lw_data_sec )
+   run_proc_mgr_test( dump_vcd, "test_lw_delay0_{}.vcd".format(i),
+                      0, sparse_mem_img )
 
 def test_lw_delay5( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = lw_str,
-                                      asm_data_str = lw_data_sec )
-  run_proc_mgr_test( dump_vcd, "test_lw_delay5.vcd", 5,
-                     sparse_mem_img )
+  for i, test in enumerate( lw_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test,
+                                       asm_data_str = lw_data_sec )
+   run_proc_mgr_test( dump_vcd, "test_lw_delay5_{}.vcd".format(i),
+                      5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
 # sw Test
 #-------------------------------------------------------------------------
-sw_str = genasm_test_sw_op( "sw", 0x000000ff,   0, 'tdata_0', 0x000000ff ) \
-       + genasm_test_sw_op( "sw", 0x00007f00,   4, 'tdata_0', 0x00007f00 ) \
-       + genasm_test_sw_op( "sw", 0x00000ff0,   8, 'tdata_0', 0x00000ff0 ) \
-       + genasm_test_sw_op( "sw", 0x0000700f,  12, 'tdata_0', 0x0000700f ) \
-       + genasm_test_sw_op( "sw", 0xdeadbeef, -12, 'tdata_3', 0xdeadbeef ) \
-       + genasm_test_sw_op( "sw", 0xdeadbeef,  -8, 'tdata_3', 0xdeadbeef ) \
-       + genasm_test_sw_op( "sw", 0xdeadbeef,  -4, 'tdata_3', 0xdeadbeef ) \
-       + genasm_test_sw_op( "sw", 0xdeadbeef,   0, 'tdata_3', 0xdeadbeef )
+sw_str = [ genasm_test_sw_op( "sw", 0x000000ff,   0, 'tdata_0', 0x000000ff ),
+           genasm_test_sw_op( "sw", 0x00007f00,   4, 'tdata_0', 0x00007f00 ),
+           genasm_test_sw_op( "sw", 0x00000ff0,   8, 'tdata_0', 0x00000ff0 ),
+           genasm_test_sw_op( "sw", 0x0000700f,  12, 'tdata_0', 0x0000700f ),
+           genasm_test_sw_op( "sw", 0xdeadbeef, -12, 'tdata_3', 0xdeadbeef ),
+           genasm_test_sw_op( "sw", 0xdeadbeef,  -8, 'tdata_3', 0xdeadbeef ),
+           genasm_test_sw_op( "sw", 0xdeadbeef,  -4, 'tdata_3', 0xdeadbeef ),
+           genasm_test_sw_op( "sw", 0xdeadbeef,   0, 'tdata_3', 0xdeadbeef ),
+         ]
+
 sw_data_sec = """
            .data
            .align 4
@@ -218,37 +237,42 @@ sw_data_sec = """
            """
 
 def test_sw_delay0( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = sw_str,
-                                      asm_data_str = sw_data_sec )
-  run_proc_mgr_test( dump_vcd, "test_sw_delay0.vcd", 0,
-                     sparse_mem_img )
+  for i, test in enumerate( sw_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test,
+                                       asm_data_str = sw_data_sec )
+   run_proc_mgr_test( dump_vcd, "test_sw_delay0_{}.vcd".format(i),
+                      0, sparse_mem_img )
 
 def test_sw_delay5( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = sw_str,
-                                      asm_data_str = sw_data_sec )
-  run_proc_mgr_test( dump_vcd, "test_sw_delay5.vcd", 5,
-                     sparse_mem_img )
+  for i, test in enumerate( sw_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test,
+                                       asm_data_str = sw_data_sec )
+   run_proc_mgr_test( dump_vcd, "test_sw_delay5_{}.vcd".format(i),
+                      5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
 # bne Test
 #-------------------------------------------------------------------------
-bne_str = genasm_test_br2_op( "bne",  0,  1, taken=True  ) \
-        + genasm_test_br2_op( "bne",  1,  0, taken=True  ) \
-        + genasm_test_br2_op( "bne", -1,  1, taken=True  ) \
-        + genasm_test_br2_op( "bne",  1, -1, taken=True  ) \
-        + genasm_test_br2_op( "bne",  0,  0, taken=False ) \
-        + genasm_test_br2_op( "bne",  1,  1, taken=False ) \
-        + genasm_test_br2_op( "bne", -1, -1, taken=False )
+bne_str = [ genasm_test_br2_op( "bne",  0,  1, taken=True  ),
+            genasm_test_br2_op( "bne",  1,  0, taken=True  ),
+            genasm_test_br2_op( "bne", -1,  1, taken=True  ),
+            genasm_test_br2_op( "bne",  1, -1, taken=True  ),
+            genasm_test_br2_op( "bne",  0,  0, taken=False ),
+            genasm_test_br2_op( "bne",  1,  1, taken=False ),
+            genasm_test_br2_op( "bne", -1, -1, taken=False ),
+          ]
 
 def test_bne_delay0( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = bne_str )
-  run_proc_mgr_test( dump_vcd, "test_bne_delay0.vcd", 0,
-                     sparse_mem_img )
+  for i, test in enumerate( bne_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test )
+   run_proc_mgr_test( dump_vcd, "test_bne_delay0_{}.vcd".format(i),
+                      0, sparse_mem_img )
 
 def test_bne_delay5( dump_vcd ):
-  sparse_mem_img = SparseMemoryImage( asm_str = bne_str )
-  run_proc_mgr_test( dump_vcd, "test_bne_delay5.vcd", 5,
-                     sparse_mem_img )
+  for i, test in enumerate( bne_str ):
+   sparse_mem_img = SparseMemoryImage( asm_str = test )
+   run_proc_mgr_test( dump_vcd, "test_bne_delay5_{}.vcd".format(i),
+                      5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
 # jal Test
