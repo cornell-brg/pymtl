@@ -596,7 +596,7 @@ class ProcIterParcV1( Model ):
   #-----------------------------------------------------------------------
 
   def line_trace( self ):
-    line =  "state: {:2}  pc: {:3}  inst {:5}".format(
+    line =  "state: {:2}  pc: {:3x}  inst {:5}".format(
         state_to_str[self.ctrl.state.value.uint],
         self.dpath.pc.value.uint,
         isa.inst_to_str[self.ctrl.inst_type.out.value.uint] )
