@@ -16,14 +16,14 @@ import ParcISA as isa
 import pmlib
 
 #--- gen-harness : begin cut ---------------------------------------------
-from ProcIterParcV1 import ProcIterParcV1Dpath, ProcIterParcV1Ctrl
+from ParcProcMultiCycle import ParcProcMultiCycleDpath, ParcProcMultiCycleCtrl
 #--- gen-harness : end cut ---------------------------------------------
 
 #=========================================================================
 # 5-Stage Pipelined Parc Processor Datapath
 #=========================================================================
 
-class Proc5stBypassDpath(Model):
+class ParcProc5stBypassDpath(Model):
 
   #-----------------------------------------------------------------------
   # Constructor
@@ -73,7 +73,7 @@ class Proc5stBypassDpath(Model):
 
     # TEMPORARY: Wrapper Connections
 
-    self.idpath = ProcIterParcV1Dpath( nbits, reset_vector )
+    self.idpath = ParcProcMultiCycleDpath( nbits, reset_vector )
 
     connect( self.status       , self.idpath.status        )
 
@@ -111,7 +111,7 @@ class Proc5stBypassDpath(Model):
 # 5-Stage Pipelined Parc Processor Control
 #=========================================================================
 
-class Proc5stBypassCtrl( Model ):
+class ParcProc5stBypassCtrl( Model ):
 
   #-----------------------------------------------------------------------
   # Constructor
@@ -164,7 +164,7 @@ class Proc5stBypassCtrl( Model ):
 
     # TEMPORARY: Wrapper Connections
 
-    self.ictrl = ProcIterParcV1Ctrl( nbits )
+    self.ictrl = ParcProcMultiCycleCtrl( nbits )
 
     connect( self.go           , self.ictrl.go             )
 
@@ -203,7 +203,7 @@ class Proc5stBypassCtrl( Model ):
 # Pipelined Parc Processor
 #=========================================================================
 
-class Proc5stBypass( Model ):
+class ParcProc5stBypass( Model ):
 
   def __init__( self, nbits, reset_vector=0 ):
 
@@ -243,8 +243,8 @@ class Proc5stBypass( Model ):
     # Static elaboration
     #---------------------------------------------------------------------
 
-    self.ctrl  = Proc5stBypassCtrl ( nbits )
-    self.dpath = Proc5stBypassDpath( nbits, reset_vector=reset_vector )
+    self.ctrl  = ParcProc5stBypassCtrl ( nbits )
+    self.dpath = ParcProc5stBypassDpath( nbits, reset_vector=reset_vector )
 
     # Test Manager Signals
 

@@ -1,5 +1,5 @@
 #=========================================================================
-# Lab 2 - Iterative ParcV1 Processor
+# Lab 2 - MultiCycle ParcV1 Processor
 #=========================================================================
 
 from pymtl import *
@@ -16,10 +16,10 @@ import ParcISA as isa
 import pmlib
 
 #=========================================================================
-# Iterative ParcV1 Processor Datapath
+# MultiCycle ParcV1 Processor Datapath
 #=========================================================================
 
-class ProcIterParcV1Dpath(Model):
+class ParcProcMultiCycleDpath(Model):
 
   #-----------------------------------------------------------------------
   # Constructor
@@ -273,10 +273,10 @@ state_to_str = {
 }
 
 #=========================================================================
-# Iterative ParcV1 Processor Control
+# MultiCycle ParcV1 Processor Control
 #=========================================================================
 
-class ProcIterParcV1Ctrl( Model ):
+class ParcProcMultiCycleCtrl( Model ):
 
   #-----------------------------------------------------------------------
   # Constructor
@@ -464,10 +464,10 @@ class ProcIterParcV1Ctrl( Model ):
 
 
 #=========================================================================
-# Iterative ParcV1 Processor
+# MultiCycle ParcV1 Processor
 #=========================================================================
 
-class ProcIterParcV1( Model ):
+class ParcProcMultiCycle( Model ):
 
   def __init__( self, nbits, reset_vector=0 ):
 
@@ -507,8 +507,8 @@ class ProcIterParcV1( Model ):
     # Static elaboration
     #---------------------------------------------------------------------
 
-    self.ctrl  = ProcIterParcV1Ctrl ( nbits )
-    self.dpath = ProcIterParcV1Dpath( nbits, reset_vector=reset_vector )
+    self.ctrl  = ParcProcMultiCycleCtrl ( nbits )
+    self.dpath = ParcProcMultiCycleDpath( nbits, reset_vector=reset_vector )
 
     # Test Manager Signals
 
