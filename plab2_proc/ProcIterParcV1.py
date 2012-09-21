@@ -48,12 +48,12 @@ class ProcIterParcV1Dpath(Model):
     self.inst_rst     = InPort  ( 1 )
     self.rd_addr0     = InPort  ( 5 )
     self.rd_addr1     = InPort  ( 5 )
-    self.wr_en        = InPort  ( 1 )
-    self.wr_addr      = InPort  ( 5 )
-    self.alu_sel      = InPort  ( 4 )
-    self.rd_mux0_sel  = InPort  ( 1 )
-    self.rd_mux1_sel  = InPort  ( 2 )
-    self.wr_mux_sel   = InPort  ( 2 )
+    self.rf_wen       = InPort  ( 1 )
+    self.rf_waddr     = InPort  ( 5 )
+    self.alu_fn       = InPort  ( 4 )
+    self.op0_mux_sel  = InPort  ( 1 )
+    self.op1_mux_sel  = InPort  ( 2 )
+    self.wb_mux_sel   = InPort  ( 2 )
     self.mreq_type    = InPort  ( 1 )
     self.pc_mux_sel   = InPort  ( 2 )
     self.pc_reg_en    = InPort  ( 1 )
@@ -124,18 +124,18 @@ class ProcIterParcV1Dpath(Model):
 
     # Operand 0 Mux
 
-    self.rd_mux0 = pmlib.muxes.Mux2( nbits )
-    connect( self.rd_mux0_sel    , self.rd_mux0.sel    )
-    connect( self.rf.rd_data[0]  , self.rd_mux0.in_[0] )
-    connect( self.rd_mux0.in_[1] , 16                  )
+    self.op0_mux = pmlib.muxes.Mux2( nbits )
+    connect( self.op0_mux_sel    , self.op0_mux.sel    )
+    connect( self.rf.rd_data[0]  , self.op0_mux.in_[0] )
+    connect( self.op0_mux.in_[1] , 16                  )
 
     # Operand 1 Mux
 
-    self.rd_mux1 = pmlib.muxes.Mux3( nbits )
-    connect( self.rd_mux1_sel   ,  self.rd_mux1.sel    )
-    connect( self.rf.rd_data[1] ,  self.rd_mux1.in_[0] )
-    connect( self.zext.out      ,  self.rd_mux1.in_[1] )
-    connect( self.sext.out      ,  self.rd_mux1.in_[2] )
+    self.op1_mux = pmlib.muxes.Mux3( nbits )
+    connect( self.op1_mux_sel   ,  self.op1_mux.sel    )
+    connect( self.rf.rd_data[1] ,  self.op1_mux.in_[0] )
+    connect( self.zext.out      ,  self.op1_mux.in_[1] )
+    connect( self.sext.out      ,  self.op1_mux.in_[2] )
 
     # Branch Target
 
@@ -155,20 +155,20 @@ class ProcIterParcV1Dpath(Model):
 
     # Operand 0 Register
 
-    self.rd_reg0 = pmlib.regs.Reg( nbits )
-    connect( self.rd_mux0.out   , self.rd_reg0.in_ )
+    self.op0_reg = pmlib.regs.Reg( nbits )
+    connect( self.op0_mux.out   , self.op0_reg.in_ )
 
     # Operand 1 Register
 
-    self.rd_reg1 = pmlib.regs.Reg( nbits )
-    connect( self.rd_mux1.out   , self.rd_reg1.in_ )
+    self.op1_reg = pmlib.regs.Reg( nbits )
+    connect( self.op1_mux.out   , self.op1_reg.in_ )
 
     # ALU
 
     self.alu = ALU( nbits=nbits )
-    connect( self.alu_sel       ,   self.alu.sel )
-    connect( self.rd_reg0.out   ,   self.alu.in0 )
-    connect( self.rd_reg1.out   ,   self.alu.in1 )
+    connect( self.alu_fn        ,   self.alu.sel )
+    connect( self.op0_reg.out   ,   self.alu.in0 )
+    connect( self.op1_reg.out   ,   self.alu.in1 )
 
     # Store Data Register
 
@@ -202,27 +202,27 @@ class ProcIterParcV1Dpath(Model):
 
     # Load Data Register
 
-    self.dmemreg = pmlib.regs.Reg( nbits )
-    connect( self.dmemresp_msg[ mresp.data_slice ], self.dmemreg.in_ )
+    self.dmemresp_reg = pmlib.regs.Reg( nbits )
+    connect( self.dmemresp_msg[ mresp.data_slice ], self.dmemresp_reg.in_ )
 
     # Register File Write Data Mux
 
-    self.wr_mux  = pmlib.muxes.Mux3( nbits )
-    connect( self.wr_mux_sel   ,  self.wr_mux.sel    )
-    connect( self.alu_reg.out  ,  self.wr_mux.in_[0] )
-    connect( self.dmemreg.out  ,  self.wr_mux.in_[1] )
-    connect( self.pc_4.out     ,  self.wr_mux.in_[2] )
+    self.wb_mux  = pmlib.muxes.Mux3( nbits )
+    connect( self.wb_mux_sel        ,  self.wb_mux.sel    )
+    connect( self.alu_reg.out       ,  self.wb_mux.in_[0] )
+    connect( self.dmemresp_reg.out  ,  self.wb_mux.in_[1] )
+    connect( self.pc_4.out          ,  self.wb_mux.in_[2] )
 
     # Register File Write
 
-    connect( self.rf.wr_en     , self.wr_en      )
-    connect( self.rf.wr_addr   , self.wr_addr    )
-    connect( self.rf.wr_data   , self.wr_mux.out )
+    connect( self.rf.wr_en     , self.rf_wen      )
+    connect( self.rf.wr_addr   , self.rf_waddr    )
+    connect( self.rf.wr_data   , self.wb_mux.out  )
 
     # Status Register
 
     self.status_reg = pmlib.regs.RegEnRst( nbits )
-    connect( self.status_reg.in_ , self.rd_reg1.out )
+    connect( self.status_reg.in_ , self.op1_reg.out )
     connect( self.status_reg.en  , self.status_en   )
     connect( self.status_reg.out , self.status      )
 
@@ -235,7 +235,7 @@ class ProcIterParcV1Dpath(Model):
     connect( self.pc_mux.in_[0] , self.pc_4.out    )
     connect( self.pc_mux.in_[1] , self.br_tgt.out  )
     connect( self.pc_mux.in_[2] , self.j_tgt.out   )
-    connect( self.pc_mux.in_[3] , self.rd_reg0.out )
+    connect( self.pc_mux.in_[3] , self.op0_reg.out )
 
 #-------------------------------------------------------------------------
 # Constants
@@ -308,12 +308,12 @@ class ProcIterParcV1Ctrl( Model ):
     self.inst_rst      = OutPort ( 1 )
     self.rd_addr0      = OutPort ( 5 )
     self.rd_addr1      = OutPort ( 5 )
-    self.wr_en         = OutPort ( 1 )
-    self.wr_addr       = OutPort ( 5 )
-    self.alu_sel       = OutPort ( 4 )
-    self.rd_mux0_sel   = OutPort ( 1 )
-    self.rd_mux1_sel   = OutPort ( 2 )
-    self.wr_mux_sel    = OutPort ( 2 )
+    self.rf_wen        = OutPort ( 1 )
+    self.rf_waddr      = OutPort ( 5 )
+    self.alu_fn        = OutPort ( 4 )
+    self.op0_mux_sel   = OutPort ( 1 )
+    self.op1_mux_sel   = OutPort ( 2 )
+    self.wb_mux_sel    = OutPort ( 2 )
     self.mreq_type     = OutPort ( 1 )
     self.pc_mux_sel    = OutPort ( 2 )
     self.pc_reg_en     = OutPort ( 1 )
@@ -331,15 +331,15 @@ class ProcIterParcV1Ctrl( Model ):
     connect( self.inst_type.out ,  self.ctrl_signals.inst_type   )
     connect( self.rd_addr0      ,  self.ctrl_signals.rd_addr0    )
     connect( self.rd_addr1      ,  self.ctrl_signals.rd_addr1    )
-    connect( self.wr_addr       ,  self.ctrl_signals.wr_addr     )
-    connect( self.alu_sel       ,  self.ctrl_signals.alu_sel     )
-    connect( self.rd_mux0_sel   ,  self.ctrl_signals.rd_mux0     )
-    connect( self.rd_mux1_sel   ,  self.ctrl_signals.rd_mux1     )
-    connect( self.wr_mux_sel    ,  self.ctrl_signals.wr_mux      )
+    connect( self.rf_waddr      ,  self.ctrl_signals.rf_waddr    )
+    connect( self.alu_fn        ,  self.ctrl_signals.alu_fn      )
+    connect( self.op0_mux_sel   ,  self.ctrl_signals.op0_mux_sel )
+    connect( self.op1_mux_sel   ,  self.ctrl_signals.op1_mux_sel )
+    connect( self.wb_mux_sel    ,  self.ctrl_signals.wb_mux_sel  )
     connect( self.mreq_type     ,  self.ctrl_signals.mreq_type   )
     # TODO
     #connect( self.pc_mux_sel    ,     self.ctrl_signals.pc_mux      )
-    connect( self.status_en     ,  self.ctrl_signals.cp0_en      )
+    connect( self.status_en     ,  self.ctrl_signals.cpr_wen     )
 
     # State Transition Variables
 
@@ -399,7 +399,7 @@ class ProcIterParcV1Ctrl( Model ):
     self.dmemresp_rdy.value = 1
 
     # TODO: have control signal generator make this logic?
-    self.wr_en.value = ( self.ctrl_signals.wr_en.value and
+    self.rf_wen.value = ( self.ctrl_signals.rf_wen.value and
                         (self.state.value == STATE_AW or
                          self.state.value == STATE_MW or
                          self.state.value == STATE_JL ))
@@ -543,12 +543,12 @@ class ProcIterParcV1( Model ):
     connect( self.ctrl.inst_rst    , self.dpath.inst_rst    )
     connect( self.ctrl.rd_addr0    , self.dpath.rd_addr0    )
     connect( self.ctrl.rd_addr1    , self.dpath.rd_addr1    )
-    connect( self.ctrl.wr_en       , self.dpath.wr_en       )
-    connect( self.ctrl.wr_addr     , self.dpath.wr_addr     )
-    connect( self.ctrl.alu_sel     , self.dpath.alu_sel     )
-    connect( self.ctrl.rd_mux0_sel , self.dpath.rd_mux0_sel )
-    connect( self.ctrl.rd_mux1_sel , self.dpath.rd_mux1_sel )
-    connect( self.ctrl.wr_mux_sel  , self.dpath.wr_mux_sel  )
+    connect( self.ctrl.rf_wen      , self.dpath.rf_wen      )
+    connect( self.ctrl.rf_waddr    , self.dpath.rf_waddr    )
+    connect( self.ctrl.alu_fn      , self.dpath.alu_fn      )
+    connect( self.ctrl.op0_mux_sel , self.dpath.op0_mux_sel )
+    connect( self.ctrl.op1_mux_sel , self.dpath.op1_mux_sel )
+    connect( self.ctrl.wb_mux_sel  , self.dpath.wb_mux_sel  )
     connect( self.ctrl.mreq_type   , self.dpath.mreq_type   )
     connect( self.ctrl.pc_mux_sel  , self.dpath.pc_mux_sel  )
     connect( self.ctrl.pc_reg_en   , self.dpath.pc_reg_en   )
