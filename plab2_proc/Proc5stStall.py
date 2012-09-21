@@ -1,5 +1,5 @@
 #=========================================================================
-# Lab 2 - Iterative ParcV1 Processor
+# Lab 2 - 5-Stage Pipelined Parc Processor with Stalls
 #=========================================================================
 
 from pymtl import *
@@ -15,11 +15,15 @@ from misc_units        import JumpTarget
 import ParcISA as isa
 import pmlib
 
+#--- gen-harness : begin cut ---------------------------------------------
+from ProcIterParcV1 import ProcIterParcV1Dpath, ProcIterParcV1Ctrl
+#--- gen-harness : end cut ---------------------------------------------
+
 #=========================================================================
-# Iterative ParcV1 Processor Datapath
+# 5-Stage Pipelined Parc Processor Datapath
 #=========================================================================
 
-class ProcIterParcV1Dpath(Model):
+class Proc5stStallDpath(Model):
 
   #-----------------------------------------------------------------------
   # Constructor
@@ -40,12 +44,20 @@ class ProcIterParcV1Dpath(Model):
     self.dmemreq_msg  = OutPort ( mreq.nbits  )
     self.dmemresp_msg = InPort  ( mresp.nbits )
 
-    # TODO: make this a port bundle!
+    # Add Control/Status Signals Here!!!
+
+
+
+
+
+#--- gen-harness : begin cut ---------------------------------------------
+
+    # Control Signals
 
     self.inst         = OutPort ( nbits )
+    self.br_eq        = OutPort ( 1 )
     self.inst_en      = InPort  ( 1 )
     self.inst_rst     = InPort  ( 1 )
-
     self.rd_addr0     = InPort  ( 5 )
     self.rd_addr1     = InPort  ( 5 )
     self.wr_en        = InPort  ( 1 )
@@ -59,226 +71,47 @@ class ProcIterParcV1Dpath(Model):
     self.pc_reg_en    = InPort  ( 1 )
     self.status_en    = InPort  ( 1 )
 
-    self.br_eq        = OutPort ( 1 )
+    # TEMPORARY: Wrapper Connections
 
-    # Wires for quick acces to variables
+    self.idpath = ProcIterParcV1Dpath( nbits, reset_vector )
 
-    self.pc           = Wire( nbits )
+    connect( self.status       , self.idpath.status        )
 
-    #---------------------------------------------------------------------
-    # P Stage
-    #---------------------------------------------------------------------
+    connect( self.imemreq_msg  , self.idpath.imemreq_msg   )
 
-    # PC Mux
+    connect( self.imemresp_msg , self.idpath.imemresp_msg  )
 
-    self.pc_mux = pmlib.muxes.Mux4( nbits )
-    connect( self.pc_mux.sel ,  self.pc_mux_sel )
+    connect( self.dmemreq_msg  , self.idpath.dmemreq_msg   )
 
-    #---------------------------------------------------------------------
-    # F Stage
-    #---------------------------------------------------------------------
+    connect( self.dmemresp_msg , self.idpath.dmemresp_msg  )
 
-    # PC Register
+    connect( self.inst        , self.idpath.inst        )
+    connect( self.br_eq       , self.idpath.br_eq       )
+    connect( self.inst_en     , self.idpath.inst_en     )
+    connect( self.inst_rst    , self.idpath.inst_rst    )
+    connect( self.rd_addr0    , self.idpath.rd_addr0    )
+    connect( self.rd_addr1    , self.idpath.rd_addr1    )
+    connect( self.wr_en       , self.idpath.wr_en       )
+    connect( self.wr_addr     , self.idpath.wr_addr     )
+    connect( self.alu_sel     , self.idpath.alu_sel     )
+    connect( self.rd_mux0_sel , self.idpath.rd_mux0_sel )
+    connect( self.rd_mux1_sel , self.idpath.rd_mux1_sel )
+    connect( self.wr_mux_sel  , self.idpath.wr_mux_sel  )
+    connect( self.mreq_type   , self.idpath.mreq_type   )
+    connect( self.pc_mux_sel  , self.idpath.pc_mux_sel  )
+    connect( self.pc_reg_en   , self.idpath.pc_reg_en   )
+    connect( self.status_en   , self.idpath.status_en   )
 
-    self.pc_reg = pmlib.regs.RegEnRst( nbits, reset_value=reset_vector )
-    connect( self.pc_reg.in_ ,  self.pc_mux.out )
-    connect( self.pc_reg.en  ,  self.pc_reg_en  )
-    connect( self.pc_reg.out ,  self.pc         )
+    self.pc           = self.idpath.pc
+    self.rf           = self.idpath.rf
 
-    # PC+4 Incrementer
-
-    self.pc_4 = pmlib.arith.Incrementer( nbits, 4 )
-    connect( self.pc_4.in_ , self.pc )
-
-    # Instruction Memory Request
-
-    connect( self.imemreq_msg[ mreq.addr_slice ], self.pc_reg.out )
-
-    #---------------------------------------------------------------------
-    # D Stage
-    #---------------------------------------------------------------------
-
-    # Instruction Register
-
-    self.inst_reg = pmlib.regs.RegEnRst( nbits )
-    connect( self.inst_reg.in_,
-             self.imemresp_msg[self.mreq.data_slice] )
-    connect( self.inst_reg.en    , self.inst_en  )
-    connect( self.inst_reg.out   , self.inst     )
-    # TODO: figure out a way to reset inst to nop in P stage?
-    #connect( self.inst_reg.reset, self.inst_rst   )
-
-    # Register File
-
-    self.rf = RegisterFile( nbits=nbits, nregs=32, rd_ports=2 )
-    connect( self.rf.rd_addr[0]  , self.rd_addr0 )
-    connect( self.rf.rd_addr[1]  , self.rd_addr1 )
-
-    # Sign Extender
-
-    self.sext = pmlib.arith.SignExtender( in_nbits = 16, out_nbits = nbits )
-    connect( self.inst[isa.IMM]  , self.sext.in_ )
-
-    # Zero Extender
-
-    self.zext = pmlib.arith.ZeroExtender( in_nbits = 16, out_nbits = nbits )
-    connect( self.inst[isa.IMM]  , self.zext.in_ )
-
-    # Operand 0 Mux
-
-    self.rd_mux0 = pmlib.muxes.Mux2( nbits )
-    connect( self.rd_mux0_sel    , self.rd_mux0.sel    )
-    connect( self.rf.rd_data[0]  , self.rd_mux0.in_[0] )
-    connect( self.rd_mux0.in_[1] , 16                  )
-
-    # Operand 1 Mux
-
-    self.rd_mux1 = pmlib.muxes.Mux3( nbits )
-    connect( self.rd_mux1_sel   ,  self.rd_mux1.sel    )
-    connect( self.rf.rd_data[1] ,  self.rd_mux1.in_[0] )
-    connect( self.zext.out      ,  self.rd_mux1.in_[1] )
-    connect( self.sext.out      ,  self.rd_mux1.in_[2] )
-
-    # Branch Target
-
-    self.br_tgt = BranchTarget( nbits )
-    connect( self.br_tgt.pc_4   ,  self.pc_4.out      )
-    connect( self.br_tgt.imm    ,  self.inst[isa.IMM] )
-
-    # Jump Target
-
-    self.j_tgt = JumpTarget( nbits )
-    connect( self.j_tgt.pc_4    ,  self.pc_4.out      )
-    connect( self.j_tgt.tgt     ,  self.inst[isa.TGT] )
-
-    #---------------------------------------------------------------------
-    # X Stage
-    #---------------------------------------------------------------------
-
-    # Operand 0 Register
-
-    self.rd_reg0 = pmlib.regs.Reg( nbits )
-    connect( self.rd_mux0.out   , self.rd_reg0.in_ )
-
-    # Operand 1 Register
-
-    self.rd_reg1 = pmlib.regs.Reg( nbits )
-    connect( self.rd_mux1.out   , self.rd_reg1.in_ )
-
-    # ALU
-
-    self.alu = ALU( nbits=nbits )
-    connect( self.alu_sel       ,   self.alu.sel )
-    connect( self.rd_reg0.out   ,   self.alu.in0 )
-    connect( self.rd_reg1.out   ,   self.alu.in1 )
-
-    # Store Data Register
-
-    self.wdata_reg = pmlib.regs.Reg( nbits )
-    connect( self.rf.rd_data[1] , self.wdata_reg.in_ )
-
-    # Data Memory Request
-
-    connect( self.mreq_type     , self.dmemreq_msg[ mreq.type_slice ]  )
-    connect( self.alu.out       , self.dmemreq_msg[ mreq.addr_slice ]  )
-    connect( self.wdata_reg.out , self.dmemreq_msg[ mreq.data_slice ]  )
-
-    #---------------------------------------------------------------------
-    # M Stage
-    #---------------------------------------------------------------------
-
-    # ALU Output Register
-
-    self.alu_reg = pmlib.regs.Reg( nbits )
-    connect( self.alu.out , self.alu_reg.in_ )
-
-    # BNE Comparator
-
-    self.br_cmp = pmlib.arith.ZeroComparator( nbits )
-    connect( self.alu.out , self.br_cmp.in_   )
-    connect( self.br_eq   ,   self.br_cmp.out )
-
-    #---------------------------------------------------------------------
-    # W Stage
-    #---------------------------------------------------------------------
-
-    # Load Data Register
-
-    self.dmemreg = pmlib.regs.Reg( nbits )
-    connect( self.dmemresp_msg[ mresp.data_slice ], self.dmemreg.in_ )
-
-    # Register File Write Data Mux
-
-    self.wr_mux  = pmlib.muxes.Mux3( nbits )
-    connect( self.wr_mux_sel   ,  self.wr_mux.sel    )
-    connect( self.alu_reg.out  ,  self.wr_mux.in_[0] )
-    connect( self.dmemreg.out  ,  self.wr_mux.in_[1] )
-    connect( self.pc_4.out     ,  self.wr_mux.in_[2] )
-
-    # Register File Write
-
-    connect( self.rf.wr_en     , self.wr_en      )
-    connect( self.rf.wr_addr   , self.wr_addr    )
-    connect( self.rf.wr_data   , self.wr_mux.out )
-
-    # Status Register
-
-    self.status_reg = pmlib.regs.RegEnRst( nbits )
-    connect( self.status_reg.in_ , self.rd_reg1.out )
-    connect( self.status_reg.en  , self.status_en   )
-    connect( self.status_reg.out , self.status      )
-
-    #---------------------------------------------------------------------
-    # P Stage
-    #---------------------------------------------------------------------
-
-    # PC Mux Inputs
-
-    connect( self.pc_mux.in_[0] , self.pc_4.out    )
-    connect( self.pc_mux.in_[1] , self.br_tgt.out  )
-    connect( self.pc_mux.in_[2] , self.j_tgt.out   )
-    connect( self.pc_mux.in_[3] , self.rd_reg0.out )
-
-#-------------------------------------------------------------------------
-# Constants
-#-------------------------------------------------------------------------
-# TODO: should put in control, but we need this for line tracing...
-
-STATE_P  =  0
-STATE_F  =  1
-STATE_D  =  2
-STATE_AA =  3
-STATE_AW =  4
-STATE_MA =  5
-STATE_MR =  6
-STATE_MW =  7
-STATE_BA =  8
-STATE_BW =  9
-STATE_JL = 10
-STATE_JR = 11
-STATE_C0 = 12
-
-state_to_str = {
-  STATE_P  : "P",
-  STATE_F  : "F",
-  STATE_D  : "D",
-  STATE_AA : "AA",
-  STATE_AW : "AW",
-  STATE_MA : "MA",
-  STATE_MR : "MR",
-  STATE_MW : "MW",
-  STATE_BA : "BA",
-  STATE_BW : "BW",
-  STATE_JL : "JL",
-  STATE_JR : "JR",
-  STATE_C0 : "C0",
-}
+#--- gen-harness : end cut ---------------------------------------------
 
 #=========================================================================
-# Iterative ParcV1 Processor Control
+# 5-Stage Pipelined Parc Processor Control
 #=========================================================================
 
-class ProcIterParcV1Ctrl( Model ):
+class Proc5stStallCtrl( Model ):
 
   #-----------------------------------------------------------------------
   # Constructor
@@ -302,6 +135,14 @@ class ProcIterParcV1Ctrl( Model ):
     self.dmemresp_val = InPort  ( 1 )
     self.dmemresp_rdy = OutPort ( 1 )
 
+    # Add Control/Status Signals Here!!!
+
+
+
+
+
+#--- gen-harness : begin cut ---------------------------------------------
+
     # Control Signals
 
     self.inst          = InPort  ( nbits )
@@ -321,151 +162,45 @@ class ProcIterParcV1Ctrl( Model ):
     self.pc_reg_en     = OutPort ( 1 )
     self.status_en     = OutPort ( 1 )
 
-    # Instruction Decoder
+    # TEMPORARY: Wrapper Connections
 
-    self.inst_type = DecodeInstType()
-    connect( self.inst          ,     self.inst_type.in_ )
+    self.ictrl = ProcIterParcV1Ctrl( nbits )
 
-    # Control Signal Generator
+    connect( self.go           , self.ictrl.go             )
 
-    self.ctrl_signals = DecodeCtrlSignals()
-    connect( self.inst          ,  self.ctrl_signals.inst_bits   )
-    connect( self.inst_type.out ,  self.ctrl_signals.inst_type   )
-    connect( self.rd_addr0      ,  self.ctrl_signals.rd_addr0    )
-    connect( self.rd_addr1      ,  self.ctrl_signals.rd_addr1    )
-    connect( self.wr_addr       ,  self.ctrl_signals.wr_addr     )
-    connect( self.alu_sel       ,  self.ctrl_signals.alu_sel     )
-    connect( self.rd_mux0_sel   ,  self.ctrl_signals.rd_mux0     )
-    connect( self.rd_mux1_sel   ,  self.ctrl_signals.rd_mux1     )
-    connect( self.wr_mux_sel    ,  self.ctrl_signals.wr_mux      )
-    connect( self.mreq_type     ,  self.ctrl_signals.mreq_type   )
-    #connect( self.pc_mux_sel    ,     self.ctrl_signals.pc_mux      )
-    connect( self.status_en     ,  self.ctrl_signals.cp0_en      )
+    connect( self.imemreq_val  , self.ictrl.imemreq_val    )
+    connect( self.imemreq_rdy  , self.ictrl.imemreq_rdy    )
 
-    # State Transition Variables
+    connect( self.imemresp_val , self.ictrl.imemresp_val   )
+    connect( self.imemresp_rdy , self.ictrl.imemresp_rdy   )
 
-    self.state    = Wire( 4 )
-    self.dispatch = Wire( 4 )
+    connect( self.dmemreq_val  , self.ictrl.dmemreq_val    )
+    connect( self.dmemreq_rdy  , self.ictrl.dmemreq_rdy    )
 
-  @posedge_clk
-  def seq_logic(self):
+    connect( self.dmemresp_val , self.ictrl.dmemresp_val   )
+    connect( self.dmemresp_rdy , self.ictrl.dmemresp_rdy   )
 
-    if self.reset.value:
-      self.state.next = STATE_P
-    else:
-      if   (self.state.value == STATE_P
-            and self.imemreq_val.value  and self.imemreq_rdy.value):
-        self.state.next = STATE_F
-      elif (self.state.value == STATE_F
-            and self.imemresp_val.value and self.imemresp_rdy.value):
-        self.state.next = STATE_D
-      elif (self.state.value == STATE_D):
-        self.state.next = self.dispatch.value
-      # ALU states
-      elif (self.state.value == STATE_AA):
-        self.state.next = STATE_AW
-      elif (self.state.value == STATE_AW):
-        self.state.next = STATE_P
-      # Memory states
-      # TODO: wait for val & rdy!!!!
-      elif (self.state.value == STATE_MA
-            and self.dmemreq_val.value  and self.dmemreq_rdy.value):
-        self.state.next = STATE_MR
-      elif (self.state.value == STATE_MR
-            and self.dmemresp_val.value and self.dmemresp_rdy.value):
-        self.state.next = STATE_MW
-      elif (self.state.value == STATE_MW):
-        self.state.next = STATE_P
-      # Branch states
-      elif (self.state.value == STATE_BA):
-        self.state.next = STATE_BW
-      elif (self.state.value == STATE_BW):
-        self.state.next = STATE_P
-      # Jump states
-      elif (self.state.value == STATE_JL):
-        self.state.next = STATE_P
-      elif (self.state.value == STATE_JR):
-        self.state.next = STATE_P
-      elif (self.state.value == STATE_C0):
-        self.state.next = STATE_P
+    connect( self.inst        , self.ictrl.inst        )
+    connect( self.br_eq       , self.ictrl.br_eq       )
+    connect( self.inst_en     , self.ictrl.inst_en     )
+    connect( self.inst_rst    , self.ictrl.inst_rst    )
+    connect( self.rd_addr0    , self.ictrl.rd_addr0    )
+    connect( self.rd_addr1    , self.ictrl.rd_addr1    )
+    connect( self.wr_en       , self.ictrl.wr_en       )
+    connect( self.wr_addr     , self.ictrl.wr_addr     )
+    connect( self.alu_sel     , self.ictrl.alu_sel     )
+    connect( self.rd_mux0_sel , self.ictrl.rd_mux0_sel )
+    connect( self.rd_mux1_sel , self.ictrl.rd_mux1_sel )
+    connect( self.wr_mux_sel  , self.ictrl.wr_mux_sel  )
+    connect( self.mreq_type   , self.ictrl.mreq_type   )
+    connect( self.pc_mux_sel  , self.ictrl.pc_mux_sel  )
+    connect( self.pc_reg_en   , self.ictrl.pc_reg_en   )
+    connect( self.status_en   , self.ictrl.status_en   )
 
-
-  @combinational
-  def comb_logic(self):
-    self.imemreq_val.value  = ((self.state.value == STATE_P) and
-                               (not self.reset.value) and
-                               self.go.value)
-    self.imemresp_rdy.value = 1
-    self.dmemreq_val.value  = (self.state.value == STATE_MA)
-    self.dmemresp_rdy.value = 1
-
-    # TODO: have control signal generator make this logic?
-    self.wr_en.value = ( self.ctrl_signals.wr_en.value and
-                        (self.state.value == STATE_AW or
-                         self.state.value == STATE_MW or
-                         self.state.value == STATE_JL ))
-
-    self.inst_en.value  = (self.imemresp_val.value and
-                           self.imemresp_rdy.value)
-
-    self.inst_rst.value = (self.state.value == STATE_P)
-
-    if   self.inst_type.out.value == isa.NOP:
-      self.dispatch.value = STATE_P
-    elif self.inst_type.out.value == isa.ADDIU:
-      self.dispatch.value = STATE_AA
-    elif self.inst_type.out.value == isa.ORI:
-      self.dispatch.value = STATE_AA
-    elif self.inst_type.out.value == isa.LUI:
-      self.dispatch.value = STATE_AA
-    elif self.inst_type.out.value == isa.ADDU:
-      self.dispatch.value = STATE_AA
-    elif self.inst_type.out.value == isa.LW:
-      self.dispatch.value = STATE_MA
-    elif self.inst_type.out.value == isa.SW:
-      self.dispatch.value = STATE_MA
-    elif self.inst_type.out.value == isa.BNE:
-      self.dispatch.value = STATE_BA
-    elif self.inst_type.out.value == isa.JAL:
-      self.dispatch.value = STATE_JL
-    elif self.inst_type.out.value == isa.JR:
-      self.dispatch.value = STATE_JR
-    elif self.inst_type.out.value == isa.MTC0:
-      self.dispatch.value = STATE_C0
-    else:
-      raise Exception("inst not implemented yet!")
-
-    # TEMPORARY PC_MUX LOGIC
-    if (self.state.value == STATE_D) and self.dispatch.value == STATE_P:
-      self.pc_reg_en.value = 1
-      self.pc_mux_sel.value = 0
-    elif (self.state.value == STATE_AW):
-      self.pc_reg_en.value = 1
-      self.pc_mux_sel.value = 0
-    elif (self.state.value == STATE_MW):
-      self.pc_reg_en.value = 1
-      self.pc_mux_sel.value = 0
-    elif (self.state.value == STATE_BW) and self.br_eq.value:
-      self.pc_reg_en.value = 1
-      self.pc_mux_sel.value = 0
-    elif (self.state.value == STATE_BW):
-      self.pc_reg_en.value = 1
-      self.pc_mux_sel.value = 1
-    elif (self.state.value == STATE_JL):
-      self.pc_reg_en.value = 1
-      self.pc_mux_sel.value = 2
-    elif (self.state.value == STATE_JR):
-      self.pc_reg_en.value = 1
-      self.pc_mux_sel.value = 3
-    elif (self.state.value == STATE_C0):
-      self.pc_reg_en.value = 1
-      self.pc_mux_sel.value = 0
-    else:
-      self.pc_reg_en.value = 0
-
+#--- gen-harness : end cut ---------------------------------------------
 
 #=========================================================================
-# Iterative ParcV1 Processor
+# Pipelined Parc Processor
 #=========================================================================
 
 class Proc5stStall( Model ):
@@ -508,8 +243,8 @@ class Proc5stStall( Model ):
     # Static elaboration
     #---------------------------------------------------------------------
 
-    self.ctrl  = ProcIterParcV1Ctrl ( nbits )
-    self.dpath = ProcIterParcV1Dpath( nbits, reset_vector=reset_vector )
+    self.ctrl  = Proc5stStallCtrl ( nbits )
+    self.dpath = Proc5stStallDpath( nbits, reset_vector=reset_vector )
 
     # Test Manager Signals
 
@@ -536,9 +271,18 @@ class Proc5stStall( Model ):
     connect( self.dmemresp_val , self.ctrl.dmemresp_val   )
     connect( self.dmemresp_rdy , self.ctrl.dmemresp_rdy   )
 
+    # Add Control/Status Signal Connections Here!!!
+
+
+
+
+
+#--- gen-harness : begin cut ---------------------------------------------
+
     # Control Signals
 
     connect( self.ctrl.inst        , self.dpath.inst        )
+    connect( self.ctrl.br_eq       , self.dpath.br_eq       )
     connect( self.ctrl.inst_en     , self.dpath.inst_en     )
     connect( self.ctrl.inst_rst    , self.dpath.inst_rst    )
     connect( self.ctrl.rd_addr0    , self.dpath.rd_addr0    )
@@ -552,17 +296,19 @@ class Proc5stStall( Model ):
     connect( self.ctrl.mreq_type   , self.dpath.mreq_type   )
     connect( self.ctrl.pc_mux_sel  , self.dpath.pc_mux_sel  )
     connect( self.ctrl.pc_reg_en   , self.dpath.pc_reg_en   )
-    connect( self.ctrl.br_eq       , self.dpath.br_eq       )
     connect( self.ctrl.status_en   , self.dpath.status_en   )
+
+#--- gen-harness : end cut ---------------------------------------------
 
   #-----------------------------------------------------------------------
   # Line tracing
   #-----------------------------------------------------------------------
 
   def line_trace( self ):
-    line =  "state: {:2}  pc: {:3x}  inst {:5}".format(
-        state_to_str[self.ctrl.state.value.uint],
-        self.dpath.pc.value.uint,
-        isa.inst_to_str[self.ctrl.inst_type.out.value.uint] )
-    return line
+    return " "
+  #  line =  "state: {:2}  pc: {:3x}  inst {:5}".format(
+  #      state_to_str[self.ctrl.state.value.uint],
+  #      self.dpath.pc.value.uint,
+  #      isa.inst_to_str[self.ctrl.inst_type.out.value.uint] )
+  #  return line
 

@@ -40,12 +40,12 @@ class ProcIterParcV1Dpath(Model):
     self.dmemreq_msg  = OutPort ( mreq.nbits  )
     self.dmemresp_msg = InPort  ( mresp.nbits )
 
-    # TODO: make this a port bundle!
+    # Control Signals
 
     self.inst         = OutPort ( nbits )
+    self.br_eq        = OutPort ( 1 )
     self.inst_en      = InPort  ( 1 )
     self.inst_rst     = InPort  ( 1 )
-
     self.rd_addr0     = InPort  ( 5 )
     self.rd_addr1     = InPort  ( 5 )
     self.wr_en        = InPort  ( 1 )
@@ -58,8 +58,6 @@ class ProcIterParcV1Dpath(Model):
     self.pc_mux_sel   = InPort  ( 2 )
     self.pc_reg_en    = InPort  ( 1 )
     self.status_en    = InPort  ( 1 )
-
-    self.br_eq        = OutPort ( 1 )
 
     # Wires for quick acces to variables
 
@@ -339,6 +337,7 @@ class ProcIterParcV1Ctrl( Model ):
     connect( self.rd_mux1_sel   ,  self.ctrl_signals.rd_mux1     )
     connect( self.wr_mux_sel    ,  self.ctrl_signals.wr_mux      )
     connect( self.mreq_type     ,  self.ctrl_signals.mreq_type   )
+    # TODO
     #connect( self.pc_mux_sel    ,     self.ctrl_signals.pc_mux      )
     connect( self.status_en     ,  self.ctrl_signals.cp0_en      )
 
@@ -347,6 +346,7 @@ class ProcIterParcV1Ctrl( Model ):
     self.state    = Wire( 4 )
     self.dispatch = Wire( 4 )
 
+  # TODO: clean up this logic
   @posedge_clk
   def seq_logic(self):
 
@@ -367,7 +367,6 @@ class ProcIterParcV1Ctrl( Model ):
       elif (self.state.value == STATE_AW):
         self.state.next = STATE_P
       # Memory states
-      # TODO: wait for val & rdy!!!!
       elif (self.state.value == STATE_MA
             and self.dmemreq_val.value  and self.dmemreq_rdy.value):
         self.state.next = STATE_MR
@@ -539,6 +538,7 @@ class ProcIterParcV1( Model ):
     # Control Signals
 
     connect( self.ctrl.inst        , self.dpath.inst        )
+    connect( self.ctrl.br_eq       , self.dpath.br_eq       )
     connect( self.ctrl.inst_en     , self.dpath.inst_en     )
     connect( self.ctrl.inst_rst    , self.dpath.inst_rst    )
     connect( self.ctrl.rd_addr0    , self.dpath.rd_addr0    )
@@ -552,7 +552,6 @@ class ProcIterParcV1( Model ):
     connect( self.ctrl.mreq_type   , self.dpath.mreq_type   )
     connect( self.ctrl.pc_mux_sel  , self.dpath.pc_mux_sel  )
     connect( self.ctrl.pc_reg_en   , self.dpath.pc_reg_en   )
-    connect( self.ctrl.br_eq       , self.dpath.br_eq       )
     connect( self.ctrl.status_en   , self.dpath.status_en   )
 
   #-----------------------------------------------------------------------
