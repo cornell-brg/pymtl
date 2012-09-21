@@ -6,10 +6,10 @@ include_full_subpkgs = [
   "pex_regincr",
   "pex_sorter",
   "pex_gcd",
+  "plab1_imul",
 ]
 
 include_partial_subpkgs = [
-  "plab1_imul",
   "plab2_proc",
 ]
 
