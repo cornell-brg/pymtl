@@ -1,17 +1,22 @@
 #=========================================================================
-# 5-Stage Pipelined Parc Processor with Stalls
+# 5-Stage Pipelined Parc Processor with Stalls Test Suite
 #=========================================================================
 
 from pymtl import *
 import pmlib
 
-from Proc5stStall import Proc5stStall
-import ParcISA as isa
+from pmlib.SparseMemoryImage import SparseMemoryImage
+from Proc5stStall            import Proc5stStall
+from ProcIterParcV1_test     import run_proc_mgr_test
 
-from ProcIterParcV1_test import *
+from asm_parcv1_tests import *
+
+#=========================================================================
+# Assembly Unit Tests
+#=========================================================================
 
 #-------------------------------------------------------------------------
-# basic Test
+# basic test
 #-------------------------------------------------------------------------
 
 def test_basic_delay0( dump_vcd ):
@@ -29,7 +34,7 @@ def test_basic_delay5( dump_vcd ):
                      5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
-# ori Test
+# ori
 #-------------------------------------------------------------------------
 
 def test_ori_delay0( dump_vcd ):
@@ -47,7 +52,7 @@ def test_ori_delay5( dump_vcd ):
                       5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
-# addiu Test
+# addiu
 #-------------------------------------------------------------------------
 
 def test_addiu_delay0( dump_vcd ):
@@ -65,7 +70,7 @@ def test_addiu_delay5( dump_vcd ):
                       5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
-# lui Test
+# lui
 #-------------------------------------------------------------------------
 
 def test_lui_delay0( dump_vcd ):
@@ -83,7 +88,7 @@ def test_lui_delay5( dump_vcd ):
                       5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
-# addu Test
+# addu
 #-------------------------------------------------------------------------
 
 def test_addu_delay0( dump_vcd ):
@@ -101,7 +106,7 @@ def test_addu_delay5( dump_vcd ):
                       5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
-# lw Test
+# lw
 #-------------------------------------------------------------------------
 
 def test_lw_delay0( dump_vcd ):
@@ -121,7 +126,7 @@ def test_lw_delay5( dump_vcd ):
                       5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
-# sw Test
+# sw
 #-------------------------------------------------------------------------
 
 def test_sw_delay0( dump_vcd ):
@@ -141,7 +146,7 @@ def test_sw_delay5( dump_vcd ):
                       5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
-# bne Test
+# bne
 #-------------------------------------------------------------------------
 
 def test_bne_delay0( dump_vcd ):
@@ -159,7 +164,7 @@ def test_bne_delay5( dump_vcd ):
                       5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
-# jal Test
+# jal
 #-------------------------------------------------------------------------
 
 def test_jal_delay0( dump_vcd ):
@@ -175,7 +180,7 @@ def test_jal_delay5( dump_vcd ):
                      5, sparse_mem_img )
 
 #-------------------------------------------------------------------------
-# jr Test
+# jr
 #-------------------------------------------------------------------------
 
 def test_jr_delay0( dump_vcd ):
