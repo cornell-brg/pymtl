@@ -9,7 +9,10 @@ plab2_proc_srcs = \
   RegisterFile.py \
   DecodeInstType.py \
   ParcProcMultiCycle.py \
+  ParcProc5stStallDecodeCtrl.py \
   ParcProc5stStall.py \
+  ParcProc5stStallCtrl.py \
+  ParcProc5stStallDpath.py \
   ParcProc5stBypass.py \
 
 plab2_proc_test_srcs = \
