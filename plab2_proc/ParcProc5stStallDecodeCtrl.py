@@ -139,7 +139,7 @@ class ParcProc5stStallDecodeCtrl( Model ):
       self.cs[RF_WEN].value       = 1
       self.cs[RF_WADDR].value     = self.inst_bits[ isa.RT ].value
       self.cs[OP0_MUX_SEL].value  = RD0_RF
-      self.cs[OP1_MUX_SEL].value  = RD1_SEXT
+      self.cs[OP1_MUX_SEL].value  = RD1_ZEXT
       self.cs[ALU_FN].value       = ALU_OR
       self.cs[CPR_WEN].value      = X
       self.cs[MEM_REQ_EN].value   = X
@@ -189,7 +189,7 @@ class ParcProc5stStallDecodeCtrl( Model ):
       self.cs[RT_RADDR].value     = self.inst_bits[ isa.RT ].value
       self.cs[RF_WEN].value       = X
       self.cs[RF_WADDR].value     = X
-      self.cs[OP0_MUX_SEL].value  = X
+      self.cs[OP0_MUX_SEL].value  = RD0_0
       self.cs[OP1_MUX_SEL].value  = RD1_RF
       self.cs[ALU_FN].value       = ALU_ADD
       self.cs[CPR_WEN].value      = 1

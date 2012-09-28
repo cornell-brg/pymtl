@@ -21,11 +21,11 @@ class TestHarness(Model):
   #-------------------------------------------------------------------------
 
   def __init__( s, ModelType, memreq_params, memresp_params,
-                mem_delay, sparse_mem_img ):
+                mem_delay, sparse_mem_img, reset_vector ):
 
     # Instantiate models
 
-    s.proc     = ModelType( reset_vector=0x808000 )
+    s.proc     = ModelType( reset_vector )
 
     s.mem      = TestMemory( memreq_params, memresp_params, 2,
                              mem_delay, mem_nbytes=2**24  )
@@ -77,7 +77,8 @@ class TestHarness(Model):
 #---------------------------------------------------------------------------
 
 def run_proc_mgr_test( ModelType, dump_vcd, vcd_file_name,
-                       mem_delay, sparse_mem_img, result ):
+                       mem_delay, sparse_mem_img, reset_vector = 0x400,
+                       result = 1 ):
 
   # Instantiate and elaborate the model
 
@@ -85,7 +86,7 @@ def run_proc_mgr_test( ModelType, dump_vcd, vcd_file_name,
   memresp_params = pmlib.mem_msgs.MemRespParams( 32 )
 
   model = TestHarness( ModelType, memreq_params, memresp_params,
-                       mem_delay, sparse_mem_img )
+                       mem_delay, sparse_mem_img, reset_vector )
   model.elaborate()
 
   # Create a simulator using the simulation tool
@@ -134,7 +135,7 @@ def test_addiu_no_stall( dump_vcd ):
 
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_addiu_no_stall.vcd",
-                     0, sparse_mem_img, 4 )
+                     0, sparse_mem_img, 0x808000, 4 )
 
 def test_addiu_stall_W( dump_vcd ):
 
@@ -153,7 +154,7 @@ def test_addiu_stall_W( dump_vcd ):
 
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_addiu_stall_W.vcd",
-                     0, sparse_mem_img, 4 )
+                     0, sparse_mem_img, 0x808000, 4 )
 
 def test_addiu_stall_M( dump_vcd ):
 
@@ -173,7 +174,7 @@ def test_addiu_stall_M( dump_vcd ):
 
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_addiu_stall_M.vcd",
-                     0, sparse_mem_img, 4 )
+                     0, sparse_mem_img, 0x808000, 4 )
 
 def test_addiu_stall_X( dump_vcd ):
 
@@ -192,7 +193,7 @@ def test_addiu_stall_X( dump_vcd ):
 
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_addiu_stall_X.vcd",
-                     0, sparse_mem_img, 4 )
+                     0, sparse_mem_img, 0x808000, 4 )
 
 #---------------------------------------------------------------------------
 # Assembly Tests - Using Start/End Macros
@@ -214,15 +215,15 @@ def test_lui( dump_vcd ):
 
   asm_test = ( test_start +
               """
-                lui  $2, 0xffff
-                mtc0 $2, $1
+                lui   $2, 0x7fff
+                mtc0  $2, $1
               """
               + test_end )
 
   sparse_mem_img = SparseMemoryImage( asm_str = asm_test )
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_lui.vcd",
-                     0, sparse_mem_img, 0xffff0000 )
+                     0, sparse_mem_img, 0x808000, 0x7fff0000 )
 
 def test_ori( dump_vcd ):
 
@@ -237,7 +238,7 @@ def test_ori( dump_vcd ):
   sparse_mem_img = SparseMemoryImage( asm_str = asm_test )
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_ori.vcd",
-                     0, sparse_mem_img, 0xffffffff )
+                     0, sparse_mem_img, 0x808000, 0xffffffff )
 
 def test_addu( dump_vcd ):
 
@@ -252,7 +253,7 @@ def test_addu( dump_vcd ):
   sparse_mem_img = SparseMemoryImage( asm_str = asm_test )
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_addu.vcd",
-                     0, sparse_mem_img, 4 )
+                     0, sparse_mem_img, 0x808000, 4 )
 
 def test_lw_sw( dump_vcd ):
 
@@ -277,7 +278,7 @@ def test_lw_sw( dump_vcd ):
   sparse_mem_img = SparseMemoryImage( asm_str = asm_test )
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_lw_sw.vcd",
-                     4, sparse_mem_img, 4 )
+                     0, sparse_mem_img, 0x808000, 4 )
 
 def test_bne( dump_vcd ):
 
@@ -285,9 +286,6 @@ def test_bne( dump_vcd ):
               """
               li    $2,  0
               li    $3,  1
-              nop
-              nop
-              nop
               bne   $2, $3, 1f
               jal   2f
               mtc0  $4, $1
@@ -303,7 +301,7 @@ def test_bne( dump_vcd ):
   sparse_mem_img = SparseMemoryImage( asm_str = asm_test )
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_bne.vcd",
-                     0, sparse_mem_img, 1 )
+                     0, sparse_mem_img, 0x808000, 1 )
 
 def test_jal( dump_vcd ):
 
@@ -326,7 +324,7 @@ def test_jal( dump_vcd ):
   sparse_mem_img = SparseMemoryImage( asm_str = asm_test )
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_jal.vcd",
-                     0, sparse_mem_img, 1 )
+                     0, sparse_mem_img, 0x808000, 1 )
 
 def test_jr( dump_vcd ):
 
@@ -348,4 +346,151 @@ def test_jr( dump_vcd ):
   sparse_mem_img = SparseMemoryImage( asm_str = asm_test )
   run_proc_mgr_test( ParcProc5stStall, dump_vcd,
                      "test_jr.vcd",
-                     0, sparse_mem_img, 1 )
+                     0, sparse_mem_img, 0x808000, 1 )
+
+#-------------------------------------------------------------------------
+# ori
+#-------------------------------------------------------------------------
+
+vmh_dir = '../tests/build/vmh/'
+
+def test_ori_delay0( dump_vcd ):
+ test_file = vmh_dir + 'parcv1-ori.vmh'
+ sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+ run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+                    "test_ori_delay0.vcd", 0, sparse_mem_img )
+
+#def test_ori_delay5( dump_vcd ):
+# test_file = vmh_dir + 'parcv1-ori.vmh'
+# sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+# run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+#                    "test_ori_delay5.vcd", 5, sparse_mem_img )
+
+#-------------------------------------------------------------------------
+# addiu
+#-------------------------------------------------------------------------
+
+def test_addiu_delay0( dump_vcd ):
+ test_file = vmh_dir + 'parcv1-addiu.vmh'
+ sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+ run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+                    "test_addiu_delay0.vcd", 0, sparse_mem_img )
+
+#def test_addiu_delay5( dump_vcd ):
+# test_file = vmh_dir + 'parcv1-addiu.vmh'
+# sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+# run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+#                    "test_addiu_delay5.vcd", 5, sparse_mem_img )
+
+#-------------------------------------------------------------------------
+# lui
+#-------------------------------------------------------------------------
+
+def test_lui_delay0( dump_vcd ):
+ test_file = vmh_dir + 'parcv1-lui.vmh'
+ sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+ run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+                     "test_lui_delay0.vcd", 0, sparse_mem_img )
+
+#def test_lui_delay5( dump_vcd ):
+# test_file = vmh_dir + 'parcv1-lui.vmh'
+# sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+# run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+#                    "test_lui_delay5.vcd", 5, sparse_mem_img )
+
+#-------------------------------------------------------------------------
+# addu
+#-------------------------------------------------------------------------
+
+def test_addu_delay0( dump_vcd ):
+ test_file = vmh_dir + 'parcv1-addu.vmh'
+ sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+ run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+                     "test_addu_delay0.vcd", 0, sparse_mem_img )
+
+#def test_addu_delay5( dump_vcd ):
+# test_file = vmh_dir + 'parcv1-addu.vmh'
+# sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+# run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+#                    "test_addu_delay5.vcd", 5, sparse_mem_img )
+
+#-------------------------------------------------------------------------
+# lw
+#-------------------------------------------------------------------------
+
+def test_lw_delay0( dump_vcd ):
+ test_file = vmh_dir + 'parcv1-lw.vmh'
+ sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+ run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+                     "test_lw_delay0.vcd", 0, sparse_mem_img )
+
+#def test_lw_delay5( dump_vcd ):
+# test_file = vmh_dir + 'parcv1-lw.vmh'
+# sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+# run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+#                    "test_lw_delay5.vcd", 5, sparse_mem_img )
+
+#-------------------------------------------------------------------------
+# sw
+#-------------------------------------------------------------------------
+
+def test_sw_delay0( dump_vcd ):
+ test_file = vmh_dir + 'parcv1-lw.vmh'
+ sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+ run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+                     "test_lw_delay0.vcd", 0, sparse_mem_img )
+
+#def test_sw_delay5( dump_vcd ):
+# test_file = vmh_dir + 'parcv1-sw.vmh'
+# sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+# run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+#                    "test_sw_delay5.vcd", 5, sparse_mem_img )
+
+#-------------------------------------------------------------------------
+# bne
+#-------------------------------------------------------------------------
+
+def test_bne_delay0( dump_vcd ):
+ test_file = vmh_dir + 'parcv1-bne.vmh'
+ sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+ run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+                     "test_bne_delay0.vcd", 0, sparse_mem_img )
+
+#def test_bne_delay5( dump_vcd ):
+# test_file = vmh_dir + 'parcv1-bne.vmh'
+# sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+# run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+#                    "test_bne_delay5.vcd", 5, sparse_mem_img )
+
+#-------------------------------------------------------------------------
+# jal
+#-------------------------------------------------------------------------
+
+def test_jal_delay0( dump_vcd ):
+ test_file = vmh_dir + 'parcv1-jal.vmh'
+ sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+ run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+                     "test_jal_delay0.vcd", 0, sparse_mem_img )
+
+#def test_jal_delay5( dump_vcd ):
+# test_file = vmh_dir + 'parcv1-jal.vmh'
+# sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+# run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+#                    "test_jal_delay5.vcd", 5, sparse_mem_img )
+
+#-------------------------------------------------------------------------
+# jr
+#-------------------------------------------------------------------------
+
+def test_jr_delay0( dump_vcd ):
+ test_file = vmh_dir + 'parcv1-jr.vmh'
+ sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+ run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+                     "test_jr_delay0.vcd", 0, sparse_mem_img )
+
+#def test_jr_delay5( dump_vcd ):
+# test_file = vmh_dir + 'parcv1-jr.vmh'
+# sparse_mem_img = SparseMemoryImage( vmh_filename = test_file )
+# run_proc_mgr_test( ParcProc5stStall, dump_vcd,
+#                    "test_jr_delay5.vcd", 5, sparse_mem_img )
+
