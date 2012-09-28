@@ -360,8 +360,9 @@ class ParcProc5stStallCtrl( Model ):
     self.jmp_D_taken.value = (  self.pipe_ctrl_D.pipereg_val.value and
                           ( self.pipe_decode_ctrl_D.inst.value == isa.JAL ) )
 
-    self.pipe_ctrl_D.osquash.value = ( self.jmp_D_taken.value or
-                                       self.jmp_reg_D_taken.value )
+    self.pipe_ctrl_D.osquash.value = ( ( self.jmp_D_taken.value or
+                                         self.jmp_reg_D_taken.value )
+                                     and not self.pipe_ctrl_D.pstall.value )
 
     # ostall
 
@@ -452,7 +453,8 @@ class ParcProc5stStallCtrl( Model ):
             and ( self.inst_X.value == isa.BNE )
             and not self.br_cond_eq_X.value ) )
 
-    self.pipe_ctrl_X.osquash.value = self.branch_X_taken.value
+    self.pipe_ctrl_X.osquash.value = (   self.branch_X_taken.value
+                                     and not self.pipe_ctrl_X.pstall.value )
 
     # ostall signal
 

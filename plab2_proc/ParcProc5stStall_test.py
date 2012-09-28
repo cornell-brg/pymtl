@@ -333,9 +333,6 @@ def test_jr( dump_vcd ):
   asm_test = ( test_start +
               """
               la    $2,  1f
-              nop
-              nop
-              nop
               jr    $2
               mtc0  $4, $1
               nop
