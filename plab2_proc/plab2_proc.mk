@@ -8,18 +8,21 @@ plab2_proc_srcs = \
   ALU.py \
   RegisterFile.py \
   DecodeInstType.py \
-  ParcProcMultiCycle.py \
-  ParcProc5stStallDecodeCtrl.py \
   ParcProc5stStall.py \
+  ParcProc5stStallDecodeCtrl.py \
   ParcProc5stStallCtrl.py \
   ParcProc5stStallDpath.py \
   ParcProc5stBypass.py \
+  ParcProc5stBypassDecodeCtrl.py \
+  ParcProc5stBypassCtrl.py \
+  ParcProc5stBypassDpath.py \
+	ParcISA.py \
+	misc_uint.py \
 
 plab2_proc_test_srcs = \
   ALU_test.py \
   RegisterFile_test.py \
   DecodeInstType_test.py \
-  ParcProcMultiCycle_test.py \
   ParcProc5stStall_test.py \
   ParcProc5stBypass_test.py \
 

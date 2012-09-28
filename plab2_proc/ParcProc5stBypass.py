@@ -1,239 +1,55 @@
 #=========================================================================
-# Lab 2 - 5-Stage Pipelined Parc Processor with Bypassing
+# Lab 2 - ParcProc5stBypass
 #=========================================================================
+# parc processor 5 stage stalling pipeline
 
-from pymtl import *
+from   pymtl import *
 import pmlib
-
-from DecodeInstType    import DecodeInstType
-from DecodeCtrlSignals import DecodeCtrlSignals
-from RegisterFile      import RegisterFile
-from ALU               import ALU
-from misc_units        import BranchTarget
-from misc_units        import JumpTarget
 
 import ParcISA as isa
-import pmlib
 
-#--- gen-harness : begin cut ---------------------------------------------
-from ParcProcMultiCycle import ParcProcMultiCycleDpath, ParcProcMultiCycleCtrl
-#--- gen-harness : end cut ---------------------------------------------
+from ParcProc5stBypassCtrl  import ParcProc5stBypassCtrl
+from ParcProc5stBypassDpath import ParcProc5stBypassDpath
 
-#=========================================================================
-# 5-Stage Pipelined Parc Processor Datapath
-#=========================================================================
-
-class ParcProc5stBypassDpath(Model):
-
-  #-----------------------------------------------------------------------
-  # Constructor
-  #-----------------------------------------------------------------------
-
-  def __init__( self, nbits, reset_vector ):
-
-    self.mreq = mreq = pmlib.mem_msgs.MemReqParams( nbits, nbits )
-    mresp = pmlib.mem_msgs.MemRespParams( nbits )
-
-    self.status       = OutPort ( 32 )
-
-    # Instruction and Data Memory Request/Response Ports
-
-    self.imemreq_msg  = OutPort ( mreq.nbits  )
-    self.imemresp_msg = InPort  ( mresp.nbits )
-
-    self.dmemreq_msg  = OutPort ( mreq.nbits  )
-    self.dmemresp_msg = InPort  ( mresp.nbits )
-
-    # Add Control/Status Signals Here!!!
-
-
-
-
-
-#--- gen-harness : begin cut ---------------------------------------------
-
-    # Control Signals
-
-    self.inst         = OutPort ( nbits )
-    self.br_eq        = OutPort ( 1 )
-    self.inst_en      = InPort  ( 1 )
-    self.inst_rst     = InPort  ( 1 )
-    self.rd_addr0     = InPort  ( 5 )
-    self.rd_addr1     = InPort  ( 5 )
-    self.rf_wen       = InPort  ( 1 )
-    self.rf_waddr     = InPort  ( 5 )
-    self.alu_fn       = InPort  ( 4 )
-    self.op0_mux_sel  = InPort  ( 1 )
-    self.op1_mux_sel  = InPort  ( 2 )
-    self.wb_mux_sel   = InPort  ( 2 )
-    self.mreq_type    = InPort  ( 1 )
-    self.pc_mux_sel   = InPort  ( 2 )
-    self.pc_reg_en    = InPort  ( 1 )
-    self.status_en    = InPort  ( 1 )
-
-    # TEMPORARY: Wrapper Connections
-
-    self.idpath = ParcProcMultiCycleDpath( nbits, reset_vector )
-
-    connect( self.status       , self.idpath.status        )
-
-    connect( self.imemreq_msg  , self.idpath.imemreq_msg   )
-
-    connect( self.imemresp_msg , self.idpath.imemresp_msg  )
-
-    connect( self.dmemreq_msg  , self.idpath.dmemreq_msg   )
-
-    connect( self.dmemresp_msg , self.idpath.dmemresp_msg  )
-
-    connect( self.inst        , self.idpath.inst        )
-    connect( self.br_eq       , self.idpath.br_eq       )
-    connect( self.inst_en     , self.idpath.inst_en     )
-    connect( self.inst_rst    , self.idpath.inst_rst    )
-    connect( self.rd_addr0    , self.idpath.rd_addr0    )
-    connect( self.rd_addr1    , self.idpath.rd_addr1    )
-    connect( self.rf_wen      , self.idpath.rf_wen      )
-    connect( self.rf_waddr    , self.idpath.rf_waddr    )
-    connect( self.alu_fn      , self.idpath.alu_fn      )
-    connect( self.op0_mux_sel , self.idpath.op0_mux_sel )
-    connect( self.op1_mux_sel , self.idpath.op1_mux_sel )
-    connect( self.wb_mux_sel  , self.idpath.wb_mux_sel  )
-    connect( self.mreq_type   , self.idpath.mreq_type   )
-    connect( self.pc_mux_sel  , self.idpath.pc_mux_sel  )
-    connect( self.pc_reg_en   , self.idpath.pc_reg_en   )
-    connect( self.status_en   , self.idpath.status_en   )
-
-    self.pc           = self.idpath.pc
-    self.rf           = self.idpath.rf
-
-#--- gen-harness : end cut ---------------------------------------------
-
-#=========================================================================
-# 5-Stage Pipelined Parc Processor Control
-#=========================================================================
-
-class ParcProc5stBypassCtrl( Model ):
-
-  #-----------------------------------------------------------------------
-  # Constructor
-  #-----------------------------------------------------------------------
-
-  def __init__( self, nbits ):
-
-    self.go            = InPort  ( 1  )
-
-    # Instruction and Data Memory ValRdy Signals
-
-    self.imemreq_val  = OutPort ( 1 )
-    self.imemreq_rdy  = InPort  ( 1 )
-
-    self.imemresp_val = InPort  ( 1 )
-    self.imemresp_rdy = OutPort ( 1 )
-
-    self.dmemreq_val  = OutPort ( 1 )
-    self.dmemreq_rdy  = InPort  ( 1 )
-
-    self.dmemresp_val = InPort  ( 1 )
-    self.dmemresp_rdy = OutPort ( 1 )
-
-    # Add Control/Status Signals Here!!!
-
-
-
-
-
-#--- gen-harness : begin cut ---------------------------------------------
-
-    # Control Signals
-
-    self.inst          = InPort  ( nbits )
-    self.br_eq         = InPort  ( 1 )
-    self.inst_en       = OutPort ( 1 )
-    self.inst_rst      = OutPort ( 1 )
-    self.rd_addr0      = OutPort ( 5 )
-    self.rd_addr1      = OutPort ( 5 )
-    self.rf_wen        = OutPort ( 1 )
-    self.rf_waddr      = OutPort ( 5 )
-    self.alu_fn        = OutPort ( 4 )
-    self.op0_mux_sel   = OutPort ( 1 )
-    self.op1_mux_sel   = OutPort ( 2 )
-    self.wb_mux_sel    = OutPort ( 2 )
-    self.mreq_type     = OutPort ( 1 )
-    self.pc_mux_sel    = OutPort ( 2 )
-    self.pc_reg_en     = OutPort ( 1 )
-    self.status_en     = OutPort ( 1 )
-
-    # TEMPORARY: Wrapper Connections
-
-    self.ictrl = ParcProcMultiCycleCtrl( nbits )
-
-    connect( self.go           , self.ictrl.go             )
-
-    connect( self.imemreq_val  , self.ictrl.imemreq_val    )
-    connect( self.imemreq_rdy  , self.ictrl.imemreq_rdy    )
-
-    connect( self.imemresp_val , self.ictrl.imemresp_val   )
-    connect( self.imemresp_rdy , self.ictrl.imemresp_rdy   )
-
-    connect( self.dmemreq_val  , self.ictrl.dmemreq_val    )
-    connect( self.dmemreq_rdy  , self.ictrl.dmemreq_rdy    )
-
-    connect( self.dmemresp_val , self.ictrl.dmemresp_val   )
-    connect( self.dmemresp_rdy , self.ictrl.dmemresp_rdy   )
-
-    connect( self.inst        , self.ictrl.inst        )
-    connect( self.br_eq       , self.ictrl.br_eq       )
-    connect( self.inst_en     , self.ictrl.inst_en     )
-    connect( self.inst_rst    , self.ictrl.inst_rst    )
-    connect( self.rd_addr0    , self.ictrl.rd_addr0    )
-    connect( self.rd_addr1    , self.ictrl.rd_addr1    )
-    connect( self.rf_wen      , self.ictrl.rf_wen      )
-    connect( self.rf_waddr    , self.ictrl.rf_waddr    )
-    connect( self.alu_fn      , self.ictrl.alu_fn      )
-    connect( self.op0_mux_sel , self.ictrl.op0_mux_sel )
-    connect( self.op1_mux_sel , self.ictrl.op1_mux_sel )
-    connect( self.wb_mux_sel  , self.ictrl.wb_mux_sel  )
-    connect( self.mreq_type   , self.ictrl.mreq_type   )
-    connect( self.pc_mux_sel  , self.ictrl.pc_mux_sel  )
-    connect( self.pc_reg_en   , self.ictrl.pc_reg_en   )
-    connect( self.status_en   , self.ictrl.status_en   )
-
-#--- gen-harness : end cut ---------------------------------------------
-
-#=========================================================================
-# Pipelined Parc Processor
-#=========================================================================
+#-------------------------------------------------------------------------
+# parc processor 5 stage bypassing pipeline
+#-------------------------------------------------------------------------
 
 class ParcProc5stBypass( Model ):
 
-  def __init__( self, nbits, reset_vector=0 ):
+  def __init__( self, reset_vector = 0 ):
 
     #---------------------------------------------------------------------
-    # Declare Interface
+    # Interface Ports
     #---------------------------------------------------------------------
 
-    mreq  = pmlib.mem_msgs.MemReqParams ( nbits, nbits )
-    mresp = pmlib.mem_msgs.MemRespParams( nbits )
+    mreq  = pmlib.mem_msgs.MemReqParams ( 32, 32 )
+    mresp = pmlib.mem_msgs.MemRespParams( 32 )
 
-    # Test Manager Interface
+    # TestProcManager Interface
 
-    self.status        = OutPort ( 32 )
-    self.go            = InPort  ( 1  )
+    self.go     = InPort   ( 1  )
+    self.status = OutPort  ( 32 )
 
-    # Instruction Memory Request/Response Interface
+    # Instruction Memory Request Port
 
-    self.imemreq_msg  = OutPort ( mreq.nbits )
-    self.imemreq_val  = OutPort ( 1 )
-    self.imemreq_rdy  = InPort  ( 1 )
+    self.imemreq_msg = OutPort  ( mreq.nbits )
+    self.imemreq_val = OutPort  ( 1 )
+    self.imemreq_rdy = InPort   ( 1 )
+
+    # Instruction Memory Response Port
 
     self.imemresp_msg = InPort  ( mresp.nbits )
     self.imemresp_val = InPort  ( 1 )
     self.imemresp_rdy = OutPort ( 1 )
 
-    # Data Memory Request/Response Interface
+    # Data Memory Request Port
 
-    self.dmemreq_msg  = OutPort ( mreq.nbits )
-    self.dmemreq_val  = OutPort ( 1 )
-    self.dmemreq_rdy  = InPort  ( 1 )
+    self.dmemreq_msg = OutPort  ( mreq.nbits )
+    self.dmemreq_val = OutPort  ( 1 )
+    self.dmemreq_rdy = InPort   ( 1 )
+
+    # Data Memory Response Port
 
     self.dmemresp_msg = InPort  ( mresp.nbits )
     self.dmemresp_val = InPort  ( 1 )
@@ -243,72 +59,133 @@ class ParcProc5stBypass( Model ):
     # Static elaboration
     #---------------------------------------------------------------------
 
-    self.ctrl  = ParcProc5stBypassCtrl ( nbits )
-    self.dpath = ParcProc5stBypassDpath( nbits, reset_vector=reset_vector )
+    self.ctrl  = ParcProc5stBypassCtrl  ( )
+    self.dpath = ParcProc5stBypassDpath ( reset_vector = reset_vector )
 
-    # Test Manager Signals
+    # Connect ctrl
 
-    connect( self.status       , self.dpath.status        )
-    connect( self.go           , self.ctrl.go             )
+    connect( self.ctrl.go,           self.go           )
+    connect( self.ctrl.imemreq_val,  self.imemreq_val  )
+    connect( self.ctrl.imemreq_rdy,  self.imemreq_rdy  )
+    connect( self.ctrl.imemresp_val, self.imemresp_val )
+    connect( self.ctrl.imemresp_rdy, self.imemresp_rdy )
+    connect( self.ctrl.dmemreq_val,  self.dmemreq_val  )
+    connect( self.ctrl.dmemreq_rdy,  self.dmemreq_rdy  )
+    connect( self.ctrl.dmemresp_val, self.dmemresp_val )
+    connect( self.ctrl.dmemresp_rdy, self.dmemresp_rdy )
 
-    # Instruction Memory Request/Response Signals
+    # Connect dpath
 
-    connect( self.imemreq_msg  , self.dpath.imemreq_msg   )
-    connect( self.imemreq_val  , self.ctrl.imemreq_val    )
-    connect( self.imemreq_rdy  , self.ctrl.imemreq_rdy    )
+    connect( self.dpath.status,       self.status       )
+    connect( self.dpath.imemreq_msg,  self.imemreq_msg  )
+    connect( self.dpath.imemresp_msg, self.imemresp_msg )
+    connect( self.dpath.dmemreq_msg,  self.dmemreq_msg  )
+    connect( self.dpath.dmemresp_msg, self.dmemresp_msg )
 
-    connect( self.imemresp_msg , self.dpath.imemresp_msg  )
-    connect( self.imemresp_val , self.ctrl.imemresp_val   )
-    connect( self.imemresp_rdy , self.ctrl.imemresp_rdy   )
+    # Connect control signals (ctrl -> dpath)
 
-    # Data Memory Request/Response Signals
+    connect( self.ctrl.pc_mux_sel_P,         self.dpath.pc_mux_sel_P        )
+    connect( self.ctrl.pc_reg_wen_P,         self.dpath.pc_reg_wen_P        )
+    connect( self.ctrl.pc_bypass_mux_sel_P,  self.dpath.pc_bypass_mux_sel_P )
+    connect( self.ctrl.pipe_en_F,            self.dpath.pipe_en_F           )
+    connect( self.ctrl.pipe_en_D,            self.dpath.pipe_en_D           )
+    connect( self.ctrl.op0_mux_sel_D,        self.dpath.op0_mux_sel_D       )
+    connect( self.ctrl.op1_mux_sel_D,        self.dpath.op1_mux_sel_D       )
+    connect( self.ctrl.pipe_en_X,            self.dpath.pipe_en_X           )
+    connect( self.ctrl.alu_fn_X,             self.dpath.alu_fn_X            )
+    connect( self.ctrl.dmemreq_type_X,       self.dpath.dmemreq_type_X      )
+    connect( self.ctrl.dmemreq_len_X,        self.dpath.dmemreq_len_X       )
+    connect( self.ctrl.pipe_en_M,            self.dpath.pipe_en_M           )
+    connect( self.ctrl.wb_mux_sel_M,         self.dpath.wb_mux_sel_M        )
+    connect( self.ctrl.pipe_en_W,            self.dpath.pipe_en_W           )
+    connect( self.ctrl.cp0_status_wen_W,     self.dpath.cp0_status_wen_W    )
+    connect( self.ctrl.rf_wen_W,             self.dpath.rf_wen_W            )
+    connect( self.ctrl.rf_waddr_W,           self.dpath.rf_waddr_W          )
 
-    connect( self.dmemreq_msg  , self.dpath.dmemreq_msg   )
-    connect( self.dmemreq_val  , self.ctrl.dmemreq_val    )
-    connect( self.dmemreq_rdy  , self.ctrl.dmemreq_rdy    )
+    # Connect status signals (ctrl <- dpath)
 
-    connect( self.dmemresp_msg , self.dpath.dmemresp_msg  )
-    connect( self.dmemresp_val , self.ctrl.dmemresp_val   )
-    connect( self.dmemresp_rdy , self.ctrl.dmemresp_rdy   )
-
-    # Add Control/Status Signal Connections Here!!!
-
-
-
-
-
-#--- gen-harness : begin cut ---------------------------------------------
-
-    # Control Signals
-
-    connect( self.ctrl.inst        , self.dpath.inst        )
-    connect( self.ctrl.br_eq       , self.dpath.br_eq       )
-    connect( self.ctrl.inst_en     , self.dpath.inst_en     )
-    connect( self.ctrl.inst_rst    , self.dpath.inst_rst    )
-    connect( self.ctrl.rd_addr0    , self.dpath.rd_addr0    )
-    connect( self.ctrl.rd_addr1    , self.dpath.rd_addr1    )
-    connect( self.ctrl.rf_wen      , self.dpath.rf_wen      )
-    connect( self.ctrl.rf_waddr    , self.dpath.rf_waddr    )
-    connect( self.ctrl.alu_fn      , self.dpath.alu_fn      )
-    connect( self.ctrl.op0_mux_sel , self.dpath.op0_mux_sel )
-    connect( self.ctrl.op1_mux_sel , self.dpath.op1_mux_sel )
-    connect( self.ctrl.wb_mux_sel  , self.dpath.wb_mux_sel  )
-    connect( self.ctrl.mreq_type   , self.dpath.mreq_type   )
-    connect( self.ctrl.pc_mux_sel  , self.dpath.pc_mux_sel  )
-    connect( self.ctrl.pc_reg_en   , self.dpath.pc_reg_en   )
-    connect( self.ctrl.status_en   , self.dpath.status_en   )
-
-#--- gen-harness : end cut ---------------------------------------------
+    connect( self.ctrl.inst_D,               self.dpath.inst_D              )
+    connect( self.ctrl.br_cond_eq_X,         self.dpath.br_cond_eq_X        )
 
   #-----------------------------------------------------------------------
   # Line tracing
   #-----------------------------------------------------------------------
 
   def line_trace( self ):
-    return " "
-  #  line =  "state: {:2}  pc: {:3x}  inst {:5}".format(
-  #      state_to_str[self.ctrl.state.value.uint],
-  #      self.dpath.pc.value.uint,
-  #      isa.inst_to_str[self.ctrl.inst_type.out.value.uint] )
-  #  return line
 
+    # Transactions in the pipeline
+
+    # P stage
+
+    if ( self.ctrl.go_bit.value and ( not self.ctrl.imemreq_rdy.value
+         or self.ctrl.pipe_ctrl_F.pstall.value ) ):
+      P_str = "{:^8s}".format( '#' )
+    elif self.ctrl.go_bit.value:
+      P_str = "{:^8x}".format( self.imemreq_msg[34:66].value.uint )
+    else:
+      P_str = "{:^8s}".format( ' ' )
+
+    # F stage
+
+    if not self.ctrl.pipe_ctrl_F.pipereg_val.value:
+      F_str = "{:^8s}".format( ' ' )
+    elif self.ctrl.pipe_ctrl_F.nsquash.value:
+      F_str = "{:^8s}".format( '-' )
+    elif self.ctrl.pipe_ctrl_F.pstall.value:
+      F_str = "{:^8s}".format( '#' )
+    else:
+      F_str = "{:^8x}".format( self.dpath.pc_reg_F.out.value.uint )
+
+    # D stage
+
+    if not self.ctrl.pipe_ctrl_D.pipereg_val.value:
+      D_str = "{:^5s}".format( ' ' )
+    elif self.ctrl.pipe_ctrl_D.nsquash.value:
+      D_str = "{:^5s}".format( '-' )
+    elif self.ctrl.pipe_ctrl_D.pstall.value:
+      D_str = "{:^5s}".format( '#' )
+    else:
+      D_str = "{:^5s}".format(
+         isa.inst_to_str[self.ctrl.pipe_decode_ctrl_D.inst.value.uint] )
+
+    # X stage
+
+    if not self.ctrl.pipe_ctrl_X.pipereg_val.value:
+      X_str = "{:^5s}".format( ' ' )
+    elif self.ctrl.pipe_ctrl_X.nsquash.value:
+      X_str = "{:^5s}".format( '-' )
+    elif self.ctrl.pipe_ctrl_X.pstall.value:
+      X_str = "{:^5s}".format( '#' )
+    else:
+      X_str = "{:^5s}".format(
+         isa.inst_to_str[self.ctrl.inst_X.value.uint] )
+
+    # M stage
+
+    if not self.ctrl.pipe_ctrl_M.pipereg_val.value:
+      M_str = "{:^5s}".format( ' ' )
+    elif self.ctrl.pipe_ctrl_M.nsquash.value:
+      M_str = "{:^5s}".format( '-' )
+    elif self.ctrl.pipe_ctrl_M.pstall.value:
+      M_str = "{:^5s}".format( '#' )
+    else:
+      M_str = "{:^5s}".format(
+         isa.inst_to_str[self.ctrl.inst_M.value.uint] )
+
+    # W stage
+
+    if not self.ctrl.pipe_ctrl_W.pipereg_val.value:
+      W_str = "{:^5s}".format( ' ' )
+    elif self.ctrl.pipe_ctrl_W.nsquash.value:
+      W_str = "{:^5s}".format( '-' )
+    elif self.ctrl.pipe_ctrl_W.pstall.value:
+      W_str = "{:^5s}".format( '#' )
+    else:
+      W_str = "{:^5s}".format(
+         isa.inst_to_str[self.ctrl.inst_W.value.uint] )
+
+    pipeline_str = ( P_str + "|" + F_str + "|" + D_str + "|"
+                   + X_str + "|" + M_str + "|"
+                   + W_str )
+
+    return pipeline_str

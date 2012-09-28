@@ -1,0 +1,358 @@
+#=========================================================================
+# Lab 2 - ParcProc5stBypassDpath
+#=========================================================================
+# parc processor 5 stage bypassing pipeline control unit
+
+from   pymtl import *
+import pmlib
+
+import ParcISA as isa
+
+from RegisterFile      import RegisterFile
+from ALU               import ALU
+from misc_units        import BranchTarget
+from misc_units        import JumpTarget
+
+#-------------------------------------------------------------------------
+# Constants
+#-------------------------------------------------------------------------
+
+CONSTANT_0  =  0
+CONSTANT_16 = 16
+
+# Control Signal Value Encoding
+
+X        =  0
+
+ALU_ADD  =  0
+ALU_SUB  =  1
+ALU_OR   =  2
+ALU_SLL  =  3
+ALU_SLT  =  4
+ALU_SLTU =  5
+ALU_AND  =  6
+ALU_XOR  =  7
+ALU_NOR  =  8
+ALU_SRL  =  9
+ALU_SRA  = 10
+
+RD0_RF   =  0
+RD0_16   =  1
+RD0_0    =  2
+
+RD1_RF   =  0
+RD1_ZEXT =  1
+RD1_SEXT =  2
+RD1_PC4  =  3
+
+MEM_EN   =  1
+
+MEM_LW   =  0
+MEM_SW   =  1
+
+WR_ALU   =  0
+WR_MEM   =  1
+
+PC_PC4   =  0
+PC_BR    =  1
+PC_JAL   =  2
+PC_JR    =  3
+
+#-------------------------------------------------------------------------
+# ParcProc5stBypassDpath
+#-------------------------------------------------------------------------
+
+class ParcProc5stBypassDpath( Model ):
+
+  #-----------------------------------------------------------------------
+  # Constructor
+  #-----------------------------------------------------------------------
+
+  def __init__( self, reset_vector ):
+
+    mreq  = pmlib.mem_msgs.MemReqParams( 32, 32 )
+    mresp = pmlib.mem_msgs.MemRespParams( 32 )
+
+    #---------------------------------------------------------------------
+    # Interface Ports
+    #---------------------------------------------------------------------
+
+    # TestProcManager status signal
+
+    self.status               = OutPort ( 32 )
+
+    # Instruction memory request and response ports
+
+    self.imemreq_msg          = OutPort ( mreq.nbits  )
+
+    self.imemresp_msg         = InPort  ( mresp.nbits )
+
+    # Data memory request and response ports
+
+    self.dmemreq_msg          = OutPort ( mreq.nbits  )
+    self.dmemresp_msg         = InPort  ( mresp.nbits )
+
+    #---------------------------------------------------------------------
+    # Control Signals (ctrl -> dpath)
+    #---------------------------------------------------------------------
+
+    self.pc_mux_sel_P         = InPort ( 2 )
+    self.pc_reg_wen_P         = InPort ( 1 )
+    self.pc_bypass_mux_sel_P  = InPort ( 1 )
+
+    self.pipe_en_F            = InPort ( 1 )
+
+    self.pipe_en_D            = InPort ( 1 )
+    self.op0_mux_sel_D        = InPort ( 2 )
+    self.op1_mux_sel_D        = InPort ( 2 )
+
+    self.pipe_en_X            = InPort ( 1 )
+    self.alu_fn_X             = InPort ( 4 )
+    self.dmemreq_type_X       = InPort ( 1 )
+    self.dmemreq_len_X        = InPort ( 2 )
+
+    self.pipe_en_M            = InPort ( 1 )
+    self.wb_mux_sel_M         = InPort ( 1 )
+
+    self.pipe_en_W            = InPort ( 1 )
+    self.cp0_status_wen_W     = InPort ( 1 )
+    self.rf_wen_W             = InPort ( 1 )
+    self.rf_waddr_W           = InPort ( 5 )
+
+    #---------------------------------------------------------------------
+    # Status Signals  (ctrl <- dpath)
+    #---------------------------------------------------------------------
+
+    self.inst_D               = OutPort ( 32 )
+    self.br_cond_eq_X         = OutPort ( 1 )
+
+    #---------------------------------------------------------------------
+    # P Stage
+    #---------------------------------------------------------------------
+
+    # inputs to pc_mux_P
+
+    self.pc_plus_4_F      = Wire( 32 )
+    self.pc_br_tgt_X      = Wire( 32 )
+    self.pc_jmp_tgt_D     = Wire( 32 )
+    self.pc_jmp_reg_tgt_D = Wire( 32 )
+
+    # pc_mux_P
+
+    self.pc_mux_P = pmlib.muxes.Mux4( 32 )
+
+    connect( self.pc_mux_P.in_[PC_PC4], self.pc_plus_4_F      )
+    connect( self.pc_mux_P.in_[PC_BR],  self.pc_br_tgt_X      )
+    connect( self.pc_mux_P.in_[PC_JAL], self.pc_jmp_tgt_D     )
+    connect( self.pc_mux_P.in_[PC_JR],  self.pc_jmp_reg_tgt_D )
+    connect( self.pc_mux_P.sel,         self.pc_mux_sel_P     )
+
+    # pc_reg_P
+
+    self.pc_reg_P = pmlib.regs.RegEnRst( 32,
+                                         reset_value = reset_vector )
+
+    connect( self.pc_reg_P.en,  self.pc_reg_wen_P )
+    connect( self.pc_reg_P.in_, self.pc_mux_P.out )
+
+    # pc_bypass_mux_P
+
+    self.pc_bypass_mux_P = pmlib.muxes.Mux2( 32 )
+
+    connect( self.pc_bypass_mux_P.in_[0], self.pc_reg_P.out        )
+    connect( self.pc_bypass_mux_P.in_[1], self.pc_mux_P.out        )
+    connect( self.pc_bypass_mux_P.sel,    self.pc_bypass_mux_sel_P )
+
+    connect( self.pc_bypass_mux_P.out,
+             self.imemreq_msg[ mreq.addr_slice ] )
+
+    #---------------------------------------------------------------------
+    # F Stage
+    #---------------------------------------------------------------------
+
+    # pc_reg_F
+
+    self.pc_reg_F = pmlib.regs.RegEn( 32 )
+
+    connect( self.pc_reg_F.in_, self.pc_bypass_mux_P.out )
+    connect( self.pc_reg_F.en,  self.pipe_en_F           )
+
+    # pc_incr_F
+
+    self.pc_incr_F = pmlib.arith.Incrementer( 32, 4 )
+
+    connect( self.pc_incr_F.in_, self.pc_reg_F.out  )
+    connect( self.pc_incr_F.out, self.pc_plus_4_F   )
+
+    #---------------------------------------------------------------------
+    # D Stage
+    #---------------------------------------------------------------------
+
+    # pc_plus_4_D
+
+    self.pc_plus4_D = pmlib.regs.RegEn( 32 )
+
+    connect( self.pc_plus4_D.in_, self.pc_incr_F.out )
+    connect( self.pc_plus4_D.en,  self.pipe_en_D     )
+
+    # ir_reg_D
+
+    self.ir_reg_D = pmlib.regs.RegEn( 32 )
+
+    connect( self.ir_reg_D.in_,  self.imemresp_msg[ mresp.data_slice ] )
+    connect( self.ir_reg_D.en,   self.pipe_en_D                        )
+    connect( self.ir_reg_D.out,  self.inst_D                           )
+
+    # register file
+
+    self.rf = RegisterFile( nbits = 32, nregs = 32, rd_ports = 2 )
+
+    connect( self.rf.rd_addr[0], self.ir_reg_D.out[ isa.RS ] )
+    connect( self.rf.rd_addr[1], self.ir_reg_D.out[ isa.RT ] )
+
+    # zext
+
+    self.zext_D = pmlib.arith.ZeroExtender( in_nbits = 16, out_nbits = 32 )
+
+    connect( self.zext_D.in_, self.ir_reg_D.out[ isa.IMM ] )
+
+    # sext
+
+    self.sext_D = pmlib.arith.SignExtender( in_nbits = 16, out_nbits = 32 )
+
+    connect( self.sext_D.in_, self.ir_reg_D.out[ isa.IMM ] )
+
+    # op0_mux
+
+    self.op0_mux_D = pmlib.muxes.Mux4( 32 )
+
+    connect( self.op0_mux_D.in_[RD0_16],  CONSTANT_16        )
+    connect( self.op0_mux_D.in_[RD0_RF],  self.rf.rd_data[0] )
+    connect( self.op0_mux_D.in_[RD0_0],   CONSTANT_0         )
+    connect( self.op0_mux_D.sel,          self.op0_mux_sel_D )
+
+    # op1_mux
+
+    self.op1_mux_D = pmlib.muxes.Mux4( 32 )
+
+    connect( self.op1_mux_D.in_[RD1_SEXT], self.sext_D.out     )
+    connect( self.op1_mux_D.in_[RD1_ZEXT], self.zext_D.out     )
+    connect( self.op1_mux_D.in_[RD1_RF],   self.rf.rd_data[1]  )
+    connect( self.op1_mux_D.in_[RD1_PC4],  self.pc_plus4_D.out )
+    connect( self.op1_mux_D.sel,           self.op1_mux_sel_D  )
+
+    # branch_target_D
+
+    self.br_tgt_D = BranchTarget( 32 )
+
+    connect( self.br_tgt_D.pc_4,  self.pc_plus4_D.out        )
+    connect( self.br_tgt_D.imm,   self.ir_reg_D.out[isa.IMM] )
+
+    # jump_target_D
+
+    self.jmp_tgt_D = JumpTarget( 32 )
+
+    connect( self.jmp_tgt_D.pc_4, self.pc_plus4_D.out        )
+    connect( self.jmp_tgt_D.tgt,  self.ir_reg_D.out[isa.TGT] )
+    connect( self.jmp_tgt_D.out,  self.pc_jmp_tgt_D          )
+
+    # jump register target connection
+
+    connect( self.pc_jmp_reg_tgt_D, self.rf.rd_data[0] )
+
+    #---------------------------------------------------------------------
+    # X Stage
+    #---------------------------------------------------------------------
+
+    # br_tgt_X
+
+    self.br_tgt_reg_X = pmlib.regs.RegEn( 32 )
+
+    connect( self.br_tgt_reg_X.in_, self.br_tgt_D.out )
+    connect( self.br_tgt_reg_X.en,  self.pipe_en_X    )
+    connect( self.br_tgt_reg_X.out, self.pc_br_tgt_X  )
+
+    # wdata_X
+
+    self.wdata_reg_X   = pmlib.regs.RegEn( 32 )
+
+    connect( self.wdata_reg_X.in_, self.rf.rd_data[1] )
+    connect( self.wdata_reg_X.en,  self.pipe_en_X     )
+
+    # op0_reg_X
+
+    self.op0_reg_X = pmlib.regs.RegEn( 32 )
+
+    connect( self.op0_reg_X.in_, self.op0_mux_D.out )
+    connect( self.op0_reg_X.en,  self.pipe_en_X     )
+
+    # op1_reg_X
+
+    self.op1_reg_X = pmlib.regs.RegEn( 32 )
+
+    connect( self.op1_reg_X.in_, self.op1_mux_D.out )
+    connect( self.op1_reg_X.en,  self.pipe_en_X     )
+
+    # alu_X
+
+    self.alu_X = ALU( nbits = 32 )
+
+    connect( self.alu_X.sel, self.alu_fn_X      )
+    connect( self.alu_X.in0, self.op0_reg_X.out )
+    connect( self.alu_X.in1, self.op1_reg_X.out )
+
+    # br_cond_eq
+
+    self.zero_cmp_X = pmlib.arith.ZeroComparator( 32 )
+
+    connect( self.zero_cmp_X.in_, self.alu_X.out    )
+    connect( self.zero_cmp_X.out, self.br_cond_eq_X )
+
+    # dmemreq_msg
+
+    connect( self.alu_X.out,       self.dmemreq_msg[ mreq.addr_slice ] )
+    connect( self.dmemreq_type_X,  self.dmemreq_msg[ mreq.type_slice ] )
+    connect( self.dmemreq_len_X,   self.dmemreq_msg[ mreq.len_slice  ] )
+    connect( self.wdata_reg_X.out, self.dmemreq_msg[ mreq.data_slice ] )
+
+    #---------------------------------------------------------------------
+    # M Stage
+    #---------------------------------------------------------------------
+
+    # alu_out_reg_M
+
+    self.alu_out_reg_M = pmlib.regs.RegEn( 32 )
+
+    connect( self.alu_out_reg_M.in_, self.alu_X.out   )
+    connect( self.alu_out_reg_M.en,  self.pipe_en_M   )
+
+    # wb_mux_M
+
+    self.wb_mux_M = pmlib.muxes.Mux2( 32 )
+
+    connect( self.wb_mux_M.in_[WR_ALU], self.alu_out_reg_M.out                )
+    connect( self.wb_mux_M.in_[WR_MEM], self.dmemresp_msg[ mresp.data_slice ] )
+    connect( self.wb_mux_M.sel,         self.wb_mux_sel_M                     )
+
+    #---------------------------------------------------------------------
+    # W Stage
+    #---------------------------------------------------------------------
+
+    # res_reg_w
+
+    self.res_reg_W = pmlib.regs.RegEn( 32 )
+
+    connect( self.res_reg_W.in_, self.wb_mux_M.out )
+    connect( self.res_reg_W.en,  self.pipe_en_W    )
+
+    connect( self.rf.wr_en,   self.rf_wen_W        )
+    connect( self.rf.wr_addr, self.rf_waddr_W      )
+    connect( self.rf.wr_data, self.res_reg_W.out   )
+
+    # cp0_status_reg_W
+
+    self.cp0_status_reg_W = pmlib.regs.RegEn( 32 )
+
+    connect( self.cp0_status_reg_W.in_, self.res_reg_W.out    )
+    connect( self.cp0_status_reg_W.en,  self.cp0_status_wen_W )
+    connect( self.cp0_status_reg_W.out, self.status           )
