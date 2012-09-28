@@ -17,7 +17,7 @@ plab2_proc_srcs = \
   ParcProc5stBypassCtrl.py \
   ParcProc5stBypassDpath.py \
 	ParcISA.py \
-	misc_uint.py \
+	misc_units.py \
 
 plab2_proc_test_srcs = \
   ALU_test.py \
