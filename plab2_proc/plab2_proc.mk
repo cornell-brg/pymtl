@@ -17,6 +17,7 @@ plab2_proc_srcs = \
   ParcProc5stBypassCtrl.py \
   ParcProc5stBypassDpath.py \
 	ParcISA.py \
+	SnoopUnit.py \
 	misc_units.py \
 
 plab2_proc_test_srcs = \
@@ -25,6 +26,7 @@ plab2_proc_test_srcs = \
   DecodeInstType_test.py \
   ParcProc5stStall_test.py \
   ParcProc5stBypass_test.py \
+	SnoopUnit_test.py \
 
 plab2_proc_prog_srcs = \
 

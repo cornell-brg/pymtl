@@ -76,8 +76,6 @@ class ParcProc5stStallCtrl( Model ):
 
     self.imemreq_val          = OutPort ( 1 )
     self.imemreq_rdy          = InPort  ( 1 )
-    self.imemresp_val         = InPort  ( 1 )
-    self.imemresp_rdy         = OutPort ( 1 )
     self.dmemreq_val          = OutPort ( 1 )
     self.dmemreq_rdy          = InPort  ( 1 )
     self.dmemresp_val         = InPort  ( 1 )
@@ -92,6 +90,8 @@ class ParcProc5stStallCtrl( Model ):
     self.pc_bypass_mux_sel_P  = OutPort ( 1 )
 
     self.pipe_en_F            = OutPort ( 1 )
+    self.drop_resp_F          = OutPort ( 1 )
+    self.imemresp_rdy_F       = OutPort ( 1 )
 
     self.pipe_en_D            = OutPort ( 1 )
     self.op0_mux_sel_D        = OutPort ( 2 )
@@ -114,8 +114,9 @@ class ParcProc5stStallCtrl( Model ):
     # Status Signals  (ctrl <- dpath)
     #---------------------------------------------------------------------
 
+    self.imemresp_val_F       = InPort ( 1  )
     self.inst_D               = InPort ( 32 )
-    self.br_cond_eq_X         = InPort ( 1 )
+    self.br_cond_eq_X         = InPort ( 1  )
 
     #---------------------------------------------------------------------
     # P Stage
@@ -147,6 +148,7 @@ class ParcProc5stStallCtrl( Model ):
 
     connect( self.pipe_ctrl_F.pvalid,     self.valid_next_F )
     connect( self.pipe_ctrl_F.pipereg_en, self.pipe_en_F    )
+    connect( self.pipe_ctrl_F.psquash,    self.drop_resp_F  )
 
     #---------------------------------------------------------------------
     # D stage
@@ -246,8 +248,6 @@ class ParcProc5stStallCtrl( Model ):
 
     if   self.reset.value:
       self.pc_reg_full_P.next = 1
-    elif self.pipe_ctrl_F.psquash.value:
-      self.pc_reg_full_P.next = 0
     elif do_deq:
       self.pc_reg_full_P.next = 0
     elif do_enq and not do_bypass:
@@ -275,8 +275,10 @@ class ParcProc5stStallCtrl( Model ):
 
     # imemreq_enq_val
 
-    self.imemreq_enq_val_P.value = ( not self.pipe_ctrl_F.pstall.value
-                                     and self.go_bit.value )
+    self.imemreq_enq_val_P.value = ( self.go_bit.value
+                  and (   self.pipe_ctrl_F.psquash.value
+                  or  (    not self.pipe_ctrl_F.psquash.value
+                       and not self.pipe_ctrl_F.pstall.value ) ) )
 
     # pc_bypass_mux_sel
 
@@ -324,15 +326,15 @@ class ParcProc5stStallCtrl( Model ):
 
     # ostall signal
 
-    self.pipe_ctrl_F.ostall.value = ( not self.imemresp_val.value and
+    self.pipe_ctrl_F.ostall.value = ( not self.imemresp_val_F.value and
                                       self.pipe_ctrl_F.pipereg_val.value )
 
     # imemresp_rdy calculations
 
     if self.pipe_ctrl_F.pipereg_val.value and not self.pipe_ctrl_F.nstall.value:
-      self.imemresp_rdy.value = 1
+      self.imemresp_rdy_F.value = 1
     else:
-      self.imemresp_rdy.value = 0
+      self.imemresp_rdy_F.value = 0
 
   #-----------------------------------------------------------------------
   # D <- F
@@ -510,8 +512,7 @@ class ParcProc5stStallCtrl( Model ):
     # dmemresp_rdy calculations
 
     if (    self.pipe_ctrl_M.pipereg_val.value
-        and not self.pipe_ctrl_M.nstall.value
-        and not self.pipe_ctrl_M.nsquash.value ):
+        and not self.pipe_ctrl_M.nstall.value ):
       self.dmemresp_rdy.value = 1
     else:
       self.dmemresp_rdy.value = 0
