@@ -368,50 +368,67 @@ class ParcProc5stStallCtrl( Model ):
 
     # ostall
 
-    self.pipe_ctrl_D.ostall.value  = ( self.pipe_ctrl_D.pipereg_val.value
-      and (
-            (     self.pipe_decode_ctrl_D.cs[ RS_EN ].value
-              and self.pipe_ctrl_X.pipereg_val.value
-              and self.pipe_cs_X[ RF_WEN ].value
-              and (     self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
-                    ==  self.pipe_cs_X[ RF_WADDR ].value )
-              and ( self.pipe_cs_X[ RF_WADDR ].value != 0 ) )
+    data_hazard_stall_X =  \
+      ( self.pipe_ctrl_D.pipereg_val.value and
+        ( (     self.pipe_decode_ctrl_D.cs[ RS_EN ].value
+            and self.pipe_ctrl_X.pipereg_val.value
+            and self.pipe_cs_X[ RF_WEN ].value
+            and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
+                  ==  self.pipe_cs_X[ RF_WADDR ].value )
+            and ( self.pipe_cs_X[ RF_WADDR ].value != 0 ) )
+        or
+          (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
+            and self.pipe_ctrl_X.pipereg_val.value
+            and self.pipe_cs_X[ RF_WEN ].value
+            and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
+                  ==  self.pipe_cs_X[ RF_WADDR ].value )
+            and ( self.pipe_cs_X[ RF_WADDR ].value != 0 ) )
 
-        or  (     self.pipe_decode_ctrl_D.cs[ RS_EN ].value
-              and self.pipe_ctrl_M.pipereg_val.value
-              and self.pipe_cs_M[ RF_WEN ].value
-              and (     self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
-                    ==  self.pipe_cs_M[ RF_WADDR ].value )
-              and ( self.pipe_cs_M[ RF_WADDR ].value != 0 ) )
+        )
+      )
 
-        or  (     self.pipe_decode_ctrl_D.cs[ RS_EN ].value
-              and self.pipe_ctrl_W.pipereg_val.value
-              and self.pipe_cs_W[ RF_WEN ].value
-              and (     self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
-                    ==  self.pipe_cs_W[ RF_WADDR ].value )
-              and ( self.pipe_cs_W[ RF_WADDR ].value != 0 ) )
+    data_hazard_stall_M =  \
+      ( self.pipe_ctrl_D.pipereg_val.value and
+        ( (     self.pipe_decode_ctrl_D.cs[ RS_EN ].value
+            and self.pipe_ctrl_M.pipereg_val.value
+            and self.pipe_cs_M[ RF_WEN ].value
+            and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
+                  ==  self.pipe_cs_M[ RF_WADDR ].value )
+            and ( self.pipe_cs_M[ RF_WADDR ].value != 0 ) )
+        or
+          (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
+            and self.pipe_ctrl_M.pipereg_val.value
+            and self.pipe_cs_M[ RF_WEN ].value
+            and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
+                  ==  self.pipe_cs_M[ RF_WADDR ].value )
+            and ( self.pipe_cs_M[ RF_WADDR ].value != 0 ) )
 
-        or  (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
-              and self.pipe_ctrl_X.pipereg_val.value
-              and self.pipe_cs_X[ RF_WEN ].value
-              and (     self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
-                    ==  self.pipe_cs_X[ RF_WADDR ].value )
-              and ( self.pipe_cs_X[ RF_WADDR ].value != 0 ) )
+        )
+      )
 
-        or  (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
-              and self.pipe_ctrl_M.pipereg_val.value
-              and self.pipe_cs_M[ RF_WEN ].value
-              and (     self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
-                    ==  self.pipe_cs_M[ RF_WADDR ].value )
-              and ( self.pipe_cs_M[ RF_WADDR ].value != 0 ) )
+    data_hazard_stall_W =  \
+      ( self.pipe_ctrl_D.pipereg_val.value and
+        ( (     self.pipe_decode_ctrl_D.cs[ RS_EN ].value
+            and self.pipe_ctrl_W.pipereg_val.value
+            and self.pipe_cs_W[ RF_WEN ].value
+            and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
+                  ==  self.pipe_cs_W[ RF_WADDR ].value )
+            and ( self.pipe_cs_W[ RF_WADDR ].value != 0 ) )
+        or
+          (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
+            and self.pipe_ctrl_W.pipereg_val.value
+            and self.pipe_cs_W[ RF_WEN ].value
+            and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
+                  ==  self.pipe_cs_W[ RF_WADDR ].value )
+            and ( self.pipe_cs_W[ RF_WADDR ].value != 0 ) )
 
-        or  (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
-              and self.pipe_ctrl_W.pipereg_val.value
-              and self.pipe_cs_W[ RF_WEN ].value
-              and (     self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
-                    ==  self.pipe_cs_W[ RF_WADDR ].value )
-              and ( self.pipe_cs_W[ RF_WADDR ].value != 0 ) )
-        ) )
+        )
+      )
+
+    # aggregate stall signal
+
+    self.pipe_ctrl_D.ostall.value = \
+    ( data_hazard_stall_X or data_hazard_stall_M or data_hazard_stall_W )
 
     # no architectural state modifications
 
