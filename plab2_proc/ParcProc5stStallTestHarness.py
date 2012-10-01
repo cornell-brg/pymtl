@@ -10,7 +10,6 @@ from pmlib.TestMemory        import TestMemory
 from pmlib.TestProcManager   import TestProcManager
 from ParcProc5stStall        import ParcProc5stStall
 
-
 #---------------------------------------------------------------------------
 # TestHarness
 #---------------------------------------------------------------------------

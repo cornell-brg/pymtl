@@ -10,6 +10,7 @@ import ParcISA as isa
 
 from RegisterFile      import RegisterFile
 from ALU               import ALU
+from SnoopUnit         import SnoopUnit
 from misc_units        import BranchTarget
 from misc_units        import JumpTarget
 
@@ -85,6 +86,8 @@ class ParcProc5stBypassDpath( Model ):
 
     self.imemreq_msg          = OutPort ( mreq.nbits  )
 
+    self.imemresp_val         = InPort  ( 1 )
+    self.imemresp_rdy         = OutPort ( 1 )
     self.imemresp_msg         = InPort  ( mresp.nbits )
 
     # Data memory request and response ports
@@ -101,6 +104,8 @@ class ParcProc5stBypassDpath( Model ):
     self.pc_bypass_mux_sel_P  = InPort ( 1 )
 
     self.pipe_en_F            = InPort ( 1 )
+    self.drop_resp_F          = InPort ( 1 )
+    self.imemresp_rdy_F       = InPort ( 1 )
 
     self.pipe_en_D            = InPort ( 1 )
     self.op0_mux_sel_D        = InPort ( 2 )
@@ -123,8 +128,9 @@ class ParcProc5stBypassDpath( Model ):
     # Status Signals  (ctrl <- dpath)
     #---------------------------------------------------------------------
 
+    self.imemresp_val_F       = OutPort ( 1  )
     self.inst_D               = OutPort ( 32 )
-    self.br_cond_eq_X         = OutPort ( 1 )
+    self.br_cond_eq_X         = OutPort ( 1  )
 
     #---------------------------------------------------------------------
     # P Stage
@@ -184,6 +190,17 @@ class ParcProc5stBypassDpath( Model ):
     connect( self.pc_incr_F.in_, self.pc_reg_F.out  )
     connect( self.pc_incr_F.out, self.pc_plus_4_F   )
 
+    # snoop_unit_F
+
+    self.snoop_unit_F = SnoopUnit( 32 )
+
+    connect( self.snoop_unit_F.drop,    self.drop_resp_F                      )
+    connect( self.snoop_unit_F.in_val,  self.imemresp_val                     )
+    connect( self.snoop_unit_F.in_rdy,  self.imemresp_rdy                     )
+    connect( self.snoop_unit_F.in_msg,  self.imemresp_msg[ mresp.data_slice ] )
+    connect( self.snoop_unit_F.out_val, self.imemresp_val_F                   )
+    connect( self.snoop_unit_F.out_rdy, self.imemresp_rdy_F                   )
+
     #---------------------------------------------------------------------
     # D Stage
     #---------------------------------------------------------------------
@@ -199,9 +216,9 @@ class ParcProc5stBypassDpath( Model ):
 
     self.ir_reg_D = pmlib.regs.RegEn( 32 )
 
-    connect( self.ir_reg_D.in_,  self.imemresp_msg[ mresp.data_slice ] )
-    connect( self.ir_reg_D.en,   self.pipe_en_D                        )
-    connect( self.ir_reg_D.out,  self.inst_D                           )
+    connect( self.ir_reg_D.in_,  self.snoop_unit_F.out_msg )
+    connect( self.ir_reg_D.en,   self.pipe_en_D           )
+    connect( self.ir_reg_D.out,  self.inst_D              )
 
     # register file
 

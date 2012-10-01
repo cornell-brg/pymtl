@@ -4,9 +4,8 @@
 
 from pymtl import *
 
-import ParcISA as isa
-
-from DecodeInstType    import DecodeInstType
+from ParcISA        import *
+from DecodeInstType import DecodeInstType
 
 #-------------------------------------------------------------------------
 # Constants
@@ -34,41 +33,61 @@ WB_MUX_SEL   = slice( 29, 30 )
 
 # Control Signal Value Encoding
 
-X        =  0
+x        =  0
+y        =  1
 
-ALU_ADD  =  0
-ALU_SUB  =  1
-ALU_OR   =  2
-ALU_SLL  =  3
-ALU_SLT  =  4
-ALU_SLTU =  5
-ALU_AND  =  6
-ALU_XOR  =  7
-ALU_NOR  =  8
-ALU_SRL  =  9
-ALU_SRA  = 10
+alu_add  =  0
+alu_sub  =  1
+alu_or   =  2
+alu_sll  =  3
+alu_slt  =  4
+alu_sltu =  5
+alu_and  =  6
+alu_xor  =  7
+alu_nor  =  8
+alu_srl  =  9
+alu_sra  = 10
 
-RD0_RF   =  0
-RD0_16   =  1
-RD0_0    =  2
+rd0_rf   =  0
+rd0_16   =  1
+rd0_0    =  2
 
-RD1_RF   =  0
-RD1_ZEXT =  1
-RD1_SEXT =  2
-RD1_PC4  =  3
+rd1_rf   =  0
+rd1_zext =  1
+rd1_sext =  2
+rd1_pc4  =  3
 
-MEM_EN   =  1
+mem_en   =  1
+mem_lw   =  0
+mem_sw   =  1
 
-MEM_LW   =  0
-MEM_SW   =  1
+wr_alu   =  0
+wr_mem   =  1
 
-WR_ALU   =  0
-WR_MEM   =  1
+#-------------------------------------------------------------------------
+# Control Signal Helper Function
+#-------------------------------------------------------------------------
 
-PC_PC4   =  0
-PC_BR    =  1
-PC_JAL   =  2
-PC_JR    =  3
+def c( rs_en, rs_addr, rt_en, rt_addr, rf_wen, rf_addr,
+       op0_mux_sel, op1_mux_sel, alu_fn, mem_req_en,
+       mem_req_type, wb_mux_sel, cpr_wen ):
+
+  cs                     = Bits( CS_WIDTH )
+  cs[RS_EN]        = rs_en
+  cs[RS_RADDR]     = rs_addr
+  cs[RT_EN]        = rt_en
+  cs[RT_RADDR]     = rt_addr
+  cs[RF_WEN]       = rf_wen
+  cs[RF_WADDR]     = rf_addr
+  cs[OP0_MUX_SEL]  = op0_mux_sel
+  cs[OP1_MUX_SEL]  = op1_mux_sel
+  cs[ALU_FN]       = alu_fn
+  cs[MEM_REQ_EN]   = mem_req_en
+  cs[MEM_REQ_TYPE] = mem_req_type
+  cs[WB_MUX_SEL]   = wb_mux_sel
+  cs[CPR_WEN]      = cpr_wen
+
+  return cs
 
 #-------------------------------------------------------------------------
 # Control Signal Decoder
@@ -95,194 +114,31 @@ class ParcProc5stBypassDecodeCtrl( Model ):
   @combinational
   def comb_logic( self ):
 
-    # NOP
-    if   self.inst_type.out.value == isa.NOP:
+    # helper signals
 
-      self.cs[RS_EN].value        = X
-      self.cs[RS_RADDR].value     = X
-      self.cs[RT_EN].value        = X
-      self.cs[RT_RADDR].value     = X
-      self.cs[RF_WEN].value       = X
-      self.cs[RF_WADDR].value     = X
-      self.cs[OP0_MUX_SEL].value  = X
-      self.cs[OP1_MUX_SEL].value  = X
-      self.cs[ALU_FN].value       = X
-      self.cs[CPR_WEN].value      = X
-      self.cs[MEM_REQ_EN].value   = X
-      self.cs[MEM_REQ_TYPE].value = X
-      self.cs[WB_MUX_SEL].value   = X
+    rs   = self.inst_bits[ RS ].value
+    rt   = self.inst_bits[ RT ].value
+    rd   = self.inst_bits[ RD ].value
+    ra   = 31
 
-    # ADDIU
-    elif self.inst_type.out.value == isa.ADDIU:
+    inst = self.inst_type.out.value
 
-      self.cs[RS_EN].value        = 1
-      self.cs[RS_RADDR].value     = self.inst_bits[ isa.RS ].value
-      self.cs[RT_EN].value        = X
-      self.cs[RT_RADDR].value     = X
-      self.cs[RF_WEN].value       = 1
-      self.cs[RF_WADDR].value     = self.inst_bits[ isa.RT ].value
-      self.cs[OP0_MUX_SEL].value  = RD0_RF
-      self.cs[OP1_MUX_SEL].value  = RD1_SEXT
-      self.cs[ALU_FN].value       = ALU_ADD
-      self.cs[CPR_WEN].value      = X
-      self.cs[MEM_REQ_EN].value   = X
-      self.cs[MEM_REQ_TYPE].value = X
-      self.cs[WB_MUX_SEL].value   = WR_ALU
-
-    # ORI
-    elif self.inst_type.out.value == isa.ORI:
-
-      self.cs[RS_EN].value        = 1
-      self.cs[RS_RADDR].value     = self.inst_bits[ isa.RS ].value
-      self.cs[RT_EN].value        = X
-      self.cs[RT_RADDR].value     = X
-      self.cs[RF_WEN].value       = 1
-      self.cs[RF_WADDR].value     = self.inst_bits[ isa.RT ].value
-      self.cs[OP0_MUX_SEL].value  = RD0_RF
-      self.cs[OP1_MUX_SEL].value  = RD1_ZEXT
-      self.cs[ALU_FN].value       = ALU_OR
-      self.cs[CPR_WEN].value      = X
-      self.cs[MEM_REQ_EN].value   = X
-      self.cs[MEM_REQ_TYPE].value = X
-      self.cs[WB_MUX_SEL].value   = WR_ALU
-
-    # LUI
-    elif self.inst_type.out.value == isa.LUI:
-
-      self.cs[RS_EN].value        = 1
-      self.cs[RS_RADDR].value     = self.inst_bits[ isa.RS ].value
-      self.cs[RT_EN].value        = X
-      self.cs[RT_RADDR].value     = X
-      self.cs[RF_WEN].value       = 1
-      self.cs[RF_WADDR].value     = self.inst_bits[ isa.RT ].value
-      self.cs[OP0_MUX_SEL].value  = RD0_16
-      self.cs[OP1_MUX_SEL].value  = RD1_ZEXT
-      self.cs[ALU_FN].value       = ALU_SLL
-      self.cs[CPR_WEN].value      = X
-      self.cs[MEM_REQ_EN].value   = X
-      self.cs[MEM_REQ_TYPE].value = X
-      self.cs[WB_MUX_SEL].value   = WR_ALU
-
-    # ADDU
-    elif self.inst_type.out.value == isa.ADDU:
-
-      self.cs[RS_EN].value        = 1
-      self.cs[RS_RADDR].value     = self.inst_bits[ isa.RS ].value
-      self.cs[RT_EN].value        = 1
-      self.cs[RT_RADDR].value     = self.inst_bits[ isa.RT ].value
-      self.cs[RF_WEN].value       = 1
-      self.cs[RF_WADDR].value     = self.inst_bits[ isa.RD ].value
-      self.cs[OP0_MUX_SEL].value  = RD0_RF
-      self.cs[OP1_MUX_SEL].value  = RD1_RF
-      self.cs[ALU_FN].value       = ALU_ADD
-      self.cs[CPR_WEN].value      = X
-      self.cs[MEM_REQ_EN].value   = X
-      self.cs[MEM_REQ_TYPE].value = X
-      self.cs[WB_MUX_SEL].value   = WR_ALU
-
-    # MTC0
-    elif self.inst_type.out.value == isa.MTC0:
-
-      self.cs[RS_EN].value        = X
-      self.cs[RS_RADDR].value     = X
-      self.cs[RT_EN].value        = 1
-      self.cs[RT_RADDR].value     = self.inst_bits[ isa.RT ].value
-      self.cs[RF_WEN].value       = X
-      self.cs[RF_WADDR].value     = X
-      self.cs[OP0_MUX_SEL].value  = RD0_0
-      self.cs[OP1_MUX_SEL].value  = RD1_RF
-      self.cs[ALU_FN].value       = ALU_ADD
-      self.cs[CPR_WEN].value      = 1
-      self.cs[MEM_REQ_EN].value   = X
-      self.cs[MEM_REQ_TYPE].value = X
-      self.cs[WB_MUX_SEL].value   = WR_ALU
-
-    # LW
-    elif self.inst_type.out.value == isa.LW:
-
-      self.cs[RS_EN].value        = 1
-      self.cs[RS_RADDR].value     = self.inst_bits[ isa.RS ].value
-      self.cs[RT_EN].value        = X
-      self.cs[RT_RADDR].value     = X
-      self.cs[RF_WEN].value       = 1
-      self.cs[RF_WADDR].value     = self.inst_bits[ isa.RT ].value
-      self.cs[OP0_MUX_SEL].value  = RD0_RF
-      self.cs[OP1_MUX_SEL].value  = RD1_SEXT
-      self.cs[ALU_FN].value       = ALU_ADD
-      self.cs[CPR_WEN].value      = X
-      self.cs[MEM_REQ_EN].value   = MEM_EN
-      self.cs[MEM_REQ_TYPE].value = MEM_LW
-      self.cs[WB_MUX_SEL].value   = WR_MEM
-
-    # SW
-    elif self.inst_type.out.value == isa.SW:
-
-      self.cs[RS_EN].value        = 1
-      self.cs[RS_RADDR].value     = self.inst_bits[ isa.RS ].value
-      self.cs[RT_EN].value        = 1
-      self.cs[RT_RADDR].value     = self.inst_bits[ isa.RT ].value
-      self.cs[RF_WEN].value       = X
-      self.cs[RF_WADDR].value     = X
-      self.cs[OP0_MUX_SEL].value  = RD0_RF
-      self.cs[OP1_MUX_SEL].value  = RD1_SEXT
-      self.cs[ALU_FN].value       = ALU_ADD
-      self.cs[CPR_WEN].value      = X
-      self.cs[MEM_REQ_EN].value   = MEM_EN
-      self.cs[MEM_REQ_TYPE].value = MEM_SW
-      self.cs[WB_MUX_SEL].value   = X
-
-    # BNE
-    elif self.inst_type.out.value == isa.BNE:
-
-      self.cs[RS_EN].value        = 1
-      self.cs[RS_RADDR].value     = self.inst_bits[ isa.RS ].value
-      self.cs[RT_EN].value        = 1
-      self.cs[RT_RADDR].value     = self.inst_bits[ isa.RT ].value
-      self.cs[RF_WEN].value       = X
-      self.cs[RF_WADDR].value     = X
-      self.cs[OP0_MUX_SEL].value  = RD0_RF
-      self.cs[OP1_MUX_SEL].value  = RD1_RF
-      self.cs[ALU_FN].value       = ALU_SUB
-      self.cs[CPR_WEN].value      = X
-      self.cs[MEM_REQ_EN].value   = X
-      self.cs[MEM_REQ_TYPE].value = X
-      self.cs[WB_MUX_SEL].value   = X
-
-    # JAL
-    elif self.inst_type.out.value == isa.JAL:
-
-      self.cs[RS_EN].value        = X
-      self.cs[RS_RADDR].value     = X
-      self.cs[RT_EN].value        = X
-      self.cs[RT_RADDR].value     = X
-      self.cs[RF_WEN].value       = 1
-      self.cs[RF_WADDR].value     = 31
-      self.cs[OP0_MUX_SEL].value  = RD0_0
-      self.cs[OP1_MUX_SEL].value  = RD1_PC4
-      self.cs[ALU_FN].value       = X
-      self.cs[CPR_WEN].value      = X
-      self.cs[MEM_REQ_EN].value   = X
-      self.cs[MEM_REQ_TYPE].value = X
-      self.cs[WB_MUX_SEL].value   = WR_ALU
-
-    # JR
-    elif self.inst_type.out.value == isa.JR:
-
-      self.cs[RS_EN].value        = 1
-      self.cs[RS_RADDR].value     = self.inst_bits[ isa.RS ].value
-      self.cs[RT_EN].value        = X
-      self.cs[RT_RADDR].value     = X
-      self.cs[RF_WEN].value       = X
-      self.cs[RF_WADDR].value     = X
-      self.cs[OP0_MUX_SEL].value  = X
-      self.cs[OP1_MUX_SEL].value  = X
-      self.cs[ALU_FN].value       = X
-      self.cs[CPR_WEN].value      = X
-      self.cs[MEM_REQ_EN].value   = X
-      self.cs[MEM_REQ_TYPE].value = X
-      self.cs[WB_MUX_SEL].value   = X
-
+                           #  rs rs   rt rt   rf  rf   op0_mux op1_mux   alu      memreq  memreq  wb_mux  cpr
+                           #  en addr en addr wen addr sel     sel       fn       en      type    sel     en
+    if   inst == NOP  :cs= c( x, x,   x, x,   x,  x,   x,      x,        x,       x,      x,      x,      x  )
+    elif inst == ADDIU:cs= c( y, rs,  x, x,   y,  rt,  rd0_rf, rd1_sext, alu_add, x,      x,      wr_alu, x  )
+    elif inst == ORI  :cs= c( y, rs,  x, x,   y,  rt,  rd0_rf, rd1_zext, alu_or,  x,      x,      wr_alu, x  )
+    elif inst == LUI  :cs= c( y, rs,  x, x,   y,  rt,  rd0_16, rd1_zext, alu_sll, x,      x,      wr_alu, x  )
+    elif inst == ADDU :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_add, x,      x,      wr_alu, x  )
+    elif inst == MTC0 :cs= c( x, x,   y, rt,  x,  x,   rd0_0,  rd1_rf,   alu_add, x,      x,      wr_alu, y  )
+    elif inst == LW   :cs= c( y, rs,  x, x,   y,  rt,  rd0_rf, rd1_sext, alu_add, mem_en, mem_lw, wr_mem, x  )
+    elif inst == SW   :cs= c( y, rs,  y, rt,  x,  x,   rd0_rf, rd1_sext, alu_add, mem_en, mem_sw, x,      x  )
+    elif inst == BNE  :cs= c( y, rs,  y, rt,  x,  x,   rd0_rf, rd1_rf,   alu_sub, x,      x,      x,      x  )
+    elif inst == JAL  :cs= c( x, x,   x, x,   y,  ra,  rd0_0,  rd1_pc4,  alu_add, x,      x,      wr_alu, x  )
+    elif inst == JR   :cs= c( y, rs,  x, x,   x,  x,   x,      x,        x,       x,      x,      x,      x  )
 
     # Unsupported Inst Type
     else:
       assert False
+
+    self.cs.value = cs

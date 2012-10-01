@@ -12,10 +12,12 @@ plab2_proc_srcs = \
   ParcProc5stStallDecodeCtrl.py \
   ParcProc5stStallCtrl.py \
   ParcProc5stStallDpath.py \
+  ParcProc5stStallTestHarness.py \
   ParcProc5stBypass.py \
   ParcProc5stBypassDecodeCtrl.py \
   ParcProc5stBypassCtrl.py \
   ParcProc5stBypassDpath.py \
+  ParcProc5stBypassTestHarness.py \
 	ParcISA.py \
 	SnoopUnit.py \
 	misc_units.py \

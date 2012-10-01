@@ -1,7 +1,7 @@
 #=========================================================================
 # Lab 2 - ParcProc5stBypass
 #=========================================================================
-# parc processor 5 stage stalling pipeline
+# parc processor 5 stage bypassing pipeline
 
 from   pymtl import *
 import pmlib
@@ -12,7 +12,7 @@ from ParcProc5stBypassCtrl  import ParcProc5stBypassCtrl
 from ParcProc5stBypassDpath import ParcProc5stBypassDpath
 
 #-------------------------------------------------------------------------
-# parc processor 5 stage bypassing pipeline
+# parc processor 5 stage stalling pipeline
 #-------------------------------------------------------------------------
 
 class ParcProc5stBypass( Model ):
@@ -67,8 +67,6 @@ class ParcProc5stBypass( Model ):
     connect( self.ctrl.go,           self.go           )
     connect( self.ctrl.imemreq_val,  self.imemreq_val  )
     connect( self.ctrl.imemreq_rdy,  self.imemreq_rdy  )
-    connect( self.ctrl.imemresp_val, self.imemresp_val )
-    connect( self.ctrl.imemresp_rdy, self.imemresp_rdy )
     connect( self.ctrl.dmemreq_val,  self.dmemreq_val  )
     connect( self.ctrl.dmemreq_rdy,  self.dmemreq_rdy  )
     connect( self.ctrl.dmemresp_val, self.dmemresp_val )
@@ -78,6 +76,8 @@ class ParcProc5stBypass( Model ):
 
     connect( self.dpath.status,       self.status       )
     connect( self.dpath.imemreq_msg,  self.imemreq_msg  )
+    connect( self.dpath.imemresp_val, self.imemresp_val )
+    connect( self.dpath.imemresp_rdy, self.imemresp_rdy )
     connect( self.dpath.imemresp_msg, self.imemresp_msg )
     connect( self.dpath.dmemreq_msg,  self.dmemreq_msg  )
     connect( self.dpath.dmemresp_msg, self.dmemresp_msg )
@@ -89,6 +89,8 @@ class ParcProc5stBypass( Model ):
     connect( self.ctrl.pc_bypass_mux_sel_P,  self.dpath.pc_bypass_mux_sel_P )
     connect( self.ctrl.pipe_en_F,            self.dpath.pipe_en_F           )
     connect( self.ctrl.pipe_en_D,            self.dpath.pipe_en_D           )
+    connect( self.ctrl.drop_resp_F,          self.dpath.drop_resp_F         )
+    connect( self.ctrl.imemresp_rdy_F,       self.dpath.imemresp_rdy_F      )
     connect( self.ctrl.op0_mux_sel_D,        self.dpath.op0_mux_sel_D       )
     connect( self.ctrl.op1_mux_sel_D,        self.dpath.op1_mux_sel_D       )
     connect( self.ctrl.pipe_en_X,            self.dpath.pipe_en_X           )
@@ -104,6 +106,7 @@ class ParcProc5stBypass( Model ):
 
     # Connect status signals (ctrl <- dpath)
 
+    connect( self.ctrl.imemresp_val_F,       self.dpath.imemresp_val_F      )
     connect( self.ctrl.inst_D,               self.dpath.inst_D              )
     connect( self.ctrl.br_cond_eq_X,         self.dpath.br_cond_eq_X        )
 
@@ -117,8 +120,10 @@ class ParcProc5stBypass( Model ):
 
     # P stage
 
-    if ( self.ctrl.go_bit.value and ( not self.ctrl.imemreq_rdy.value
-         or self.ctrl.pipe_ctrl_F.pstall.value ) ):
+    if   self.ctrl.go_bit.value and not self.ctrl.imemreq_rdy.value:
+      P_str = "{:^8s}".format( '#' )
+    elif ( self.ctrl.go_bit.value and self.ctrl.pipe_ctrl_F.pstall.value
+           and not self.ctrl.pipe_ctrl_F.psquash.value ) :
       P_str = "{:^8s}".format( '#' )
     elif self.ctrl.go_bit.value:
       P_str = "{:^8x}".format( self.imemreq_msg[34:66].value.uint )
