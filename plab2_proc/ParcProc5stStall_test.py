@@ -1255,3 +1255,143 @@ def test_stall_bne_vmh_delay5( dump_vcd ):
 #  run_stall_proc_test( dump_vcd, "stall_sh_vmh_delay5.vcd",
 #                       sh_vmh_delay5() )
 #
+##---------------------------------------------------------------------------
+## 38. parcv2-j tests
+##---------------------------------------------------------------------------
+#
+#from parcv2_j import j_asm
+#from parcv2_j import j_vmh_delay0
+#from parcv2_j import j_vmh_delay5
+#
+#def test_stall_j_asm( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_j.vcd",
+#                       j_asm() )
+#
+#def test_stall_j_vmh_delay0( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_j_vmh_delay0.vcd",
+#                       j_vmh_delay0() )
+#
+#def test_stall_j_vmh_delay5( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_j_vmh_delay5.vcd",
+#                       j_vmh_delay5() )
+#
+##---------------------------------------------------------------------------
+## 39. parcv2-jalr tests
+##---------------------------------------------------------------------------
+#
+#from parcv2_jalr import jalr_asm
+#from parcv2_jalr import jalr_vmh_delay0
+#from parcv2_jalr import jalr_vmh_delay5
+#
+#def test_stall_jalr_asm( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_jalr.vcd",
+#                       jalr_asm() )
+#
+#def test_stall_jalr_vmh_delay0( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_jalr_vmh_delay0.vcd",
+#                       jalr_vmh_delay0() )
+#
+#def test_stall_jalr_vmh_delay5( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_jalr_vmh_delay5.vcd",
+#                       jalr_vmh_delay5() )
+#
+##---------------------------------------------------------------------------
+## 40. parcv2-beq tests
+##---------------------------------------------------------------------------
+#
+#from parcv2_beq import beq_asm
+#from parcv2_beq import beq_vmh_delay0
+#from parcv2_beq import beq_vmh_delay5
+#
+#def test_stall_beq_asm( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_beq.vcd",
+#                       beq_asm() )
+#
+#def test_stall_beq_vmh_delay0( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_beq_vmh_delay0.vcd",
+#                       beq_vmh_delay0() )
+#
+#def test_stall_beq_vmh_delay5( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_beq_vmh_delay5.vcd",
+#                       beq_vmh_delay5() )
+#
+##---------------------------------------------------------------------------
+## 41. parcv2-blez tests
+##---------------------------------------------------------------------------
+#
+#from parcv2_blez import blez_asm
+#from parcv2_blez import blez_vmh_delay0
+#from parcv2_blez import blez_vmh_delay5
+#
+#def test_stall_blez_asm( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_blez.vcd",
+#                       blez_asm() )
+#
+#def test_stall_blez_vmh_delay0( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_blez_vmh_delay0.vcd",
+#                       blez_vmh_delay0() )
+#
+#def test_stall_blez_vmh_delay5( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_blez_vmh_delay5.vcd",
+#                       blez_vmh_delay5() )
+#
+##---------------------------------------------------------------------------
+## 42. parcv2-bgtz tests
+##---------------------------------------------------------------------------
+#
+#from parcv2_bgtz import bgtz_asm
+#from parcv2_bgtz import bgtz_vmh_delay0
+#from parcv2_bgtz import bgtz_vmh_delay5
+#
+#def test_stall_bgtz_asm( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_bgtz.vcd",
+#                       bgtz_asm() )
+#
+#def test_stall_bgtz_vmh_delay0( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_bgtz_vmh_delay0.vcd",
+#                       bgtz_vmh_delay0() )
+#
+#def test_stall_bgtz_vmh_delay5( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_bgtz_vmh_delay5.vcd",
+#                       bgtz_vmh_delay5() )
+#
+##---------------------------------------------------------------------------
+## 43. parcv2-bltz tests
+##---------------------------------------------------------------------------
+#
+#from parcv2_bltz import bltz_asm
+#from parcv2_bltz import bltz_vmh_delay0
+#from parcv2_bltz import bltz_vmh_delay5
+#
+#def test_stall_bltz_asm( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_bltz.vcd",
+#                       bltz_asm() )
+#
+#def test_stall_bltz_vmh_delay0( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_bltz_vmh_delay0.vcd",
+#                       bltz_vmh_delay0() )
+#
+#def test_stall_bltz_vmh_delay5( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_bltz_vmh_delay5.vcd",
+#                       bltz_vmh_delay5() )
+#
+##---------------------------------------------------------------------------
+## 44. parcv2-bgez tests
+##---------------------------------------------------------------------------
+#
+#from parcv2_bgez import bgez_asm
+#from parcv2_bgez import bgez_vmh_delay0
+#from parcv2_bgez import bgez_vmh_delay5
+#
+#def test_stall_bgez_asm( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_bgez.vcd",
+#                       bgez_asm() )
+#
+#def test_stall_bgez_vmh_delay0( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_bgez_vmh_delay0.vcd",
+#                       bgez_vmh_delay0() )
+#
+#def test_stall_bgez_vmh_delay5( dump_vcd ):
+#  run_stall_proc_test( dump_vcd, "stall_bgez_vmh_delay5.vcd",
+#                       bgez_vmh_delay5() )
+#
