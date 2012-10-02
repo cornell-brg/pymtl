@@ -57,7 +57,7 @@ def sltiu_hazard_W():
     ( test_start +
   """
       li   $2, 0x7fffffff
-      sltiu $2, $0, 0x8000
+      sltiu $2, $2, 0x8000
       nop
       nop
       mtc0  $2, $1
@@ -78,7 +78,7 @@ def sltiu_hazard_M():
     ( test_start +
   """
       li   $2, 0x7fffffff
-      sltiu $2, $0, 0x8000
+      sltiu $2, $2, 0x8000
       nop
       mtc0  $2, $1
   """
@@ -98,7 +98,7 @@ def sltiu_hazard_X():
     ( test_start +
   """
       li   $2, 0x7fffffff
-      sltiu $2, $0, 0x8000
+      sltiu $2, $2, 0x8000
       mtc0  $2, $1
   """
     + test_end )

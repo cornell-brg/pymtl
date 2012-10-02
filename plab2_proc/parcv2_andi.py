@@ -57,7 +57,7 @@ def andi_hazard_W():
     ( test_start +
   """
       li   $2, 0x0000f0f0
-      andi $2, $0, 0xffff
+      andi $2, $2, 0xffff
       nop
       nop
       mtc0  $2, $1
@@ -78,7 +78,7 @@ def andi_hazard_M():
     ( test_start +
   """
       li   $2, 0x0000f0f0
-      andi $2, $0, 0xffff
+      andi $2, $2, 0xffff
       nop
       mtc0  $2, $1
   """
@@ -98,7 +98,7 @@ def andi_hazard_X():
     ( test_start +
   """
       li   $2, 0x0000f0f0
-      andi $2, $0, 0xffff
+      andi $2, $2, 0xffff
       mtc0  $2, $1
   """
     + test_end )

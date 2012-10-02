@@ -36,7 +36,7 @@ def sltu_no_hazards():
   """
       li   $2, 0x7fffffff
       li   $3, 0x00008000
-      sltu $2, $2, $3
+      sltu $2, $3, $2
       nop
       nop
       nop
@@ -59,7 +59,7 @@ def sltu_hazard_W():
   """
       li   $2, 0x7fffffff
       li   $3, 0x00008000
-      sltu $2, $2, $3
+      sltu $2, $3, $2
       nop
       nop
       mtc0 $2, $1
@@ -81,7 +81,7 @@ def sltu_hazard_M():
   """
       li   $2, 0x7fffffff
       li   $3, 0x00008000
-      sltu $2, $2, $3
+      sltu $2, $3, $2
       nop
       mtc0 $2, $1
   """
@@ -102,7 +102,7 @@ def sltu_hazard_X():
   """
       li   $2, 0x7fffffff
       li   $3, 0x00008000
-      sltu $2, $2, $3
+      sltu $2, $3, $2
       mtc0 $2, $1
   """
     + test_end )

@@ -193,4 +193,6 @@ class ParcProc5stStall( Model ):
                    + X_str + "|" + M_str + "|"
                    + W_str )
 
+    #return hex(self.dpath.alu_X.in0.value.uint)
+    #return str(self.dpath.rf.line_trace())
     return pipeline_str

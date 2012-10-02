@@ -19,6 +19,8 @@ XOR  =  7
 NOR  =  8
 SRL  =  9
 SRA  = 10
+AND  = 11
+NOR  = 12
 
 #-------------------------------------------------------------------------
 # ALU
@@ -43,6 +45,52 @@ class ALU( Model ):
       self.out.value = self.in0.value | self.in1.value
     elif self.sel.value == SLL:
       self.out.value = self.in1.value << self.in0.value
+    elif self.sel.value == AND:
+      self.out.value = self.in0.value & self.in1.value
+    elif self.sel.value == XOR:
+      self.out.value = self.in0.value ^ self.in1.value
+    elif self.sel.value == SLT:
+      sign = self.in0[31].value ^ self.in1[31].value
+      if sign == 1:
+        if self.in0[31].value == 0:
+          self.out.value = 0
+        else:
+          self.out.value = 1
+      else:
+        diff = self.in0.value - self.in1.value
+        if diff[31] == 0:
+          self.out.value = 0
+        else:
+          self.out.value = 1
+    elif self.sel.value == SLTU:
+      sign = self.in0[31].value ^ self.in1[31].value
+      if sign == 1:
+        if self.in0[31].value == 1:
+          self.out.value = 0
+        else:
+          self.out.value = 1
+      else:
+        diff = self.in0.value - self.in1.value
+        if diff[31] == 0:
+          self.out.value = 0
+        else:
+          self.out.value = 1
+    elif self.sel.value == SRL:
+      self.out.value = self.in1.value >> self.in0[0:5].value
+    elif self.sel.value == SRA:
+      if self.in1[31].value:
+        mask       = Bits( 32 )
+        mask.uint  = 0xffffffff
+        mask_shift = 32 - self.in0[0:5].value.uint
+        if self.in0[0:5].value == 0:
+          self.out.value = self.in1.value
+        else:
+          self.out.value = \
+          ( self.in1.value >> self.in0[0:5].value ) | ( mask << mask_shift )
+      else:
+        self.out.value = self.in1.value >> self.in0[0:5].value
+    elif self.sel.value == NOR:
+      self.out.value = ~( self.in0.value | self.in1.value )
     else:
       raise Exception("Unimplemented ALU operation!")
 

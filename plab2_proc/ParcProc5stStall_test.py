@@ -275,601 +275,601 @@ def test_stall_bne_vmh_delay5( dump_vcd ):
   run_stall_proc_test( dump_vcd, "stall_bne_vmh_delay5.vcd",
                        bne_vmh_delay5() )
 
-##---------------------------------------------------------------------------
-## 10. parcv2-andi tests
-##---------------------------------------------------------------------------
-#
-#from parcv1_andi import andi_no_hazards
-#from parcv1_andi import andi_hazard_W
-#from parcv1_andi import andi_hazard_M
-#from parcv1_andi import andi_hazard_X
-#from parcv1_andi import andi_vmh_delay0
-#from parcv1_andi import andi_vmh_delay5
-#
-#def test_stall_andi_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_andi_no_hazards.vcd",
-#                       andi_no_hazards() )
-#
-#def test_stall_andi_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_andi_hazard_W.vcd",
-#                       andi_hazard_W() )
-#
-#def test_stall_andi_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_andi_hazard_M.vcd",
-#                       andi_hazard_M() )
-#
-#def test_stall_andi_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_andi_hazard_X.vcd",
-#                       andi_hazard_X() )
-#
-#def test_stall_andi_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_andi_vmh_delay0.vcd",
-#                       andi_vmh_delay0() )
-#
-#def test_stall_andi_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_andi_vmh_delay5.vcd",
-#                       andi_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 11. parcv2-xori tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_xori import xori_no_hazards
-#from parcv2_xori import xori_hazard_W
-#from parcv2_xori import xori_hazard_M
-#from parcv2_xori import xori_hazard_X
-#from parcv2_xori import xori_vmh_delay0
-#from parcv2_xori import xori_vmh_delay5
-#
-#def test_stall_xori_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xori_no_hazards.vcd",
-#                       xori_no_hazards() )
-#
-#def test_stall_xori_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xori_hazard_W.vcd",
-#                       xori_hazard_W() )
-#
-#def test_stall_xori_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xori_hazard_M.vcd",
-#                       xori_hazard_M() )
-#
-#def test_stall_xori_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xori_hazard_X.vcd",
-#                       xori_hazard_X() )
-#
-#def test_stall_xori_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xori_vmh_delay0.vcd",
-#                       xori_vmh_delay0() )
-#
-#def test_stall_xori_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xori_vmh_delay5.vcd",
-#                       xori_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 12. parcv2-slti tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_slti import slti_no_hazards
-#from parcv2_slti import slti_hazard_W
-#from parcv2_slti import slti_hazard_M
-#from parcv2_slti import slti_hazard_X
-#from parcv2_slti import slti_vmh_delay0
-#from parcv2_slti import slti_vmh_delay5
-#
-#def test_stall_slti_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slti_no_hazards.vcd",
-#                       slti_no_hazards() )
-#
-#def test_stall_slti_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slti_hazard_W.vcd",
-#                       slti_hazard_W() )
-#
-#def test_stall_slti_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slti_hazard_M.vcd",
-#                       slti_hazard_M() )
-#
-#def test_stall_slti_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slti_hazard_X.vcd",
-#                       slti_hazard_X() )
-#
-#def test_stall_slti_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slti_vmh_delay0.vcd",
-#                       slti_vmh_delay0() )
-#
-#def test_stall_slti_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slti_vmh_delay5.vcd",
-#                       slti_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 13. parcv2-sltiu tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_sltiu import sltiu_no_hazards
-#from parcv2_sltiu import sltiu_hazard_W
-#from parcv2_sltiu import sltiu_hazard_M
-#from parcv2_sltiu import sltiu_hazard_X
-#from parcv2_sltiu import sltiu_vmh_delay0
-#from parcv2_sltiu import sltiu_vmh_delay5
-#
-#def test_stall_sltiu_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltiu_no_hazards.vcd",
-#                       sltiu_no_hazards() )
-#
-#def test_stall_sltiu_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltiu_hazard_W.vcd",
-#                       sltiu_hazard_W() )
-#
-#def test_stall_sltiu_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltiu_hazard_M.vcd",
-#                       sltiu_hazard_M() )
-#
-#def test_stall_sltiu_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltiu_hazard_X.vcd",
-#                       sltiu_hazard_X() )
-#
-#def test_stall_sltiu_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltiu_vmh_delay0.vcd",
-#                       sltiu_vmh_delay0() )
-#
-#def test_stall_sltiu_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltiu_vmh_delay5.vcd",
-#                       sltiu_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 14. parcv2-sll tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_sll import sll_no_hazards
-#from parcv2_sll import sll_hazard_W
-#from parcv2_sll import sll_hazard_M
-#from parcv2_sll import sll_hazard_X
-#from parcv2_sll import sll_vmh_delay0
-#from parcv2_sll import sll_vmh_delay5
-#
-#def test_stall_sll_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sll_no_hazards.vcd",
-#                       sll_no_hazards() )
-#
-#def test_stall_sll_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sll_hazard_W.vcd",
-#                       sll_hazard_W() )
-#
-#def test_stall_sll_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sll_hazard_M.vcd",
-#                       sll_hazard_M() )
-#
-#def test_stall_sll_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sll_hazard_X.vcd",
-#                       sll_hazard_X() )
-#
-#def test_stall_sll_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sll_vmh_delay0.vcd",
-#                       sll_vmh_delay0() )
-#
-#def test_stall_sll_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sll_vmh_delay5.vcd",
-#                       sll_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 15. parcv2-srl tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_srl import srl_no_hazards
-#from parcv2_srl import srl_hazard_W
-#from parcv2_srl import srl_hazard_M
-#from parcv2_srl import srl_hazard_X
-#from parcv2_srl import srl_vmh_delay0
-#from parcv2_srl import srl_vmh_delay5
-#
-#def test_stall_srl_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srl_no_hazards.vcd",
-#                       srl_no_hazards() )
-#
-#def test_stall_srl_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srl_hazard_W.vcd",
-#                       srl_hazard_W() )
-#
-#def test_stall_srl_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srl_hazard_M.vcd",
-#                       srl_hazard_M() )
-#
-#def test_stall_srl_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srl_hazard_X.vcd",
-#                       srl_hazard_X() )
-#
-#def test_stall_srl_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srl_vmh_delay0.vcd",
-#                       srl_vmh_delay0() )
-#
-#def test_stall_srl_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srl_vmh_delay5.vcd",
-#                       srl_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 16. parcv2-sra tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_sra import sra_no_hazards
-#from parcv2_sra import sra_hazard_W
-#from parcv2_sra import sra_hazard_M
-#from parcv2_sra import sra_hazard_X
-#from parcv2_sra import sra_vmh_delay0
-#from parcv2_sra import sra_vmh_delay5
-#
-#def test_stall_sra_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sra_no_hazards.vcd",
-#                       sra_no_hazards() )
-#
-#def test_stall_sra_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sra_hazard_W.vcd",
-#                       sra_hazard_W() )
-#
-#def test_stall_sra_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sra_hazard_M.vcd",
-#                       sra_hazard_M() )
-#
-#def test_stall_sra_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sra_hazard_X.vcd",
-#                       sra_hazard_X() )
-#
-#def test_stall_sra_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sra_vmh_delay0.vcd",
-#                       sra_vmh_delay0() )
-#
-#def test_stall_sra_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sra_vmh_delay5.vcd",
-#                       sra_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 17. parcv2-sllv tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_sllv import sllv_no_hazards
-#from parcv2_sllv import sllv_hazard_W
-#from parcv2_sllv import sllv_hazard_M
-#from parcv2_sllv import sllv_hazard_X
-#from parcv2_sllv import sllv_vmh_delay0
-#from parcv2_sllv import sllv_vmh_delay5
-#
-#def test_stall_sllv_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sllv_no_hazards.vcd",
-#                       sllv_no_hazards() )
-#
-#def test_stall_sllv_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sllv_hazard_W.vcd",
-#                       sllv_hazard_W() )
-#
-#def test_stall_sllv_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sllv_hazard_M.vcd",
-#                       sllv_hazard_M() )
-#
-#def test_stall_sllv_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sllv_hazard_X.vcd",
-#                       sllv_hazard_X() )
-#
-#def test_stall_sllv_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sllv_vmh_delay0.vcd",
-#                       sllv_vmh_delay0() )
-#
-#def test_stall_sllv_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sllv_vmh_delay5.vcd",
-#                       sllv_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 18. parcv2-srlv tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_srlv import srlv_no_hazards
-#from parcv2_srlv import srlv_hazard_W
-#from parcv2_srlv import srlv_hazard_M
-#from parcv2_srlv import srlv_hazard_X
-#from parcv2_srlv import srlv_vmh_delay0
-#from parcv2_srlv import srlv_vmh_delay5
-#
-#def test_stall_srlv_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srlv_no_hazards.vcd",
-#                       srlv_no_hazards() )
-#
-#def test_stall_srlv_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srlv_hazard_W.vcd",
-#                       srlv_hazard_W() )
-#
-#def test_stall_srlv_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srlv_hazard_M.vcd",
-#                       srlv_hazard_M() )
-#
-#def test_stall_srlv_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srlv_hazard_X.vcd",
-#                       srlv_hazard_X() )
-#
-#def test_stall_srlv_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srlv_vmh_delay0.vcd",
-#                       srlv_vmh_delay0() )
-#
-#def test_stall_srlv_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srlv_vmh_delay5.vcd",
-#                       srlv_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 19. parcv2-srav tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_srav import srav_no_hazards
-#from parcv2_srav import srav_hazard_W
-#from parcv2_srav import srav_hazard_M
-#from parcv2_srav import srav_hazard_X
-#from parcv2_srav import srav_vmh_delay0
-#from parcv2_srav import srav_vmh_delay5
-#
-#def test_stall_srav_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srav_no_hazards.vcd",
-#                       srav_no_hazards() )
-#
-#def test_stall_srav_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srav_hazard_W.vcd",
-#                       srav_hazard_W() )
-#
-#def test_stall_srav_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srav_hazard_M.vcd",
-#                       srav_hazard_M() )
-#
-#def test_stall_srav_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srav_hazard_X.vcd",
-#                       srav_hazard_X() )
-#
-#def test_stall_srav_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srav_vmh_delay0.vcd",
-#                       srav_vmh_delay0() )
-#
-#def test_stall_srav_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_srav_vmh_delay5.vcd",
-#                       srav_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 20. parcv2-subu tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_subu import subu_no_hazards
-#from parcv2_subu import subu_hazard_W
-#from parcv2_subu import subu_hazard_M
-#from parcv2_subu import subu_hazard_X
-#from parcv2_subu import subu_vmh_delay0
-#from parcv2_subu import subu_vmh_delay5
-#
-#def test_stall_subu_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_subu_no_hazards.vcd",
-#                       subu_no_hazards() )
-#
-#def test_stall_subu_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_subu_hazard_W.vcd",
-#                       subu_hazard_W() )
-#
-#def test_stall_subu_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_subu_hazard_M.vcd",
-#                       subu_hazard_M() )
-#
-#def test_stall_subu_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_subu_hazard_X.vcd",
-#                       subu_hazard_X() )
-#
-#def test_stall_subu_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_subu_vmh_delay0.vcd",
-#                       subu_vmh_delay0() )
-#
-#def test_stall_subu_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_subu_vmh_delay5.vcd",
-#                       subu_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 21. parcv2-and tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_and import and_no_hazards
-#from parcv2_and import and_hazard_W
-#from parcv2_and import and_hazard_M
-#from parcv2_and import and_hazard_X
-#from parcv2_and import and_vmh_delay0
-#from parcv2_and import and_vmh_delay5
-#
-#def test_stall_and_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_and_no_hazards.vcd",
-#                       and_no_hazards() )
-#
-#def test_stall_and_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_and_hazard_W.vcd",
-#                       and_hazard_W() )
-#
-#def test_stall_and_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_and_hazard_M.vcd",
-#                       and_hazard_M() )
-#
-#def test_stall_and_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_and_hazard_X.vcd",
-#                       and_hazard_X() )
-#
-#def test_stall_and_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_and_vmh_delay0.vcd",
-#                       and_vmh_delay0() )
-#
-#def test_stall_and_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_and_vmh_delay5.vcd",
-#                       and_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 22. parcv2-or tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_or import or_no_hazards
-#from parcv2_or import or_hazard_W
-#from parcv2_or import or_hazard_M
-#from parcv2_or import or_hazard_X
-#from parcv2_or import or_vmh_delay0
-#from parcv2_or import or_vmh_delay5
-#
-#def test_stall_or_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_or_no_hazards.vcd",
-#                       or_no_hazards() )
-#
-#def test_stall_or_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_or_hazard_W.vcd",
-#                       or_hazard_W() )
-#
-#def test_stall_or_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_or_hazard_M.vcd",
-#                       or_hazard_M() )
-#
-#def test_stall_or_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_or_hazard_X.vcd",
-#                       or_hazard_X() )
-#
-#def test_stall_or_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_or_vmh_delay0.vcd",
-#                       or_vmh_delay0() )
-#
-#def test_stall_or_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_or_vmh_delay5.vcd",
-#                       or_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 23. parcv2-xor tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_xor import xor_no_hazards
-#from parcv2_xor import xor_hazard_W
-#from parcv2_xor import xor_hazard_M
-#from parcv2_xor import xor_hazard_X
-#from parcv2_xor import xor_vmh_delay0
-#from parcv2_xor import xor_vmh_delay5
-#
-#def test_stall_xor_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xor_no_hazards.vcd",
-#                       xor_no_hazards() )
-#
-#def test_stall_xor_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xor_hazard_W.vcd",
-#                       xor_hazard_W() )
-#
-#def test_stall_xor_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xor_hazard_M.vcd",
-#                       xor_hazard_M() )
-#
-#def test_stall_xor_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xor_hazard_X.vcd",
-#                       xor_hazard_X() )
-#
-#def test_stall_xor_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xor_vmh_delay0.vcd",
-#                       xor_vmh_delay0() )
-#
-#def test_stall_xor_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_xor_vmh_delay5.vcd",
-#                       xor_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 24. parcv2-nor tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_nor import nor_no_hazards
-#from parcv2_nor import nor_hazard_W
-#from parcv2_nor import nor_hazard_M
-#from parcv2_nor import nor_hazard_X
-#from parcv2_nor import nor_vmh_delay0
-#from parcv2_nor import nor_vmh_delay5
-#
-#def test_stall_nor_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_nor_no_hazards.vcd",
-#                       nor_no_hazards() )
-#
-#def test_stall_nor_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_nor_hazard_W.vcd",
-#                       nor_hazard_W() )
-#
-#def test_stall_nor_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_nor_hazard_M.vcd",
-#                       nor_hazard_M() )
-#
-#def test_stall_nor_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_nor_hazard_X.vcd",
-#                       nor_hazard_X() )
-#
-#def test_stall_nor_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_nor_vmh_delay0.vcd",
-#                       nor_vmh_delay0() )
-#
-#def test_stall_nor_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_nor_vmh_delay5.vcd",
-#                       nor_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 25. parcv2-slt tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_slt import slt_no_hazards
-#from parcv2_slt import slt_hazard_W
-#from parcv2_slt import slt_hazard_M
-#from parcv2_slt import slt_hazard_X
-#from parcv2_slt import slt_vmh_delay0
-#from parcv2_slt import slt_vmh_delay5
-#
-#def test_stall_slt_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slt_no_hazards.vcd",
-#                       slt_no_hazards() )
-#
-#def test_stall_slt_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slt_hazard_W.vcd",
-#                       slt_hazard_W() )
-#
-#def test_stall_slt_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slt_hazard_M.vcd",
-#                       slt_hazard_M() )
-#
-#def test_stall_slt_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slt_hazard_X.vcd",
-#                       slt_hazard_X() )
-#
-#def test_stall_slt_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slt_vmh_delay0.vcd",
-#                       slt_vmh_delay0() )
-#
-#def test_stall_slt_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_slt_vmh_delay5.vcd",
-#                       slt_vmh_delay5() )
-#
-##---------------------------------------------------------------------------
-## 26. parcv2-sltu tests
-##---------------------------------------------------------------------------
-#
-#from parcv2_sltu import sltu_no_hazards
-#from parcv2_sltu import sltu_hazard_W
-#from parcv2_sltu import sltu_hazard_M
-#from parcv2_sltu import sltu_hazard_X
-#from parcv2_sltu import sltu_vmh_delay0
-#from parcv2_sltu import sltu_vmh_delay5
-#
-#def test_stall_sltu_no_hazards( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltu_no_hazards.vcd",
-#                       sltu_no_hazards() )
-#
-#def test_stall_sltu_hazard_W( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltu_hazard_W.vcd",
-#                       sltu_hazard_W() )
-#
-#def test_stall_sltu_hazard_M( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltu_hazard_M.vcd",
-#                       sltu_hazard_M() )
-#
-#def test_stall_sltu_hazard_X( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltu_hazard_X.vcd",
-#                       sltu_hazard_X() )
-#
-#def test_stall_sltu_vmh_delay0( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltu_vmh_delay0.vcd",
-#                       sltu_vmh_delay0() )
-#
-#def test_stall_sltu_vmh_delay5( dump_vcd ):
-#  run_stall_proc_test( dump_vcd, "stall_sltu_vmh_delay5.vcd",
-#                       sltu_vmh_delay5() )
-#
+#---------------------------------------------------------------------------
+# 10. parcv2-andi tests
+#---------------------------------------------------------------------------
+
+from parcv2_andi import andi_no_hazards
+from parcv2_andi import andi_hazard_W
+from parcv2_andi import andi_hazard_M
+from parcv2_andi import andi_hazard_X
+from parcv2_andi import andi_vmh_delay0
+from parcv2_andi import andi_vmh_delay5
+
+def test_stall_andi_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_andi_no_hazards.vcd",
+                       andi_no_hazards() )
+
+def test_stall_andi_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_andi_hazard_W.vcd",
+                       andi_hazard_W() )
+
+def test_stall_andi_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_andi_hazard_M.vcd",
+                       andi_hazard_M() )
+
+def test_stall_andi_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_andi_hazard_X.vcd",
+                       andi_hazard_X() )
+
+def test_stall_andi_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_andi_vmh_delay0.vcd",
+                       andi_vmh_delay0() )
+
+def test_stall_andi_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_andi_vmh_delay5.vcd",
+                       andi_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 11. parcv2-xori tests
+#---------------------------------------------------------------------------
+
+from parcv2_xori import xori_no_hazards
+from parcv2_xori import xori_hazard_W
+from parcv2_xori import xori_hazard_M
+from parcv2_xori import xori_hazard_X
+from parcv2_xori import xori_vmh_delay0
+from parcv2_xori import xori_vmh_delay5
+
+def test_stall_xori_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xori_no_hazards.vcd",
+                       xori_no_hazards() )
+
+def test_stall_xori_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xori_hazard_W.vcd",
+                       xori_hazard_W() )
+
+def test_stall_xori_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xori_hazard_M.vcd",
+                       xori_hazard_M() )
+
+def test_stall_xori_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xori_hazard_X.vcd",
+                       xori_hazard_X() )
+
+def test_stall_xori_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xori_vmh_delay0.vcd",
+                       xori_vmh_delay0() )
+
+def test_stall_xori_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xori_vmh_delay5.vcd",
+                       xori_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 12. parcv2-slti tests
+#---------------------------------------------------------------------------
+
+from parcv2_slti import slti_no_hazards
+from parcv2_slti import slti_hazard_W
+from parcv2_slti import slti_hazard_M
+from parcv2_slti import slti_hazard_X
+from parcv2_slti import slti_vmh_delay0
+from parcv2_slti import slti_vmh_delay5
+
+def test_stall_slti_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slti_no_hazards.vcd",
+                       slti_no_hazards() )
+
+def test_stall_slti_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slti_hazard_W.vcd",
+                       slti_hazard_W() )
+
+def test_stall_slti_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slti_hazard_M.vcd",
+                       slti_hazard_M() )
+
+def test_stall_slti_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slti_hazard_X.vcd",
+                       slti_hazard_X() )
+
+def test_stall_slti_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slti_vmh_delay0.vcd",
+                       slti_vmh_delay0() )
+
+def test_stall_slti_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slti_vmh_delay5.vcd",
+                       slti_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 13. parcv2-sltiu tests
+#---------------------------------------------------------------------------
+
+from parcv2_sltiu import sltiu_no_hazards
+from parcv2_sltiu import sltiu_hazard_W
+from parcv2_sltiu import sltiu_hazard_M
+from parcv2_sltiu import sltiu_hazard_X
+from parcv2_sltiu import sltiu_vmh_delay0
+from parcv2_sltiu import sltiu_vmh_delay5
+
+def test_stall_sltiu_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltiu_no_hazards.vcd",
+                       sltiu_no_hazards() )
+
+def test_stall_sltiu_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltiu_hazard_W.vcd",
+                       sltiu_hazard_W() )
+
+def test_stall_sltiu_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltiu_hazard_M.vcd",
+                       sltiu_hazard_M() )
+
+def test_stall_sltiu_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltiu_hazard_X.vcd",
+                       sltiu_hazard_X() )
+
+def test_stall_sltiu_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltiu_vmh_delay0.vcd",
+                       sltiu_vmh_delay0() )
+
+def test_stall_sltiu_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltiu_vmh_delay5.vcd",
+                       sltiu_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 14. parcv2-sll tests
+#---------------------------------------------------------------------------
+
+from parcv2_sll import sll_no_hazards
+from parcv2_sll import sll_hazard_W
+from parcv2_sll import sll_hazard_M
+from parcv2_sll import sll_hazard_X
+from parcv2_sll import sll_vmh_delay0
+from parcv2_sll import sll_vmh_delay5
+
+def test_stall_sll_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sll_no_hazards.vcd",
+                       sll_no_hazards() )
+
+def test_stall_sll_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sll_hazard_W.vcd",
+                       sll_hazard_W() )
+
+def test_stall_sll_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sll_hazard_M.vcd",
+                       sll_hazard_M() )
+
+def test_stall_sll_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sll_hazard_X.vcd",
+                       sll_hazard_X() )
+
+def test_stall_sll_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sll_vmh_delay0.vcd",
+                       sll_vmh_delay0() )
+
+def test_stall_sll_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sll_vmh_delay5.vcd",
+                       sll_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 15. parcv2-srl tests
+#---------------------------------------------------------------------------
+
+from parcv2_srl import srl_no_hazards
+from parcv2_srl import srl_hazard_W
+from parcv2_srl import srl_hazard_M
+from parcv2_srl import srl_hazard_X
+from parcv2_srl import srl_vmh_delay0
+from parcv2_srl import srl_vmh_delay5
+
+def test_stall_srl_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srl_no_hazards.vcd",
+                       srl_no_hazards() )
+
+def test_stall_srl_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srl_hazard_W.vcd",
+                       srl_hazard_W() )
+
+def test_stall_srl_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srl_hazard_M.vcd",
+                       srl_hazard_M() )
+
+def test_stall_srl_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srl_hazard_X.vcd",
+                       srl_hazard_X() )
+
+def test_stall_srl_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srl_vmh_delay0.vcd",
+                       srl_vmh_delay0() )
+
+def test_stall_srl_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srl_vmh_delay5.vcd",
+                       srl_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 16. parcv2-sra tests
+#---------------------------------------------------------------------------
+
+from parcv2_sra import sra_no_hazards
+from parcv2_sra import sra_hazard_W
+from parcv2_sra import sra_hazard_M
+from parcv2_sra import sra_hazard_X
+from parcv2_sra import sra_vmh_delay0
+from parcv2_sra import sra_vmh_delay5
+
+def test_stall_sra_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sra_no_hazards.vcd",
+                       sra_no_hazards() )
+
+def test_stall_sra_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sra_hazard_W.vcd",
+                       sra_hazard_W() )
+
+def test_stall_sra_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sra_hazard_M.vcd",
+                       sra_hazard_M() )
+
+def test_stall_sra_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sra_hazard_X.vcd",
+                       sra_hazard_X() )
+
+def test_stall_sra_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sra_vmh_delay0.vcd",
+                       sra_vmh_delay0() )
+
+def test_stall_sra_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sra_vmh_delay5.vcd",
+                       sra_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 17. parcv2-sllv tests
+#---------------------------------------------------------------------------
+
+from parcv2_sllv import sllv_no_hazards
+from parcv2_sllv import sllv_hazard_W
+from parcv2_sllv import sllv_hazard_M
+from parcv2_sllv import sllv_hazard_X
+from parcv2_sllv import sllv_vmh_delay0
+from parcv2_sllv import sllv_vmh_delay5
+
+def test_stall_sllv_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sllv_no_hazards.vcd",
+                       sllv_no_hazards() )
+
+def test_stall_sllv_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sllv_hazard_W.vcd",
+                       sllv_hazard_W() )
+
+def test_stall_sllv_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sllv_hazard_M.vcd",
+                       sllv_hazard_M() )
+
+def test_stall_sllv_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sllv_hazard_X.vcd",
+                       sllv_hazard_X() )
+
+def test_stall_sllv_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sllv_vmh_delay0.vcd",
+                       sllv_vmh_delay0() )
+
+def test_stall_sllv_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sllv_vmh_delay5.vcd",
+                       sllv_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 18. parcv2-srlv tests
+#---------------------------------------------------------------------------
+
+from parcv2_srlv import srlv_no_hazards
+from parcv2_srlv import srlv_hazard_W
+from parcv2_srlv import srlv_hazard_M
+from parcv2_srlv import srlv_hazard_X
+from parcv2_srlv import srlv_vmh_delay0
+from parcv2_srlv import srlv_vmh_delay5
+
+def test_stall_srlv_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srlv_no_hazards.vcd",
+                       srlv_no_hazards() )
+
+def test_stall_srlv_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srlv_hazard_W.vcd",
+                       srlv_hazard_W() )
+
+def test_stall_srlv_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srlv_hazard_M.vcd",
+                       srlv_hazard_M() )
+
+def test_stall_srlv_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srlv_hazard_X.vcd",
+                       srlv_hazard_X() )
+
+def test_stall_srlv_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srlv_vmh_delay0.vcd",
+                       srlv_vmh_delay0() )
+
+def test_stall_srlv_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srlv_vmh_delay5.vcd",
+                       srlv_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 19. parcv2-srav tests
+#---------------------------------------------------------------------------
+
+from parcv2_srav import srav_no_hazards
+from parcv2_srav import srav_hazard_W
+from parcv2_srav import srav_hazard_M
+from parcv2_srav import srav_hazard_X
+from parcv2_srav import srav_vmh_delay0
+from parcv2_srav import srav_vmh_delay5
+
+def test_stall_srav_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srav_no_hazards.vcd",
+                       srav_no_hazards() )
+
+def test_stall_srav_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srav_hazard_W.vcd",
+                       srav_hazard_W() )
+
+def test_stall_srav_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srav_hazard_M.vcd",
+                       srav_hazard_M() )
+
+def test_stall_srav_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srav_hazard_X.vcd",
+                       srav_hazard_X() )
+
+def test_stall_srav_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srav_vmh_delay0.vcd",
+                       srav_vmh_delay0() )
+
+def test_stall_srav_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_srav_vmh_delay5.vcd",
+                       srav_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 20. parcv2-subu tests
+#---------------------------------------------------------------------------
+
+from parcv2_subu import subu_no_hazards
+from parcv2_subu import subu_hazard_W
+from parcv2_subu import subu_hazard_M
+from parcv2_subu import subu_hazard_X
+from parcv2_subu import subu_vmh_delay0
+from parcv2_subu import subu_vmh_delay5
+
+def test_stall_subu_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_subu_no_hazards.vcd",
+                       subu_no_hazards() )
+
+def test_stall_subu_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_subu_hazard_W.vcd",
+                       subu_hazard_W() )
+
+def test_stall_subu_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_subu_hazard_M.vcd",
+                       subu_hazard_M() )
+
+def test_stall_subu_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_subu_hazard_X.vcd",
+                       subu_hazard_X() )
+
+def test_stall_subu_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_subu_vmh_delay0.vcd",
+                       subu_vmh_delay0() )
+
+def test_stall_subu_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_subu_vmh_delay5.vcd",
+                       subu_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 21. parcv2-and tests
+#---------------------------------------------------------------------------
+
+from parcv2_and import and_no_hazards
+from parcv2_and import and_hazard_W
+from parcv2_and import and_hazard_M
+from parcv2_and import and_hazard_X
+from parcv2_and import and_vmh_delay0
+from parcv2_and import and_vmh_delay5
+
+def test_stall_and_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_and_no_hazards.vcd",
+                       and_no_hazards() )
+
+def test_stall_and_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_and_hazard_W.vcd",
+                       and_hazard_W() )
+
+def test_stall_and_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_and_hazard_M.vcd",
+                       and_hazard_M() )
+
+def test_stall_and_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_and_hazard_X.vcd",
+                       and_hazard_X() )
+
+def test_stall_and_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_and_vmh_delay0.vcd",
+                       and_vmh_delay0() )
+
+def test_stall_and_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_and_vmh_delay5.vcd",
+                       and_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 22. parcv2-or tests
+#---------------------------------------------------------------------------
+
+from parcv2_or import or_no_hazards
+from parcv2_or import or_hazard_W
+from parcv2_or import or_hazard_M
+from parcv2_or import or_hazard_X
+from parcv2_or import or_vmh_delay0
+from parcv2_or import or_vmh_delay5
+
+def test_stall_or_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_or_no_hazards.vcd",
+                       or_no_hazards() )
+
+def test_stall_or_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_or_hazard_W.vcd",
+                       or_hazard_W() )
+
+def test_stall_or_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_or_hazard_M.vcd",
+                       or_hazard_M() )
+
+def test_stall_or_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_or_hazard_X.vcd",
+                       or_hazard_X() )
+
+def test_stall_or_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_or_vmh_delay0.vcd",
+                       or_vmh_delay0() )
+
+def test_stall_or_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_or_vmh_delay5.vcd",
+                       or_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 23. parcv2-xor tests
+#---------------------------------------------------------------------------
+
+from parcv2_xor import xor_no_hazards
+from parcv2_xor import xor_hazard_W
+from parcv2_xor import xor_hazard_M
+from parcv2_xor import xor_hazard_X
+from parcv2_xor import xor_vmh_delay0
+from parcv2_xor import xor_vmh_delay5
+
+def test_stall_xor_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xor_no_hazards.vcd",
+                       xor_no_hazards() )
+
+def test_stall_xor_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xor_hazard_W.vcd",
+                       xor_hazard_W() )
+
+def test_stall_xor_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xor_hazard_M.vcd",
+                       xor_hazard_M() )
+
+def test_stall_xor_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xor_hazard_X.vcd",
+                       xor_hazard_X() )
+
+def test_stall_xor_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xor_vmh_delay0.vcd",
+                       xor_vmh_delay0() )
+
+def test_stall_xor_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_xor_vmh_delay5.vcd",
+                       xor_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 24. parcv2-nor tests
+#---------------------------------------------------------------------------
+
+from parcv2_nor import nor_no_hazards
+from parcv2_nor import nor_hazard_W
+from parcv2_nor import nor_hazard_M
+from parcv2_nor import nor_hazard_X
+from parcv2_nor import nor_vmh_delay0
+from parcv2_nor import nor_vmh_delay5
+
+def test_stall_nor_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_nor_no_hazards.vcd",
+                       nor_no_hazards() )
+
+def test_stall_nor_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_nor_hazard_W.vcd",
+                       nor_hazard_W() )
+
+def test_stall_nor_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_nor_hazard_M.vcd",
+                       nor_hazard_M() )
+
+def test_stall_nor_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_nor_hazard_X.vcd",
+                       nor_hazard_X() )
+
+def test_stall_nor_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_nor_vmh_delay0.vcd",
+                       nor_vmh_delay0() )
+
+def test_stall_nor_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_nor_vmh_delay5.vcd",
+                       nor_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 25. parcv2-slt tests
+#---------------------------------------------------------------------------
+
+from parcv2_slt import slt_no_hazards
+from parcv2_slt import slt_hazard_W
+from parcv2_slt import slt_hazard_M
+from parcv2_slt import slt_hazard_X
+from parcv2_slt import slt_vmh_delay0
+from parcv2_slt import slt_vmh_delay5
+
+def test_stall_slt_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slt_no_hazards.vcd",
+                       slt_no_hazards() )
+
+def test_stall_slt_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slt_hazard_W.vcd",
+                       slt_hazard_W() )
+
+def test_stall_slt_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slt_hazard_M.vcd",
+                       slt_hazard_M() )
+
+def test_stall_slt_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slt_hazard_X.vcd",
+                       slt_hazard_X() )
+
+def test_stall_slt_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slt_vmh_delay0.vcd",
+                       slt_vmh_delay0() )
+
+def test_stall_slt_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_slt_vmh_delay5.vcd",
+                       slt_vmh_delay5() )
+
+#---------------------------------------------------------------------------
+# 26. parcv2-sltu tests
+#---------------------------------------------------------------------------
+
+from parcv2_sltu import sltu_no_hazards
+from parcv2_sltu import sltu_hazard_W
+from parcv2_sltu import sltu_hazard_M
+from parcv2_sltu import sltu_hazard_X
+from parcv2_sltu import sltu_vmh_delay0
+from parcv2_sltu import sltu_vmh_delay5
+
+def test_stall_sltu_no_hazards( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltu_no_hazards.vcd",
+                       sltu_no_hazards() )
+
+def test_stall_sltu_hazard_W( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltu_hazard_W.vcd",
+                       sltu_hazard_W() )
+
+def test_stall_sltu_hazard_M( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltu_hazard_M.vcd",
+                       sltu_hazard_M() )
+
+def test_stall_sltu_hazard_X( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltu_hazard_X.vcd",
+                       sltu_hazard_X() )
+
+def test_stall_sltu_vmh_delay0( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltu_vmh_delay0.vcd",
+                       sltu_vmh_delay0() )
+
+def test_stall_sltu_vmh_delay5( dump_vcd ):
+  run_stall_proc_test( dump_vcd, "stall_sltu_vmh_delay5.vcd",
+                       sltu_vmh_delay5() )
+
 ##---------------------------------------------------------------------------
 ## 27. parcv2-mul tests
 ##---------------------------------------------------------------------------

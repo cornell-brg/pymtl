@@ -47,10 +47,13 @@ alu_xor  =  7
 alu_nor  =  8
 alu_srl  =  9
 alu_sra  = 10
+alu_and  = 11
+alu_nor  = 12
 
 rd0_rf   =  0
 rd0_16   =  1
 rd0_0    =  2
+rd0_sh   =  3
 
 rd1_rf   =  0
 rd1_zext =  1
@@ -136,6 +139,23 @@ class ParcProc5stStallDecodeCtrl( Model ):
     elif inst == BNE  :cs= c( y, rs,  y, rt,  x,  x,   rd0_rf, rd1_rf,   alu_sub, x,      x,      x,      x  )
     elif inst == JAL  :cs= c( x, x,   x, x,   y,  ra,  rd0_0,  rd1_pc4,  alu_add, x,      x,      wr_alu, x  )
     elif inst == JR   :cs= c( y, rs,  x, x,   x,  x,   x,      x,        x,       x,      x,      x,      x  )
+    elif inst == ANDI :cs= c( y, rs,  x, x,   y,  rt,  rd0_rf, rd1_zext, alu_and, x,      x,      wr_alu, x  )
+    elif inst == XORI :cs= c( y, rs,  x, x,   y,  rt,  rd0_rf, rd1_zext, alu_xor, x,      x,      wr_alu, x  )
+    elif inst == SLTI :cs= c( y, rs,  x, x,   y,  rt,  rd0_rf, rd1_sext, alu_slt, x,      x,      wr_alu, x  )
+    elif inst == SLTIU:cs= c( y, rs,  x, x,   y,  rt,  rd0_rf, rd1_sext, alu_sltu,x,      x,      wr_alu, x  )
+    elif inst == SLL  :cs= c( x, x,   y, rt,  y,  rd,  rd0_sh, rd1_rf,   alu_sll, x,      x,      wr_alu, x  )
+    elif inst == SRL  :cs= c( x, x,   y, rt,  y,  rd,  rd0_sh, rd1_rf,   alu_srl, x,      x,      wr_alu, x  )
+    elif inst == SRA  :cs= c( x, x,   y, rt,  y,  rd,  rd0_sh, rd1_rf,   alu_sra, x,      x,      wr_alu, x  )
+    elif inst == SLLV :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sll, x,      x,      wr_alu, x  )
+    elif inst == SRLV :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_srl, x,      x,      wr_alu, x  )
+    elif inst == SRAV :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sra, x,      x,      wr_alu, x  )
+    elif inst == SUBU :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sub, x,      x,      wr_alu, x  )
+    elif inst == AND  :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_and, x,      x,      wr_alu, x  )
+    elif inst == OR   :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_or,  x,      x,      wr_alu, x  )
+    elif inst == XOR  :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_xor, x,      x,      wr_alu, x  )
+    elif inst == NOR  :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_nor, x,      x,      wr_alu, x  )
+    elif inst == SLT  :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_slt, x,      x,      wr_alu, x  )
+    elif inst == SLTU :cs= c( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sltu,x,      x,      wr_alu, x  )
 
     # Unsupported Inst Type
     else:

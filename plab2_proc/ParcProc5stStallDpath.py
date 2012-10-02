@@ -40,6 +40,7 @@ ALU_SRA  = 10
 RD0_RF   =  0
 RD0_16   =  1
 RD0_0    =  2
+RD0_SH   =  3
 
 RD1_RF   =  0
 RD1_ZEXT =  1
@@ -239,14 +240,21 @@ class ParcProc5stStallDpath( Model ):
 
     connect( self.sext_D.in_, self.ir_reg_D.out[ isa.IMM ] )
 
+    # zext shamt
+
+    self.shamt_D = pmlib.arith.ZeroExtender( in_nbits = 5, out_nbits = 32 )
+
+    connect( self.shamt_D.in_, self.ir_reg_D.out[ isa.SHAMT ] )
+
     # op0_mux
 
     self.op0_mux_D = pmlib.muxes.Mux4( 32 )
 
-    connect( self.op0_mux_D.in_[RD0_16],  CONSTANT_16        )
-    connect( self.op0_mux_D.in_[RD0_RF],  self.rf.rd_data[0] )
-    connect( self.op0_mux_D.in_[RD0_0],   CONSTANT_0         )
-    connect( self.op0_mux_D.sel,          self.op0_mux_sel_D )
+    connect( self.op0_mux_D.in_[RD0_16],  CONSTANT_16         )
+    connect( self.op0_mux_D.in_[RD0_RF],  self.rf.rd_data[0]  )
+    connect( self.op0_mux_D.in_[RD0_0],   CONSTANT_0          )
+    connect( self.op0_mux_D.in_[RD0_SH],  self.shamt_D.out    )
+    connect( self.op0_mux_D.sel,          self.op0_mux_sel_D  )
 
     # op1_mux
 
