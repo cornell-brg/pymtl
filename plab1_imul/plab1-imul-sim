@@ -45,6 +45,7 @@ import pmlib
 from IntMulBL           import IntMulBL
 from IntMulIterFixedLat import IntMulIterFixedLat
 from IntMulIterVarLat   import IntMulIterVarLat
+from muldiv_msg import BitStructIndex
 
 # Fix the random seed so results are reproducible
 random.seed(0xdeadbeef)
@@ -97,7 +98,7 @@ class SimHarness (Model):
 
     # Instantiate models
 
-    self.src  = pmlib.TestSource ( 64, src_msgs  )
+    self.src  = pmlib.TestSource ( BitStructIndex.length, src_msgs  )
     self.imul = ModelType        ()
     self.sink = pmlib.TestSink   ( 32, sink_msgs )
 
