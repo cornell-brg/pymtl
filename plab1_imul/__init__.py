@@ -4,7 +4,7 @@
 
 # List of collection modules
 
-# ...
+import muldiv_msg
 
 # List of single-class modules
 

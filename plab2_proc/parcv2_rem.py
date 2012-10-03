@@ -46,7 +46,7 @@ def rem_no_hazards():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -46
+  expected_result = 0xffffffd2
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 
@@ -68,7 +68,7 @@ def rem_hazard_W():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -46
+  expected_result = 0xffffffd2
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 
@@ -89,7 +89,7 @@ def rem_hazard_M():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -46
+  expected_result = 0xffffffd2
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 
@@ -109,7 +109,7 @@ def rem_hazard_X():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -46
+  expected_result = 0xffffffd2
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 

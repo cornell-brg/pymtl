@@ -93,8 +93,12 @@ class ParcProc5stStall( Model ):
     connect( self.ctrl.imemresp_rdy_F,       self.dpath.imemresp_rdy_F      )
     connect( self.ctrl.op0_mux_sel_D,        self.dpath.op0_mux_sel_D       )
     connect( self.ctrl.op1_mux_sel_D,        self.dpath.op1_mux_sel_D       )
+    connect( self.ctrl.muldiv_fn_D,          self.dpath.muldiv_fn_D         )
+    connect( self.ctrl.muldivreq_val_D,      self.dpath.muldivreq_val_D     )
     connect( self.ctrl.pipe_en_X,            self.dpath.pipe_en_X           )
     connect( self.ctrl.alu_fn_X,             self.dpath.alu_fn_X            )
+    connect( self.ctrl.execute_mux_sel_X,    self.dpath.execute_mux_sel_X   )
+    connect( self.ctrl.muldivresp_rdy_X,     self.dpath.muldivresp_rdy_X    )
     connect( self.ctrl.dmemreq_type_X,       self.dpath.dmemreq_type_X      )
     connect( self.ctrl.dmemreq_len_X,        self.dpath.dmemreq_len_X       )
     connect( self.ctrl.pipe_en_M,            self.dpath.pipe_en_M           )
@@ -108,7 +112,9 @@ class ParcProc5stStall( Model ):
 
     connect( self.ctrl.imemresp_val_F,       self.dpath.imemresp_val_F      )
     connect( self.ctrl.inst_D,               self.dpath.inst_D              )
+    connect( self.ctrl.muldivreq_rdy_D,      self.dpath.muldivreq_rdy_D     )
     connect( self.ctrl.br_cond_eq_X,         self.dpath.br_cond_eq_X        )
+    connect( self.ctrl.muldivresp_val_X,     self.dpath.muldivresp_val_X    )
 
   #-----------------------------------------------------------------------
   # Line tracing

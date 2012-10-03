@@ -2,7 +2,7 @@
 # Modular Python Build System Subproject Makefile Fragment
 #=========================================================================
 
-plab2_proc_deps = pymtl pmlib
+plab2_proc_deps = pymtl pmlib plab1_imul
 
 plab2_proc_srcs = \
   ALU.py \

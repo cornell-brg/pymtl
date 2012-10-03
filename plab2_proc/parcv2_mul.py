@@ -46,7 +46,7 @@ def mul_no_hazards():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -4
+  expected_result = 0xfffffffc
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 
@@ -68,7 +68,7 @@ def mul_hazard_W():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -4
+  expected_result = 0xfffffffc
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 
@@ -89,7 +89,7 @@ def mul_hazard_M():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -4
+  expected_result = 0xfffffffc
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 
@@ -109,7 +109,7 @@ def mul_hazard_X():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -4
+  expected_result = 0xfffffffc
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 

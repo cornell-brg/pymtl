@@ -46,7 +46,7 @@ def div_no_hazards():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -13
+  expected_result = 0xfffffff3
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 
@@ -68,7 +68,7 @@ def div_hazard_W():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -13
+  expected_result = 0xfffffff3
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 
@@ -89,7 +89,7 @@ def div_hazard_M():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -13
+  expected_result = 0xfffffff3
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 
@@ -109,7 +109,7 @@ def div_hazard_X():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( asm_str = asm_str )
-  expected_result = -13
+  expected_result = 0xfffffff3
 
   return [ mem_delay, sparse_mem_img, expected_result ]
 

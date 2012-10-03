@@ -16,7 +16,7 @@ from   ParcProc5stStallDecodeCtrl import ParcProc5stStallDecodeCtrl
 
 # Control Signal Bus Width
 
-CS_WIDTH = 30
+CS_WIDTH = 41
 
 # Control Signal Bus Definition
 
@@ -29,10 +29,15 @@ RF_WADDR     = slice( 13, 18 )
 OP0_MUX_SEL  = slice( 18, 20 )
 OP1_MUX_SEL  = slice( 20, 22 )
 ALU_FN       = slice( 22, 26 )
-CPR_WEN      = slice( 26, 27 )
-MEM_REQ_EN   = slice( 27, 28 )
-MEM_REQ_TYPE = slice( 28, 29 )
-WB_MUX_SEL   = slice( 29, 30 )
+MD_EN        = slice( 26, 27 )
+MD_FN        = slice( 27, 30 )
+EX_MUX_SEL   = slice( 30, 31 )
+MEM_REQ_EN   = slice( 31, 32 )
+MEM_REQ_TYPE = slice( 33, 34 )
+MEM_REQ_LEN  = slice( 34, 36 )
+MEM_RESP_SEL = slice( 36, 39 )
+WB_MUX_SEL   = slice( 39, 40 )
+CPR_WEN      = slice( 40, 41 )
 
 # Control Signal Value Encoding
 
@@ -52,6 +57,8 @@ PC_JR    =  3
 
 BYTE     =  1
 HWORD    =  2
+UBYTE    =  3
+UHWORD   =  4
 WORD     =  0
 
 #-------------------------------------------------------------------------
@@ -96,9 +103,13 @@ class ParcProc5stStallCtrl( Model ):
     self.pipe_en_D            = OutPort ( 1 )
     self.op0_mux_sel_D        = OutPort ( 2 )
     self.op1_mux_sel_D        = OutPort ( 2 )
+    self.muldiv_fn_D          = OutPort ( 3 )
+    self.muldivreq_val_D      = OutPort ( 1 )
 
     self.pipe_en_X            = OutPort ( 1 )
     self.alu_fn_X             = OutPort ( 4 )
+    self.execute_mux_sel_X    = OutPort ( 1 )
+    self.muldivresp_rdy_X     = OutPort ( 1 )
     self.dmemreq_type_X       = OutPort ( 1 )
     self.dmemreq_len_X        = OutPort ( 2 )
 
@@ -116,7 +127,9 @@ class ParcProc5stStallCtrl( Model ):
 
     self.imemresp_val_F       = InPort ( 1  )
     self.inst_D               = InPort ( 32 )
+    self.muldivreq_rdy_D      = InPort ( 1  )
     self.br_cond_eq_X         = InPort ( 1  )
+    self.muldivresp_val_X     = InPort ( 1  )
 
     #---------------------------------------------------------------------
     # P Stage
@@ -353,6 +366,7 @@ class ParcProc5stStallCtrl( Model ):
 
     self.op0_mux_sel_D.value = self.pipe_decode_ctrl_D.cs[ OP0_MUX_SEL ].value
     self.op1_mux_sel_D.value = self.pipe_decode_ctrl_D.cs[ OP1_MUX_SEL ].value
+    self.muldiv_fn_D.value   = self.pipe_decode_ctrl_D.cs[ MD_FN ].value
 
     # osquash signal
 
@@ -425,10 +439,32 @@ class ParcProc5stStallCtrl( Model ):
         )
       )
 
+    data_hazard_stall = \
+      (   data_hazard_stall_X
+       or data_hazard_stall_M
+       or data_hazard_stall_W
+      )
+
+    struct_hazard_mult_X = \
+      (     self.pipe_ctrl_D.pipereg_val.value
+        and not self.muldivreq_rdy_D.value
+        and self.pipe_decode_ctrl_D.cs[ MD_EN ].value
+      )
+
     # aggregate stall signal
 
     self.pipe_ctrl_D.ostall.value = \
-    ( data_hazard_stall_X or data_hazard_stall_M or data_hazard_stall_W )
+    ( data_hazard_stall or struct_hazard_mult_X )
+
+    # muldivreq_val_D calculations
+
+    if (    self.pipe_ctrl_D.pipereg_val.value
+        and not self.pipe_ctrl_D.nstall.value
+        and not data_hazard_stall
+        and self.pipe_decode_ctrl_D.cs[ MD_EN ].value ):
+      self.muldivreq_val_D.value = 1
+    else:
+      self.muldivreq_val_D.value = 0
 
     # no architectural state modifications
 
@@ -456,14 +492,10 @@ class ParcProc5stStallCtrl( Model ):
 
     # idempotent control signals
 
-    self.alu_fn_X.value = self.pipe_cs_X[ ALU_FN ].value
-
-    self.dmemreq_type_X.value = self.pipe_cs_X[ MEM_REQ_TYPE ].value
-
-    if   self.inst_X.value == isa.LW:
-      self.dmemreq_len_X.value = WORD
-    elif self.inst_X.value == isa.SW:
-      self.dmemreq_len_X.value = WORD
+    self.alu_fn_X.value          = self.pipe_cs_X[ ALU_FN ].value
+    self.execute_mux_sel_X.value = self.pipe_cs_X[ EX_MUX_SEL ].value
+    self.dmemreq_type_X.value    = self.pipe_cs_X[ MEM_REQ_TYPE ].value
+    self.dmemreq_len_X.value     = self.pipe_cs_X[ MEM_REQ_LEN  ].value
 
     # osquash signal
 
@@ -477,14 +509,34 @@ class ParcProc5stStallCtrl( Model ):
 
     # ostall signal
 
-    self.pipe_ctrl_X.ostall.value  = (   self.pipe_ctrl_X.pipereg_val.value
-                                 and not self.dmemreq_rdy.value
-                                 and self.pipe_cs_X[ MEM_REQ_EN].value )
+    muldiv_busy_stall_X = \
+      ( self.pipe_ctrl_X.pipereg_val.value
+        and not self.muldivresp_val_X.value
+        and self.pipe_cs_X[ MD_EN ].value
+      )
+
+    dmemreq_busy_stall_X = \
+      ( self.pipe_ctrl_X.pipereg_val.value
+        and not self.dmemreq_rdy.value
+        and self.pipe_cs_X[ MEM_REQ_EN].value
+      )
+
+    self.pipe_ctrl_X.ostall.value  \
+    = ( dmemreq_busy_stall_X or muldiv_busy_stall_X )
+
+    # muldivresp_rdy calculations
+
+    if (    self.pipe_ctrl_X.pipereg_val.value
+        and not self.pipe_ctrl_X.nstall.value
+        and self.pipe_cs_X[ MD_EN ].value ):
+      self.muldivresp_rdy_X.value = 1
+    else:
+      self.muldivresp_rdy_X.value = 0
 
     # dmemreq_val calculations
 
-    if ( self.pipe_ctrl_X.pipereg_val.value and
-        not self.pipe_ctrl_X.nstall.value
+    if (    self.pipe_ctrl_X.pipereg_val.value
+        and not self.pipe_ctrl_X.nstall.value
         and self.pipe_cs_X[ MEM_REQ_EN ].value ):
       self.dmemreq_val.value = 1
     else:
@@ -529,7 +581,8 @@ class ParcProc5stStallCtrl( Model ):
     # dmemresp_rdy calculations
 
     if (    self.pipe_ctrl_M.pipereg_val.value
-        and not self.pipe_ctrl_M.nstall.value ):
+        and not self.pipe_ctrl_M.nstall.value
+        and self.pipe_cs_M[ MEM_REQ_EN].value ):
       self.dmemresp_rdy.value = 1
     else:
       self.dmemresp_rdy.value = 0

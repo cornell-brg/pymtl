@@ -5,14 +5,17 @@
 
 from   pymtl import *
 import pmlib
+import plab1_imul
 
 import ParcISA as isa
 
-from RegisterFile      import RegisterFile
-from ALU               import ALU
-from SnoopUnit         import SnoopUnit
-from misc_units        import BranchTarget
-from misc_units        import JumpTarget
+from plab1_imul.muldiv_msg   import BitStructIndex as md_msg
+from plab1_imul.IntMulDivCL  import IntMulDivCL
+from RegisterFile            import RegisterFile
+from ALU                     import ALU
+from SnoopUnit               import SnoopUnit
+from misc_units              import BranchTarget
+from misc_units              import JumpTarget
 
 #-------------------------------------------------------------------------
 # Constants
@@ -25,18 +28,6 @@ CONSTANT_16 = 16
 
 X        =  0
 
-ALU_ADD  =  0
-ALU_SUB  =  1
-ALU_OR   =  2
-ALU_SLL  =  3
-ALU_SLT  =  4
-ALU_SLTU =  5
-ALU_AND  =  6
-ALU_XOR  =  7
-ALU_NOR  =  8
-ALU_SRL  =  9
-ALU_SRA  = 10
-
 RD0_RF   =  0
 RD0_16   =  1
 RD0_0    =  2
@@ -46,6 +37,9 @@ RD1_RF   =  0
 RD1_ZEXT =  1
 RD1_SEXT =  2
 RD1_PC4  =  3
+
+ALU_X    =  0
+MD_X     =  1
 
 MEM_EN   =  1
 
@@ -111,9 +105,13 @@ class ParcProc5stStallDpath( Model ):
     self.pipe_en_D            = InPort ( 1 )
     self.op0_mux_sel_D        = InPort ( 2 )
     self.op1_mux_sel_D        = InPort ( 2 )
+    self.muldiv_fn_D          = InPort ( 3 )
+    self.muldivreq_val_D      = InPort ( 1 )
 
     self.pipe_en_X            = InPort ( 1 )
     self.alu_fn_X             = InPort ( 4 )
+    self.execute_mux_sel_X    = InPort ( 1 )
+    self.muldivresp_rdy_X     = InPort ( 1 )
     self.dmemreq_type_X       = InPort ( 1 )
     self.dmemreq_len_X        = InPort ( 2 )
 
@@ -130,8 +128,10 @@ class ParcProc5stStallDpath( Model ):
     #---------------------------------------------------------------------
 
     self.imemresp_val_F       = OutPort ( 1  )
+    self.muldivreq_rdy_D      = OutPort ( 1  )
     self.inst_D               = OutPort ( 32 )
     self.br_cond_eq_X         = OutPort ( 1  )
+    self.muldivresp_val_X     = OutPort ( 1  )
 
     #---------------------------------------------------------------------
     # P Stage
@@ -326,6 +326,16 @@ class ParcProc5stStallDpath( Model ):
     connect( self.alu_X.in0, self.op0_reg_X.out )
     connect( self.alu_X.in1, self.op1_reg_X.out )
 
+    # muldiv_X
+
+    self.muldiv_X = IntMulDivCL()
+
+    connect( self.muldiv_X.in_val,                     self.muldivreq_val_D )
+    connect( self.muldiv_X.in_rdy,                     self.muldivreq_rdy_D )
+    connect( self.muldiv_X.in_msg[ md_msg.muldiv_op ], self.muldiv_fn_D     )
+    connect( self.muldiv_X.in_msg[ md_msg.arg_A     ], self.op0_mux_D.out   )
+    connect( self.muldiv_X.in_msg[ md_msg.arg_B     ], self.op1_mux_D.out   )
+
     # br_cond_eq
 
     self.zero_cmp_X = pmlib.arith.ZeroComparator( 32 )
@@ -340,6 +350,19 @@ class ParcProc5stStallDpath( Model ):
     connect( self.dmemreq_len_X,   self.dmemreq_msg[ mreq.len_slice  ] )
     connect( self.wdata_reg_X.out, self.dmemreq_msg[ mreq.data_slice ] )
 
+    # ex_mux_X
+
+    self.ex_mux_X = pmlib.muxes.Mux2( 32 )
+
+    connect( self.ex_mux_X.in_[0], self.alu_X.out         )
+    connect( self.ex_mux_X.in_[1],  self.muldiv_X.out_msg  )
+    connect( self.ex_mux_X.sel,        self.execute_mux_sel_X )
+
+    # muldivresp - val/rdy connections
+
+    connect( self.muldiv_X.out_val, self.muldivresp_val_X )
+    connect( self.muldiv_X.out_rdy, self.muldivresp_rdy_X )
+
     #---------------------------------------------------------------------
     # M Stage
     #---------------------------------------------------------------------
@@ -348,8 +371,8 @@ class ParcProc5stStallDpath( Model ):
 
     self.alu_out_reg_M = pmlib.regs.RegEn( 32 )
 
-    connect( self.alu_out_reg_M.in_, self.alu_X.out   )
-    connect( self.alu_out_reg_M.en,  self.pipe_en_M   )
+    connect( self.alu_out_reg_M.in_, self.ex_mux_X.out   )
+    connect( self.alu_out_reg_M.en,  self.pipe_en_M      )
 
     # wb_mux_M
 
