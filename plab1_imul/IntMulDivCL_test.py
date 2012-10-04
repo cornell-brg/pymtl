@@ -441,4 +441,55 @@ def test_muldivrem_combined( dump_vcd ):
                  IntMulDivCL, 0, 0, test_muldivrem_msgs_combined )
 
 
+#-------------------------------------------------------------------------
+# div legacy test
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import div_test_msgs_legacy
+
+test_msgs_all.extend( div_test_msgs_legacy )
+
+def test_div_legacy( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idiv-legacy-IntDivBL_test.vcd",
+                 IntMulDivCL, 0, 0, div_test_msgs_legacy )
+
+
+#-------------------------------------------------------------------------
+# rem legacy test
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import rem_test_msgs_legacy
+
+test_msgs_all.extend( rem_test_msgs_legacy )
+
+def test_rem_legacy( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-irem-legacy-IntDivBL_test.vcd",
+                 IntMulDivCL, 0, 0, rem_test_msgs_legacy )
+
+
+#-------------------------------------------------------------------------
+# divu legacy test
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import divu_test_msgs_legacy
+
+test_msgs_all.extend( divu_test_msgs_legacy )
+
+def test_divu_legacy( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-idivu-legacy-IntDivBL_test.vcd",
+                 IntMulDivCL, 0, 0, divu_test_msgs_legacy )
+
+
+#-------------------------------------------------------------------------
+# remu legacy test
+#-------------------------------------------------------------------------
+
+from IntDivBL_test import remu_test_msgs_legacy
+
+test_msgs_all.extend( remu_test_msgs_legacy )
+
+def test_remu_legacy( dump_vcd ):
+  run_imuldiv_test( dump_vcd, "pex-iremu-legacy-IntDivBL_test.vcd",
+                 IntMulDivCL, 0, 0, remu_test_msgs_legacy )
+
 

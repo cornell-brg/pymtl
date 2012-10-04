@@ -68,10 +68,10 @@ class IntDivBL (Model):
     if in_go:
       self.in_op    = self.in_msg.value[self.idx.muldiv_op].uint
 
-      if   self.in_op == self.idx.DIV_OP or self.in_op == self.ids.REM_OP:
+      if   self.in_op == self.idx.DIV_OP or self.in_op == self.idx.REM_OP:
         self.buf_a    = self.in_msg.value[self.idx.arg_A].int
         self.buf_b    = self.in_msg.value[self.idx.arg_B].int
-      elif self.in_op == self.idx.DIVU_OP or self.in_op == self.ids.REMU_OP:
+      elif self.in_op == self.idx.DIVU_OP or self.in_op == self.idx.REMU_OP:
         self.buf_a    = self.in_msg.value[self.idx.arg_A].uint
         self.buf_b    = self.in_msg.value[self.idx.arg_B].uint
 
@@ -82,7 +82,13 @@ class IntDivBL (Model):
 
     if (self.buf_b != 0):
       if ( self.in_op == self.idx.DIV_OP or self.in_op == self.idx.DIVU_OP ):
-        self.out_msg.next = Bits( 32, self.buf_a / self.buf_b, trunc=True )
+        if (   ( self.buf_a < 0 and self.buf_b < 0 )
+            or ( self.buf_a > 0 and self.buf_b > 0 ) ):
+          result= int(self.buf_a / self.buf_b)
+          self.out_msg.next = Bits( 32, result, trunc=True )
+        else:
+          result= int(- ( abs( self.buf_a ) / abs( self.buf_b )))
+          self.out_msg.next = Bits( 32,  result, trunc=True)
       else:
         if (   ( self.buf_a < 0 and self.buf_b < 0 )
             or ( self.buf_a > 0 and self.buf_b > 0 ) ):

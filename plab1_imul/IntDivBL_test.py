@@ -124,11 +124,11 @@ div_test_msgs_small_np = [
   createMulDivMessage( idx.DIV_OP,   -6,  2 ), B(  -3 ),
   createMulDivMessage( idx.DIV_OP, -130, 10 ), B( -13 ),
   createMulDivMessage( idx.DIV_OP,  -56,  7 ), B(  -8 ),
-  createMulDivMessage( idx.DIV_OP,  -83,  6 ), B( -14 ),
-  createMulDivMessage( idx.DIV_OP,  -43, 17 ), B(  -3 ),
-  createMulDivMessage( idx.DIV_OP,  -99, 12 ), B(  -9 ),
-  createMulDivMessage( idx.DIV_OP,  -37, 40 ), B(  -1 ),
-  createMulDivMessage( idx.DIV_OP,  -51,  9 ), B(  -6 ),
+  createMulDivMessage( idx.DIV_OP,  -83,  6 ), B( -13 ),
+  createMulDivMessage( idx.DIV_OP,  -43, 17 ), B(  -2 ),
+  createMulDivMessage( idx.DIV_OP,  -99, 12 ), B(  -8 ),
+  createMulDivMessage( idx.DIV_OP,  -37, 40 ), B(   0 ),
+  createMulDivMessage( idx.DIV_OP,  -51,  9 ), B(  -5 ),
 ]
 
 test_msgs_all.extend( div_test_msgs_small_np )
@@ -147,11 +147,11 @@ div_test_msgs_small_pn = [
   createMulDivMessage( idx.DIV_OP,    6,  -3 ), B(  -2 ),
   createMulDivMessage( idx.DIV_OP,  130, -10 ), B( -13 ),
   createMulDivMessage( idx.DIV_OP,   56,  -8 ), B(  -7 ),
-  createMulDivMessage( idx.DIV_OP,   83,  -6 ), B( -14 ),
-  createMulDivMessage( idx.DIV_OP,   43, -17 ), B(  -3 ),
-  createMulDivMessage( idx.DIV_OP,   99, -12 ), B(  -9 ),
-  createMulDivMessage( idx.DIV_OP,   37, -40 ), B(  -1 ),
-  createMulDivMessage( idx.DIV_OP,   51,  -9 ), B(  -6 ),
+  createMulDivMessage( idx.DIV_OP,   83,  -6 ), B( -13 ),
+  createMulDivMessage( idx.DIV_OP,   43, -17 ), B(  -2 ),
+  createMulDivMessage( idx.DIV_OP,   99, -12 ), B(  -8 ),
+  createMulDivMessage( idx.DIV_OP,   37, -40 ), B(   0 ),
+  createMulDivMessage( idx.DIV_OP,   51,  -9 ), B(  -5 ),
 ]
 
 test_msgs_all.extend( div_test_msgs_small_pn )
@@ -182,6 +182,116 @@ test_msgs_all.extend( div_test_msgs_small_nn )
 def test_small_nn( dump_vcd ):
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivBL_test_small_nn.vcd",
                  IntDivBL, 0, 0, div_test_msgs_small_nn )
+
+
+#-------------------------------------------------------------------------
+# div legacy test
+#-------------------------------------------------------------------------
+
+div_test_msgs_legacy = [
+  createMulDivMessage( idx.DIV_OP,   0x00000000,  0x00000001 ), B(  0x00000000 ),
+  createMulDivMessage( idx.DIV_OP,   0x00000001,  0x00000001 ), B(  0x00000001 ),
+  createMulDivMessage( idx.DIV_OP,   0x00000000,  0xffffffff ), B(  0x00000000 ),
+  createMulDivMessage( idx.DIV_OP,   0xffffffff,  0xffffffff ), B(  0x00000001 ),
+  createMulDivMessage( idx.DIV_OP,   0x00000222,  0x0000002a ), B(  0x0000000d ),
+  createMulDivMessage( idx.DIV_OP,   0x0a01b044,  0xffffb146 ), B(  0xffffdf76 ),
+  createMulDivMessage( idx.DIV_OP,   0x00000032,  0x00000222 ), B(  0x00000000 ),
+  createMulDivMessage( idx.DIV_OP,   0x00000222,  0x00000032 ), B(  0x0000000a ),
+  createMulDivMessage( idx.DIV_OP,   0x0a01b044,  0xffffb14a ), B(  0xffffdf75 ),
+  createMulDivMessage( idx.DIV_OP,   0xdeadbeef,  0x0000beef ), B(  0xffffd353 ),
+  createMulDivMessage( idx.DIV_OP,   0xf5fe4fbc,  0x00004eb6 ), B(  0xffffdf75 ),
+  createMulDivMessage( idx.DIV_OP,   0xf5fe4fbc,  0xffffb14a ), B(  0x0000208b ),
+
+]
+
+test_msgs_all.extend( div_test_msgs_legacy )
+
+def test_div_legacy( dump_vcd ):
+  run_idivrem_test( dump_vcd, "pex-idiv-legacy-IntDivBL_test.vcd",
+                 IntDivBL, 0, 0, div_test_msgs_legacy )
+
+
+#-------------------------------------------------------------------------
+# rem legacy test
+#-------------------------------------------------------------------------
+
+rem_test_msgs_legacy = [
+  createMulDivMessage( idx.REM_OP,   0x00000000,  0x00000001 ), B(  0x00000000 ),
+  createMulDivMessage( idx.REM_OP,   0x00000001,  0x00000001 ), B(  0x00000000 ),
+  createMulDivMessage( idx.REM_OP,   0x00000000,  0xffffffff ), B(  0x00000000 ),
+  createMulDivMessage( idx.REM_OP,   0xffffffff,  0xffffffff ), B(  0x00000000 ),
+  createMulDivMessage( idx.REM_OP,   0x00000222,  0x0000002a ), B(  0x00000000 ),
+  createMulDivMessage( idx.REM_OP,   0x0a01b044,  0xffffb146 ), B(  0x00000000 ),
+  createMulDivMessage( idx.REM_OP,   0x00000032,  0x00000222 ), B(  0x00000032 ),
+  createMulDivMessage( idx.REM_OP,   0x00000222,  0x00000032 ), B(  0x0000002e ),
+  createMulDivMessage( idx.REM_OP,   0x0a01b044,  0xffffb14a ), B(  0x00003372 ),
+  createMulDivMessage( idx.REM_OP,   0xdeadbeef,  0x0000beef ), B(  0xffffda72 ),
+  createMulDivMessage( idx.REM_OP,   0xf5fe4fbc,  0x00004eb6 ), B(  0xffffcc8e ),
+  createMulDivMessage( idx.REM_OP,   0xf5fe4fbc,  0xffffb14a ), B(  0xffffcc8e ),
+
+]
+
+test_msgs_all.extend( rem_test_msgs_legacy )
+
+def test_rem_legacy( dump_vcd ):
+  run_idivrem_test( dump_vcd, "pex-irem-legacy-IntDivBL_test.vcd",
+                 IntDivBL, 0, 0, rem_test_msgs_legacy )
+
+
+#-------------------------------------------------------------------------
+# divu legacy test
+#-------------------------------------------------------------------------
+
+divu_test_msgs_legacy = [
+  createMulDivMessage( idx.DIVU_OP,   0x00000000,  0x00000001 ), B(  0x00000000 ),
+  createMulDivMessage( idx.DIVU_OP,   0x00000001,  0x00000001 ), B(  0x00000001 ),
+  createMulDivMessage( idx.DIVU_OP,   0x00000000,  0xffffffff ), B(  0x00000000 ),
+  createMulDivMessage( idx.DIVU_OP,   0xffffffff,  0xffffffff ), B(  0x00000001 ),
+  createMulDivMessage( idx.DIVU_OP,   0x00000222,  0x0000002a ), B(  0x0000000d ),
+  createMulDivMessage( idx.DIVU_OP,   0x0a01b044,  0x00004eba ), B(  0x0000208a ),
+  createMulDivMessage( idx.DIVU_OP,   0x00000032,  0x00000222 ), B(  0x00000000 ),
+  createMulDivMessage( idx.DIVU_OP,   0x00000222,  0x00000032 ), B(  0x0000000a ),
+  createMulDivMessage( idx.DIVU_OP,   0x0a01b044,  0xffffb14a ), B(  0x00000000 ),
+  createMulDivMessage( idx.DIVU_OP,   0xdeadbeef,  0x0000beef ), B(  0x00012a90 ),
+  createMulDivMessage( idx.DIVU_OP,   0xf5fe4fbc,  0x00004eb6 ), B(  0x00032012 ),
+  createMulDivMessage( idx.DIVU_OP,   0xf5fe4fbc,  0xffffb14a ), B(  0x00000000 ),
+
+]
+
+test_msgs_all.extend( divu_test_msgs_legacy )
+
+def test_divu_legacy( dump_vcd ):
+  run_idivrem_test( dump_vcd, "pex-idivu-legacy-IntDivBL_test.vcd",
+                 IntDivBL, 0, 0, divu_test_msgs_legacy )
+
+
+#-------------------------------------------------------------------------
+# remu legacy test
+#-------------------------------------------------------------------------
+
+remu_test_msgs_legacy = [
+  createMulDivMessage( idx.REMU_OP,   0x00000000,  0x00000001 ), B(  0x00000000 ),
+  createMulDivMessage( idx.REMU_OP,   0x00000001,  0x00000001 ), B(  0x00000000 ),
+  createMulDivMessage( idx.REMU_OP,   0x00000000,  0xffffffff ), B(  0x00000000 ),
+  createMulDivMessage( idx.REMU_OP,   0xffffffff,  0xffffffff ), B(  0x00000000 ),
+  createMulDivMessage( idx.REMU_OP,   0x00000222,  0x0000002a ), B(  0x00000000 ),
+  createMulDivMessage( idx.REMU_OP,   0x0a01b044,  0x00004eba ), B(  0x00000000 ),
+  createMulDivMessage( idx.REMU_OP,   0x00000032,  0x00000222 ), B(  0x00000032 ),
+  createMulDivMessage( idx.REMU_OP,   0x00000222,  0x00000032 ), B(  0x0000002e ),
+  createMulDivMessage( idx.REMU_OP,   0x0a01b044,  0xffffb14a ), B(  0x0a01b044 ),
+  createMulDivMessage( idx.REMU_OP,   0xdeadbeef,  0x0000beef ), B(  0x0000227f ),
+  createMulDivMessage( idx.REMU_OP,   0xf5fe4fbc,  0x00004eb6 ), B(  0x000006f0 ),
+  createMulDivMessage( idx.REMU_OP,   0xf5fe4fbc,  0xffffb14a ), B(  0xf5fe4fbc ),
+
+]
+
+test_msgs_all.extend( remu_test_msgs_legacy )
+
+def test_remu_legacy( dump_vcd ):
+  run_idivrem_test( dump_vcd, "pex-iremu-legacy-IntDivBL_test.vcd",
+                 IntDivBL, 0, 0, remu_test_msgs_legacy )
+
+
 
 #-------------------------------------------------------------------------
 # div unit test for large positive / positive
@@ -251,7 +361,14 @@ for i in xrange(50):
   a = Bits( 32, random.randint(0,2**32-1) )
   b = Bits( 32, random.randint(0,2**32-1) )
 
-  result = Bits( 32, a.int / b.int, trunc=True )
+  if (   ( a.int < 0 and b.int < 0 )
+      or ( a.int > 0 and b.int > 0 ) ):
+    result1 = Bits( 32, a.int / b.int, trunc=True )
+  else:
+    result1 = - ( abs( a.int ) / abs( b.int ) )
+
+
+  result = Bits( 32, result1, trunc=True )
 
   # Add this to our test messages
 
@@ -316,11 +433,11 @@ def test_remainder_small_nn( dump_vcd ):
 #-------------------------------------------------------------------------
 
 rem_test_msgs_small_np = [
-  createMulDivMessage( idx.REM_OP,   -7,  3 ), B(  2 ),
-  createMulDivMessage( idx.REM_OP,  -10,  7 ), B(  4 ),
-  createMulDivMessage( idx.REM_OP,  -14,  4 ), B(  2 ),
-  createMulDivMessage( idx.REM_OP, -130, 12 ), B(  2 ),
-  createMulDivMessage( idx.REM_OP,  -56,  9 ), B(  7 ),
+  createMulDivMessage( idx.REM_OP,   -7,  3 ), B(  -1 ),
+  createMulDivMessage( idx.REM_OP,  -10,  7 ), B(  -3 ),
+  createMulDivMessage( idx.REM_OP,  -14,  4 ), B(  -2 ),
+  createMulDivMessage( idx.REM_OP, -130, 12 ), B(  -10 ),
+  createMulDivMessage( idx.REM_OP,  -56,  9 ), B(  -2 ),
   createMulDivMessage( idx.REM_OP, -140, 14 ), B(  0 ),
   createMulDivMessage( idx.REM_OP,  -99,  9 ), B(  0 ),
 ]
@@ -332,16 +449,16 @@ def test_remainder_small_np( dump_vcd ):
                  IntDivBL, 0, 0, rem_test_msgs_small_np )
 
 #-------------------------------------------------------------------------
-# IntDivBL unit test for small positive % positive
+# IntDivBL unit test for small positive % negative
 # Test remainder
 #-------------------------------------------------------------------------
 
 rem_test_msgs_small_pn = [
-  createMulDivMessage( idx.REM_OP,   7,  -3 ), B(  -2 ),
-  createMulDivMessage( idx.REM_OP,  10,  -7 ), B(  -4 ),
-  createMulDivMessage( idx.REM_OP,  14,  -4 ), B(  -2 ),
-  createMulDivMessage( idx.REM_OP, 130, -12 ), B(  -2 ),
-  createMulDivMessage( idx.REM_OP,  56,  -9 ), B(  -7 ),
+  createMulDivMessage( idx.REM_OP,   7,  -3 ), B(  1 ),
+  createMulDivMessage( idx.REM_OP,  10,  -7 ), B(  3 ),
+  createMulDivMessage( idx.REM_OP,  14,  -4 ), B(  2 ),
+  createMulDivMessage( idx.REM_OP, 130, -12 ), B(  10 ),
+  createMulDivMessage( idx.REM_OP,  56,  -9 ), B(  2 ),
   createMulDivMessage( idx.REM_OP, 140, -14 ), B(   0 ),
   createMulDivMessage( idx.REM_OP,  99,  -9 ), B(   0 ),
 ]
@@ -421,7 +538,15 @@ for i in xrange(50):
   a = Bits( 32, random.randint(0,2**32-1) )
   b = Bits( 32, random.randint(0,2**32-1) )
 
-  result = Bits( 32, a.int % b.int, trunc=True )
+  if (   ( a.int < 0 and b.int < 0 )
+      or ( a.int > 0 and b.int > 0 ) ):
+    result1 = Bits( 32, a.int % b.int, trunc=True )
+  elif( a.int < 0 and b.int > 0 ):
+    result1 = - ( abs( a.int ) % abs( b.int ) )
+  else:
+    result1 = ( abs( a.int ) % abs( b.int ) )
+
+  result = Bits( 32, result1, trunc=True )
 
   # Add this to our test messages
 

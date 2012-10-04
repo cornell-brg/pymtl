@@ -77,11 +77,15 @@ class IntMulDivCL (Model):
     #  pmlib.valrdy.valrdy_to_str( self.out_msg.value,
     #    self.out_val.value, self.out_rdy.value )
     if (self.in_msg.value[self.idx.muldiv_op] == self.idx.MUL_OP):
-      op= "mul"
+      op= "mul "
     if (self.in_msg.value[self.idx.muldiv_op] == self.idx.DIV_OP):
-      op= "div"
+      op= "div "
     if (self.in_msg.value[self.idx.muldiv_op] == self.idx.REM_OP):
-      op= "rem"
+      op= "rem "
+    if (self.in_msg.value[self.idx.muldiv_op] == self.idx.DIVU_OP):
+      op= "divu"
+    if (self.in_msg.value[self.idx.muldiv_op] == self.idx.REMU_OP):
+      op= "remu"
 
     return "{} sri={} svi={} sro={} svo={} mri={} mvi={} mro={} mvo={} dri={} dvi={} dro={} dvo={} mout{}" \
         .format( op, self.in_rdy.value, self.in_val.value, self.out_rdy.value, self.out_val.value, \

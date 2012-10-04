@@ -86,7 +86,13 @@ class IntDivIterCL (Model):
 
     if ( self.buf_b != 0 ):
       if ( self.in_op == self.idx.DIV_OP or self.in_op == self.idx.DIVU_OP ):
-        self.out_msg.next = Bits( 32, int(self.buf_a / self.buf_b), trunc=True )
+        if (   ( self.buf_a < 0 and self.buf_b < 0 )
+            or ( self.buf_a > 0 and self.buf_b > 0 ) ):
+          result= int(self.buf_a / self.buf_b)
+          self.out_msg.next = Bits( 32, result, trunc=True )
+        else:
+          result= int(- ( abs( self.buf_a ) / abs( self.buf_b )))
+          self.out_msg.next = Bits( 32,  result, trunc=True)
       else:
         if (   ( self.buf_a < 0 and self.buf_b < 0 )
             or ( self.buf_a > 0 and self.buf_b > 0 ) ):
