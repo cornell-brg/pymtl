@@ -31,6 +31,7 @@ plab2_proc_test_srcs = \
 	SnoopUnit_test.py \
 
 plab2_proc_prog_srcs = \
+  plab2-proc-sim \
 
 #-------------------------------------------------------------------------
 # Rules to generate harness
