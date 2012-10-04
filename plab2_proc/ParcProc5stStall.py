@@ -102,6 +102,7 @@ class ParcProc5stStall( Model ):
     connect( self.ctrl.dmemreq_type_X,       self.dpath.dmemreq_type_X      )
     connect( self.ctrl.dmemreq_len_X,        self.dpath.dmemreq_len_X       )
     connect( self.ctrl.pipe_en_M,            self.dpath.pipe_en_M           )
+    connect( self.ctrl.dmemresp_sel_M,       self.dpath.dmemresp_sel_M      )
     connect( self.ctrl.wb_mux_sel_M,         self.dpath.wb_mux_sel_M        )
     connect( self.ctrl.pipe_en_W,            self.dpath.pipe_en_W           )
     connect( self.ctrl.cp0_status_wen_W,     self.dpath.cp0_status_wen_W    )
@@ -114,6 +115,8 @@ class ParcProc5stStall( Model ):
     connect( self.ctrl.inst_D,               self.dpath.inst_D              )
     connect( self.ctrl.muldivreq_rdy_D,      self.dpath.muldivreq_rdy_D     )
     connect( self.ctrl.br_cond_eq_X,         self.dpath.br_cond_eq_X        )
+    connect( self.ctrl.br_cond_zero_X,       self.dpath.br_cond_zero_X      )
+    connect( self.ctrl.br_cond_neg_X,        self.dpath.br_cond_neg_X       )
     connect( self.ctrl.muldivresp_val_X,     self.dpath.muldivresp_val_X    )
 
   #-----------------------------------------------------------------------

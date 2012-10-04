@@ -115,6 +115,7 @@ class ParcProc5stStallCtrl( Model ):
 
     self.pipe_en_M            = OutPort ( 1 )
     self.wb_mux_sel_M         = OutPort ( 1 )
+    self.dmemresp_sel_M       = OutPort ( 3 )
 
     self.pipe_en_W            = OutPort ( 1 )
     self.cp0_status_wen_W     = OutPort ( 1 )
@@ -129,6 +130,8 @@ class ParcProc5stStallCtrl( Model ):
     self.inst_D               = InPort ( 32 )
     self.muldivreq_rdy_D      = InPort ( 1  )
     self.br_cond_eq_X         = InPort ( 1  )
+    self.br_cond_zero_X       = InPort ( 1  )
+    self.br_cond_neg_X        = InPort ( 1  )
     self.muldivresp_val_X     = InPort ( 1  )
 
     #---------------------------------------------------------------------
@@ -370,11 +373,21 @@ class ParcProc5stStallCtrl( Model ):
 
     # osquash signal
 
-    self.jmp_reg_D_taken.value = ( self.pipe_ctrl_D.pipereg_val.value and
-                          ( self.pipe_decode_ctrl_D.inst.value == isa.JR ) )
+    self.jmp_reg_D_taken.value = \
+    (
+      self.pipe_ctrl_D.pipereg_val.value and
+      (    ( self.pipe_decode_ctrl_D.inst.value == isa.JALR )
+        or ( self.pipe_decode_ctrl_D.inst.value == isa.JR   )
+      )
+    )
 
-    self.jmp_D_taken.value = (  self.pipe_ctrl_D.pipereg_val.value and
-                          ( self.pipe_decode_ctrl_D.inst.value == isa.JAL ) )
+    self.jmp_D_taken.value = \
+    (
+      self.pipe_ctrl_D.pipereg_val.value and
+      (    ( self.pipe_decode_ctrl_D.inst.value == isa.JAL )
+        or ( self.pipe_decode_ctrl_D.inst.value == isa.J   )
+      )
+    )
 
     self.pipe_ctrl_D.osquash.value = ( ( self.jmp_D_taken.value or
                                          self.jmp_reg_D_taken.value )
@@ -499,10 +512,69 @@ class ParcProc5stStallCtrl( Model ):
 
     # osquash signal
 
-    self.branch_X_taken.value = (
-          (     self.pipe_ctrl_X.pipereg_val.value
-            and ( self.inst_X.value == isa.BNE )
-            and not self.br_cond_eq_X.value ) )
+    bne_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BNE )
+        and not self.br_cond_eq_X.value
+      )
+    )
+
+    beq_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BEQ )
+        and self.br_cond_eq_X.value
+      )
+    )
+
+    blez_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BLEZ )
+        and ( self.br_cond_zero_X.value or self.br_cond_neg_X.value )
+      )
+    )
+
+    bgtz_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BGTZ )
+        and not ( self.br_cond_zero_X.value or self.br_cond_neg_X.value )
+      )
+    )
+
+    bltz_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BLTZ )
+        and self.br_cond_neg_X.value
+      )
+    )
+
+    bgez_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BGEZ )
+        and ( self.br_cond_zero_X.value or not self.br_cond_neg_X.value )
+      )
+    )
+
+    self.branch_X_taken.value = \
+    (
+          bne_taken
+      or  beq_taken
+      or  blez_taken
+      or  bgtz_taken
+      or  bltz_taken
+      or  bgez_taken
+    )
 
     self.pipe_ctrl_X.osquash.value = (   self.branch_X_taken.value
                                      and not self.pipe_ctrl_X.pstall.value )
@@ -566,7 +638,8 @@ class ParcProc5stStallCtrl( Model ):
 
     # idempotent control signals
 
-    self.wb_mux_sel_M.value = self.pipe_cs_M[ WB_MUX_SEL ].value
+    self.wb_mux_sel_M.value   = self.pipe_cs_M[ WB_MUX_SEL ].value
+    self.dmemresp_sel_M.value = self.pipe_cs_M[ MEM_RESP_SEL ].value
 
     # osquash signal
 

@@ -32,6 +32,7 @@ def bltz_asm():
   asm_str = \
     ( test_start +
        """
+       li    $3,  1
        li    $2, -1
        bltz  $2, 1f
        jal   2f

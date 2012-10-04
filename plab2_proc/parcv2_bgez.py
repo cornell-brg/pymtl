@@ -32,6 +32,7 @@ def bgez_asm():
   asm_str = \
     ( test_start +
        """
+       li    $3,  1
        li    $2, 0
        bgez  $2, 1f
        jal   2f
