@@ -53,8 +53,6 @@ alu_xor  =  7
 alu_nor  =  8
 alu_srl  =  9
 alu_sra  = 10
-alu_and  = 11
-alu_nor  = 12
 
 md_div   =  0
 md_rem   =  1
