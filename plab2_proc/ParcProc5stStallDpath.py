@@ -82,6 +82,7 @@ class ParcProc5stStallDpath( Model ):
     # TestProcManager status signal
 
     self.status               = OutPort ( 32 )
+    self.stats_en             = OutPort ( 1  )
 
     # Instruction memory request and response ports
 
@@ -127,6 +128,7 @@ class ParcProc5stStallDpath( Model ):
 
     self.pipe_en_W            = InPort ( 1 )
     self.cp0_status_wen_W     = InPort ( 1 )
+    self.cp0_stats_wen_W      = InPort ( 1 )
     self.rf_wen_W             = InPort ( 1 )
     self.rf_waddr_W           = InPort ( 5 )
 
@@ -141,6 +143,7 @@ class ParcProc5stStallDpath( Model ):
     self.br_cond_zero_X       = OutPort ( 1  )
     self.br_cond_neg_X        = OutPort ( 1  )
     self.muldivresp_val_X     = OutPort ( 1  )
+    self.stats_en             = OutPort ( 1  )
 
     #---------------------------------------------------------------------
     # P Stage
@@ -465,3 +468,11 @@ class ParcProc5stStallDpath( Model ):
     connect( self.cp0_status_reg_W.in_, self.res_reg_W.out    )
     connect( self.cp0_status_reg_W.en,  self.cp0_status_wen_W )
     connect( self.cp0_status_reg_W.out, self.status           )
+
+    # cp0_stats_reg_W
+
+    self.cp0_stats_reg_W = pmlib.regs.RegEn( 32 )
+
+    connect( self.cp0_stats_reg_W.in_,    self.res_reg_W.out   )
+    connect( self.cp0_stats_reg_W.en,     self.cp0_stats_wen_W )
+    connect( self.cp0_stats_reg_W.out[0], self.stats_en        )

@@ -16,7 +16,7 @@ from   ParcProc5stStallDecodeCtrl import ParcProc5stStallDecodeCtrl
 
 # Control Signal Bus Width
 
-CS_WIDTH = 41
+CS_WIDTH = 46
 
 # Control Signal Bus Definition
 
@@ -38,6 +38,7 @@ MEM_REQ_LEN  = slice( 34, 36 )
 MEM_RESP_SEL = slice( 36, 39 )
 WB_MUX_SEL   = slice( 39, 40 )
 CPR_WEN      = slice( 40, 41 )
+CPR_WADDR    = slice( 41, 46 )
 
 # Control Signal Value Encoding
 
@@ -79,14 +80,15 @@ class ParcProc5stStallCtrl( Model ):
 
     # TestProcManager go signal
 
-    self.go                   = InPort  ( 1 )
+    self.go                   = InPort  ( 1  )
 
-    self.imemreq_val          = OutPort ( 1 )
-    self.imemreq_rdy          = InPort  ( 1 )
-    self.dmemreq_val          = OutPort ( 1 )
-    self.dmemreq_rdy          = InPort  ( 1 )
-    self.dmemresp_val         = InPort  ( 1 )
-    self.dmemresp_rdy         = OutPort ( 1 )
+    self.imemreq_val          = OutPort ( 1  )
+    self.imemreq_rdy          = InPort  ( 1  )
+    self.dmemreq_val          = OutPort ( 1  )
+    self.dmemreq_rdy          = InPort  ( 1  )
+    self.dmemresp_val         = InPort  ( 1  )
+    self.dmemresp_rdy         = OutPort ( 1  )
+    self.num_insts            = OutPort ( 32 )
 
     #---------------------------------------------------------------------
     # Control Signals (ctrl -> dpath)
@@ -119,6 +121,7 @@ class ParcProc5stStallCtrl( Model ):
 
     self.pipe_en_W            = OutPort ( 1 )
     self.cp0_status_wen_W     = OutPort ( 1 )
+    self.cp0_stats_wen_W      = OutPort ( 1 )
     self.rf_wen_W             = OutPort ( 1 )
     self.rf_waddr_W           = OutPort ( 5 )
 
@@ -133,6 +136,7 @@ class ParcProc5stStallCtrl( Model ):
     self.br_cond_zero_X       = InPort ( 1  )
     self.br_cond_neg_X        = InPort ( 1  )
     self.muldivresp_val_X     = InPort ( 1  )
+    self.stats_en             = InPort ( 1  )
 
     #---------------------------------------------------------------------
     # P Stage
@@ -356,7 +360,14 @@ class ParcProc5stStallCtrl( Model ):
   # D <- F
   #-----------------------------------------------------------------------
 
-  # pass no control signals
+  @posedge_clk
+  def seq_D( self ):
+
+    if self.reset.value:
+      self.num_insts.next   = 0
+    else:
+      if self.pipe_ctrl_D.pipe_go.value and self.stats_en.value:
+        self.num_insts.next = self.num_insts.value + 1
 
   #-----------------------------------------------------------------------
   # D Stage
@@ -697,8 +708,22 @@ class ParcProc5stStallCtrl( Model ):
     # architectural state modifications
 
     if self.pipe_ctrl_W.pipe_go.value:
-      self.cp0_status_wen_W.value = self.pipe_cs_W[ CPR_WEN ].value
+
+      self.cp0_status_wen_W.value = \
+      (
+             self.pipe_cs_W[ CPR_WEN ].value
+        and  self.pipe_cs_W[ CPR_WADDR].value == 1
+      )
+
+      self.cp0_stats_wen_W.value = \
+      (
+             self.pipe_cs_W[ CPR_WEN ].value
+        and  self.pipe_cs_W[ CPR_WADDR].value == 10
+      )
+
       self.rf_wen_W.value = self.pipe_cs_W[ RF_WEN ].value
+
     else:
       self.cp0_status_wen_W.value = 0
+      self.cp0_stats_wen_W.value  = 0
       self.rf_wen_W.value = 0

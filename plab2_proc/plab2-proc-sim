@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env pypy
 #=========================================================================
 # plab2-proc-sim [options]
 #=========================================================================
@@ -10,7 +10,7 @@
 #                        stall  : 5-stage PARCv2 Stalling Processor 
 #                        bypass : 5-stage PARCv2 Bypassing Processor
 #
-#  --bmark <bmark-name> Choose multiply pattern (default small)
+#  --bmark <bmark-name> Choose benchmark to run 
 #                        vvadd    : vector-vector addition 
 #                        bsearch  : binary search
 #                        cmult    : complex multiplication
@@ -69,7 +69,7 @@ def parse_cmdline():
   p.add_argument( "--impl", default="stall",
     choices=["stall","bypass"] )
 
-  p.add_argument( "--bmark", default="vvadd",
+  p.add_argument( "--bmark", 
     choices=["vvadd","bsearch","cmult","mfilter"] )
 
   p.add_argument( "--dump-vcd", nargs='?',
@@ -231,11 +231,14 @@ def main():
 
   # Run the simulation
 
+  num_cycles = 0
   sim.reset()
   while not model.done():
     if opts.verbose:
       sim.print_line_trace()
     sim.cycle()
+    if model.proc.stats_en.value.uint:
+      num_cycles += 1
 
   if model.proc.status.value.uint == 1:
     print "PASS!!!"
@@ -254,7 +257,8 @@ def main():
     if opts.stats != "-":
       os = open( opts.stats, "w" )
 
-    print >>os, "num_cycles          =", sim.num_cycles
+    print >>os, "num_cycles          =", num_cycles
+    print >>os, "num_insts           =", model.proc.num_insts.value.uint
 
   # Add a couple extra ticks so that the VCD dump is nicer
 
