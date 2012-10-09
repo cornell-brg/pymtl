@@ -24,11 +24,11 @@ class PopCount32( Model ):
 
     # Wires
 
-    self.temp = Wire( 32 )
+    self.temp = [Wire( 32 ) for x in xrange(5)]
 
     # Connections
 
-    connect( self.out, self.temp[0:6] )
+    connect( self.out, self.temp[4][0:6] )
 
   @combinational
   def comb_logic( self ):
@@ -38,15 +38,15 @@ class PopCount32( Model ):
     # neighbour 16 bits. Each result is stored in different space of the 
     # data so they don't interfere with each other.
 
-    self.temp.value = ((self.in_.value  >> 1 ) & 0x55555555) + (self.in_.value  & 0x55555555)
-    self.temp.value = ((self.temp.value >> 2 ) & 0x33333333) + (self.temp.value & 0x33333333)
-    self.temp.value = ((self.temp.value >> 4 ) & 0x0f0f0f0f) + (self.temp.value & 0x0f0f0f0f)
-    self.temp.value = ((self.temp.value >> 8 ) & 0x00ff00ff) + (self.temp.value & 0x00ff00ff)
-    self.temp.value = ((self.temp.value >> 16) & 0x0000ffff) + (self.temp.value & 0x0000ffff)
+    self.temp[0].value = ((self.in_.value     >> 1 ) & 0x55555555) + (self.in_.value     & 0x55555555)
+    self.temp[1].value = ((self.temp[0].value >> 2 ) & 0x33333333) + (self.temp[0].value & 0x33333333)
+    self.temp[2].value = ((self.temp[1].value >> 4 ) & 0x0f0f0f0f) + (self.temp[1].value & 0x0f0f0f0f)
+    self.temp[3].value = ((self.temp[2].value >> 8 ) & 0x00ff00ff) + (self.temp[2].value & 0x00ff00ff)
+    self.temp[4].value = ((self.temp[3].value >> 16) & 0x0000ffff) + (self.temp[3].value & 0x0000ffff)
 
   def line_trace( self ):
     return "{} ({}) {}" \
-      .format( self.in_.value, self.temp.value, self.out.value )
+      .format( self.in_.value, self.temp[4].value, self.out.value )
 
 #-------------------------------------------------------------------------
 # Trailing Zero Counter
