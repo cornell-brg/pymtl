@@ -16,7 +16,7 @@ import math
 
 class SRAM1r1w( Model ):
 
-  def __init__( self, mem_sz = 32, data_sz = 32 ):
+  def __init__( self, mem_sz, data_sz ):
 
     addr_sz         = int( math.ceil( math.log( mem_sz, 2 ) ) )
     self.num_bytes  = ( data_sz + 7 ) / 8
@@ -41,15 +41,15 @@ class SRAM1r1w( Model ):
     wdata = Bits( self.data_sz )
 
     if self.en.value:
-      self.read_data.next = self.mem[0].value
+      self.read_data.next = self.mem[ addr ].value
 
       if self.wen.value:
-        for i in xrange( self.num_bytes ):
-          if self.byte_en[i].value:
-            wdata[ i*8 : i*8+8 ] = \
-              self.write_data[ i*8 : i*8+8 ].value.uint
+        for i in xrange( self.data_sz ):
+          if self.byte_en[i/8].value:
+            wdata[ i ] = \
+              self.write_data[ i ].value.uint
           else:
-            wdata[ i*8 : i*8+8 ] = \
-              self.mem[ addr ][ i*8 : i*8+8 ].value
+            wdata[ i ] = \
+              self.mem[ addr ][ i ].value
 
         self.mem[ addr ].next = wdata

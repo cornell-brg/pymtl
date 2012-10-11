@@ -19,37 +19,37 @@ class DirectMappedCacheTagArrayCtrl (Model):
 
   def __init__( self, p_num_entries = 16 ):
 
-    c_addr_sz           = int( math.ceil( math.log( p_num_entries, 2 ) ) )
+    c_addr_sz            = int( math.ceil( math.log( p_num_entries, 2 ) ) )
 
-    self.search_do      = InPort  ( 1 )
-    self.search_ptr     = InPort  ( c_addr_sz )
+    self.search_do       = InPort  ( 1 )
+    self.search_ptr      = InPort  ( c_addr_sz )
 
-    self.write_do       = InPort  ( 1 )
-    self.write_ptr      = InPort  ( c_addr_sz )
+    self.write_do        = InPort  ( 1 )
+    self.write_ptr       = InPort  ( c_addr_sz )
 
-    self.validate_do    = InPort  ( 1 )
-    self.validate_ptr   = InPort  ( c_addr_sz )
+    self.validate_do     = InPort  ( 1 )
+    self.validate_ptr    = InPort  ( c_addr_sz )
 
-    self.invalidate_do  = InPort  ( 1 )
-    self.invalidate_ptr = InPort  ( c_addr_sz )
+    self.invalidate_do   = InPort  ( 1 )
+    self.invalidate_ptr  = InPort  ( c_addr_sz )
 
-    self.clean_do       = InPort  ( 1 )
-    self.clean_ptr      = InPort  ( c_addr_sz )
+    self.clean_do        = InPort  ( 1 )
+    self.clean_ptr       = InPort  ( c_addr_sz )
 
-    self.dirty_do       = InPort  ( 1 )
-    self.dirty_ptr      = InPort  ( c_addr_sz )
+    self.dirty_do        = InPort  ( 1 )
+    self.dirty_ptr       = InPort  ( c_addr_sz )
 
-    self.tag_en         = OutPort ( 1 )
-    self.tag_wen        = OutPort ( 1 )
-    self.tag_ptr        = OutPort ( c_addr_sz )
+    self.ctrl_tag_en     = OutPort ( 1 )
+    self.ctrl_tag_wen    = OutPort ( 1 )
+    self.ctrl_tag_ptr    = OutPort ( c_addr_sz )
 
-    self.valid_wen      = OutPort ( 1 )
-    self.valid_next     = OutPort ( 1 )
-    self.valid_ptr      = OutPort ( c_addr_sz )
+    self.ctrl_valid_wen  = OutPort ( 1 )
+    self.ctrl_valid_next = OutPort ( 1 )
+    self.ctrl_valid_ptr  = OutPort ( c_addr_sz )
 
-    self.dirty_wen      = OutPort ( 1 )
-    self.dirty_next     = OutPort ( 1 )
-    self.dirty_ptr      = OutPort ( c_addr_sz )
+    self.ctrl_dirty_wen  = OutPort ( 1 )
+    self.ctrl_dirty_next = OutPort ( 1 )
+    self.ctrl_dirty_ptr  = OutPort ( c_addr_sz )
 
     self.n              = 0
     self.y              = 1
@@ -78,7 +78,7 @@ class DirectMappedCacheTagArrayCtrl (Model):
     self.dirty_sel      = Wire ( 2 )
 
     connect( self.dirty_sel[0],    self.clean_do      )
-    connect( self.ditry_sel[1],    self.ditry_do      )
+    connect( self.dirty_sel[1],    self.dirty_do      )
 
   @combinational
   def comb( self ):
@@ -86,49 +86,73 @@ class DirectMappedCacheTagArrayCtrl (Model):
     tag_sel = self.tag_sel.value
 
     if   tag_sel == self.m_none   :
-      self.tag_en  = self.n
-      self.tag_wen = self.n
-      self.tag_ptr = 0
+      self.ctrl_tag_en.value  = self.n
+      self.ctrl_tag_wen.value = self.n
+      self.ctrl_tag_ptr.value = 0
     elif tag_sel == self.m_search :
-      self.tag_en  = self.y
-      self.tag_wen = self.n
-      self.tag_ptr = self.search_ptr
+      self.ctrl_tag_en.value  = self.y
+      self.ctrl_tag_wen.value = self.n
+      self.ctrl_tag_ptr.value = self.search_ptr.value
     elif tag_sel == self.m_write  :
-      self.tag_en  = self.y
-      self.tag_wen = self.y
-      self.tag_ptr = self.write_ptr
+      self.ctrl_tag_en.value  = self.y
+      self.ctrl_tag_wen.value = self.y
+      self.ctrl_tag_ptr.value = self.write_ptr.value
     else                          : assert False
 
     valid_sel = self.valid_sel.value
 
     if   valid_sel == self.m_none       :
-      self.valid_wen  = self.n
-      self.valid_next = self.n
-      self.valid_ptr  = 0
+      self.ctrl_valid_wen.value  = self.n
+      self.ctrl_valid_next.value = self.n
+      # Give precedence to search method
+      if self.search_do.value:
+        self.ctrl_valid_ptr.value = self.search_ptr.value
+      else:
+        self.ctrl_valid_ptr.value = 0
     elif valid_sel == self.m_validate   :
-      self.valid_wen  = self.y
-      self.valid_next = self.y
-      self.valid_ptr  = self.validate_ptr
+      self.ctrl_valid_wen.value  = self.y
+      self.ctrl_valid_next.value = self.y
+      # Give precedence to search method
+      if self.search_do.value:
+        self.ctrl_valid_ptr.value = self.search_ptr.value
+      else:
+        self.ctrl_valid_ptr.value = self.validate_ptr.value
     elif valid_sel == self.m_invalidate :
-      self.valid_wen  = self.y
-      self.valid_next = self.n
-      self.valid_ptr  = self.invalidate_ptr
+      self.ctrl_valid_wen.value  = self.y
+      self.ctrl_valid_next.value = self.n
+      # Give precedence to search method
+      if self.search_do.value:
+        self.ctrl_valid_ptr.value = self.search_ptr.value
+      else:
+        self.ctrl_valid_ptr.value = self.invalidate_ptr.value
     else                                : assert False
 
     dirty_sel = self.dirty_sel.value
 
     if   dirty_sel == self.m_none  :
-      self.dirty_wen  = self.n
-      self.dirty_next = self.n
-      self.dirty_ptr  = 0
+      self.ctrl_dirty_wen.value  = self.n
+      self.ctrl_dirty_next.value = self.n
+      # Give precedence to search method
+      if self.search_do.value:
+        self.ctrl_dirty_ptr.value = self.search_ptr.value
+      else:
+        self.ctrl_dirty_ptr.value = 0
     elif dirty_sel == self.m_clean :
-      self.dirty_wen  = self.y
-      self.dirty_next = self.n
-      self.dirty_ptr  = self.clean_ptr
-    elif valid_sel == self.m_dirty :
-      self.dirty_wen  = self.y
-      self.dirty_next = self.y
-      self.dirty_ptr  = self.dirty_ptr
+      self.ctrl_dirty_wen.value  = self.y
+      self.ctrl_dirty_next.value = self.n
+      # Give precedence to search method
+      if self.search_do.value:
+        self.ctrl_dirty_ptr.value = self.search_ptr.value
+      else:
+        self.ctrl_dirty_ptr.value = self.clean_ptr.value
+    elif dirty_sel == self.m_dirty :
+      self.ctrl_dirty_wen.value  = self.y
+      self.ctrl_dirty_next.value = self.y
+      # Give precedence to search method
+      if self.search_do.value:
+        self.ctrl_dirty_ptr.value = self.search_ptr.value
+      else:
+        self.ctrl_dirty_ptr.value = self.dirty_ptr.value
     else                           : assert False
 
 #-------------------------------------------------------------------------
@@ -165,50 +189,56 @@ class DirectMappedCacheTagArrayDpath (Model):
 
     self.write_tag          = InPort  ( p_tag_sz )
 
-    self.tag_en             = InPort  ( 1 )
-    self.tag_wen            = InPort  ( 1 )
-    self.tag_ptr            = InPort  ( c_addr_sz )
+    self.ctrl_tag_en        = InPort  ( 1 )
+    self.ctrl_tag_wen       = InPort  ( 1 )
+    self.ctrl_tag_ptr       = InPort  ( c_addr_sz )
 
-    self.valid_wen          = InPort  ( 1 )
-    self.valid_next         = InPort  ( 1 )
-    self.valid_ptr          = InPort  ( c_addr_sz )
+    self.ctrl_valid_wen     = InPort  ( 1 )
+    self.ctrl_valid_next    = InPort  ( 1 )
+    self.ctrl_valid_ptr     = InPort  ( c_addr_sz )
 
-    self.dirty_wen          = InPort  ( 1 )
-    self.dirty_next         = InPort  ( 1 )
-    self.dirty_ptr          = InPort  ( c_addr_sz )
+    self.ctrl_dirty_wen     = InPort  ( 1 )
+    self.ctrl_dirty_next    = InPort  ( 1 )
+    self.ctrl_dirty_ptr     = InPort  ( c_addr_sz )
 
-    self.valid_mem = RAM_rst_1r1w( 1, p_num_entries, 0 )
+    self.valid_mem = RAM_rst_1r1w( nentries = p_num_entries,
+                                   data_sz = 1,
+                                   reset_value = 0 )
 
-    connect( self.valid_mem.wen,   self.valid_wen  )
-    connect( self.valid_mem.wdata, self.valid_next )
-    connect( self.valid_mem.waddr, self.valid_ptr  )
-    connect( self.valid_mem.raddr, self.valid_ptr  )
+    connect( self.valid_mem.wen,   self.ctrl_valid_wen  )
+    connect( self.valid_mem.wdata, self.ctrl_valid_next )
+    connect( self.valid_mem.waddr, self.ctrl_valid_ptr  )
+    connect( self.valid_mem.raddr, self.ctrl_valid_ptr  )
 
-    self.dirty_mem = RAM_rst_1r1w( 1, p_num_entries, 0 )
+    self.dirty_mem = RAM_rst_1r1w( nentries = p_num_entries,
+                                   data_sz = 1,
+                                   reset_value = 0 )
 
-    connect( self.dirty_mem.wen,   self.dirty_wen  )
-    connect( self.dirty_mem.wdata, self.dirty_next )
-    connect( self.dirty_mem.waddr, self.dirty_ptr  )
-    connect( self.dirty_mem.raddr, self.dirty_ptr  )
+
+    connect( self.dirty_mem.wen,   self.ctrl_dirty_wen  )
+    connect( self.dirty_mem.wdata, self.ctrl_dirty_next )
+    connect( self.dirty_mem.waddr, self.ctrl_dirty_ptr  )
+    connect( self.dirty_mem.raddr, self.ctrl_dirty_ptr  )
 
     CONST_ALL_ONES = ( 1 << c_num_bytes ) - 1
 
-    self.tag_mem = SRAM1r1w( p_num_entries, p_tag_sz )
+    self.tag_mem = SRAM1r1w( p_num_entries,
+                             p_tag_sz )
 
-    connect( self.tag_mem.en,         self.tag_en     )
-    connect( self.tag_mem.wen,        self.tag_wen    )
-    connect( self.tag_mem.byte_en,    CONST_ALL_ONES  )
-    connect( self.tag_mem.addr,       self.tag_ptr    )
-    connect( self.tag_mem.write_data, self.write_tag  )
+    connect( self.tag_mem.en,         self.ctrl_tag_en  )
+    connect( self.tag_mem.wen,        self.ctrl_tag_wen )
+    connect( self.tag_mem.byte_en,    CONST_ALL_ONES    )
+    connect( self.tag_mem.addr,       self.ctrl_tag_ptr )
+    connect( self.tag_mem.write_data, self.write_tag    )
 
 
     self.valid_rdata_reg = pmlib.regs.Reg( 1 )
 
-    connect( self.valid_rdata_reg.in_, self.valid_rdata )
+    connect( self.valid_rdata_reg.in_, self.valid_mem.rdata )
 
     self.dirty_rdata_reg = pmlib.regs.Reg( 1 )
 
-    connect( self.dirty_rdata_reg.in_, self.dirty_rdata )
+    connect( self.dirty_rdata_reg.in_, self.dirty_mem.rdata )
 
     self.search_tag_reg = pmlib.regs.Reg( p_tag_sz )
 
@@ -231,7 +261,7 @@ class DirectMappedCacheTagArrayDpath (Model):
 # DirectMappedCacheTagArray
 #-------------------------------------------------------------------------
 
-class DirecMappedCacheTagArray (Model):
+class DirectMappedCacheTagArray (Model):
 
   def __init__ ( self, p_num_entries = 16, p_tag_sz = 26 ):
 
@@ -276,7 +306,7 @@ class DirecMappedCacheTagArray (Model):
     connect( self.ctrl.dirty_do,       self.dirty_do       )
     connect( self.ctrl.dirty_ptr,      self.dirty_ptr      )
 
-    self.dpath = DirecMappedCacheTagArrayDpath( p_num_entries, p_tag_sz )
+    self.dpath = DirectMappedCacheTagArrayDpath( p_num_entries, p_tag_sz )
 
     connect( self.dpath.search_tag,         self.search_tag         )
     connect( self.dpath.search_match,       self.search_match       )
@@ -284,12 +314,12 @@ class DirecMappedCacheTagArray (Model):
     connect( self.dpath.search_match_tag,   self.search_match_tag   )
     connect( self.dpath.write_tag,          self.write_tag          )
 
-    connect( self.ctrl.tag_en,      self.dpath.tag_en     )
-    connect( self.ctrl.tag_wen,     self.dpath.tag_wen    )
-    connect( self.ctrl.tag_ptr,     self.dpath.tag_ptr    )
-    connect( self.ctrl.valid_wen,   self.dpath.valid_wen  )
-    connect( self.ctrl.valid_next,  self.dpath.valid_next )
-    connect( self.ctrl.valid_ptr,   self.dpath.valid_ptr  )
-    connect( self.ctrl.dirty_wen,   self.dpath.dirty_wen  )
-    connect( self.ctrl.dirty_next,  self.dpath.dirty_next )
-    connect( self.ctrl.dirty_ptr,   self.dpath.dirty_ptr  )
+    connect( self.ctrl.ctrl_tag_en,      self.dpath.ctrl_tag_en     )
+    connect( self.ctrl.ctrl_tag_wen,     self.dpath.ctrl_tag_wen    )
+    connect( self.ctrl.ctrl_tag_ptr,     self.dpath.ctrl_tag_ptr    )
+    connect( self.ctrl.ctrl_valid_wen,   self.dpath.ctrl_valid_wen  )
+    connect( self.ctrl.ctrl_valid_next,  self.dpath.ctrl_valid_next )
+    connect( self.ctrl.ctrl_valid_ptr,   self.dpath.ctrl_valid_ptr  )
+    connect( self.ctrl.ctrl_dirty_wen,   self.dpath.ctrl_dirty_wen  )
+    connect( self.ctrl.ctrl_dirty_next,  self.dpath.ctrl_dirty_next )
+    connect( self.ctrl.ctrl_dirty_ptr,   self.dpath.ctrl_dirty_ptr  )

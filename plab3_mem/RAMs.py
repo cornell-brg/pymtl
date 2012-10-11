@@ -48,7 +48,7 @@ class RAM_rst_1r1w( Model ):
     if   self.reset.value:
       for i in xrange( self.nentries ):
         self.mem[ i ].next = self.reset_value
-    elif self.wen:
+    elif self.wen.value:
       for i in xrange( self.nentries ):
         if i == waddr:
           self.mem[ waddr ].next = self.wdata.value
