@@ -1,7 +1,6 @@
 #=========================================================================
 # SRAMs
 #=========================================================================
-# This is a RAM model with synchronous reads and writes.
 # TODO: Needs translation support for port lists and for loop constructs in
 # combinational and posedge blocks.
 
@@ -9,6 +8,10 @@ from pymtl import *
 
 import math
 
+#-------------------------------------------------------------------------
+# SRAM1r1w
+#-------------------------------------------------------------------------
+# This is a RAM model with synchronous reads and writes.
 # SRAM with 1 read and 1 write
 
 class SRAM1r1w( Model ):
