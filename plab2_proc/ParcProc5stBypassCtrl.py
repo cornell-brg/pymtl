@@ -16,7 +16,7 @@ from   ParcProc5stBypassDecodeCtrl import ParcProc5stBypassDecodeCtrl
 
 # Control Signal Bus Width
 
-CS_WIDTH = 30
+CS_WIDTH = 46
 
 # Control Signal Bus Definition
 
@@ -29,30 +29,48 @@ RF_WADDR     = slice( 13, 18 )
 OP0_MUX_SEL  = slice( 18, 20 )
 OP1_MUX_SEL  = slice( 20, 22 )
 ALU_FN       = slice( 22, 26 )
-CPR_WEN      = slice( 26, 27 )
-MEM_REQ_EN   = slice( 27, 28 )
-MEM_REQ_TYPE = slice( 28, 29 )
-WB_MUX_SEL   = slice( 29, 30 )
+MD_EN        = slice( 26, 27 )
+MD_FN        = slice( 27, 30 )
+EX_MUX_SEL   = slice( 30, 31 )
+MEM_REQ_EN   = slice( 31, 32 )
+MEM_REQ_TYPE = slice( 33, 34 )
+MEM_REQ_LEN  = slice( 34, 36 )
+MEM_RESP_SEL = slice( 36, 39 )
+WB_MUX_SEL   = slice( 39, 40 )
+CPR_WEN      = slice( 40, 41 )
+CPR_WADDR    = slice( 41, 46 )
 
 # Control Signal Value Encoding
 
-UNOP     =  0
-X        =  0
+UNOP        =  0
+X           =  0
 
-NVAL     =  0
-VAL      =  1
+NVAL        =  0
+VAL         =  1
 
-MEM_LW   =  0
-MEM_SW   =  1
+MEM_LW      =  0
+MEM_SW      =  1
 
-PC_PC4   =  0
-PC_BR    =  1
-PC_JAL   =  2
-PC_JR    =  3
+PC_PC4      =  0
+PC_BR       =  1
+PC_JAL      =  2
+PC_JR       =  3
 
-BYTE     =  1
-HWORD    =  2
-WORD     =  0
+BYTE        =  1
+HWORD       =  2
+UBYTE       =  3
+UHWORD      =  4
+WORD        =  0
+
+RD0_BYP_RF  =  0
+RD0_BYP_X   =  1
+RD0_BYP_M   =  2
+RD0_BYP_W   =  3
+
+RD1_BYP_RF  =  0
+RD1_BYP_X   =  1
+RD1_BYP_M   =  2
+RD1_BYP_W   =  3
 
 #-------------------------------------------------------------------------
 # ParcProc5stBypassCtrl
@@ -72,14 +90,15 @@ class ParcProc5stBypassCtrl( Model ):
 
     # TestProcManager go signal
 
-    self.go                   = InPort  ( 1 )
+    self.go                   = InPort  ( 1  )
 
-    self.imemreq_val          = OutPort ( 1 )
-    self.imemreq_rdy          = InPort  ( 1 )
-    self.dmemreq_val          = OutPort ( 1 )
-    self.dmemreq_rdy          = InPort  ( 1 )
-    self.dmemresp_val         = InPort  ( 1 )
-    self.dmemresp_rdy         = OutPort ( 1 )
+    self.imemreq_val          = OutPort ( 1  )
+    self.imemreq_rdy          = InPort  ( 1  )
+    self.dmemreq_val          = OutPort ( 1  )
+    self.dmemreq_rdy          = InPort  ( 1  )
+    self.dmemresp_val         = InPort  ( 1  )
+    self.dmemresp_rdy         = OutPort ( 1  )
+    self.num_insts            = OutPort ( 32 )
 
     #---------------------------------------------------------------------
     # Control Signals (ctrl -> dpath)
@@ -95,18 +114,26 @@ class ParcProc5stBypassCtrl( Model ):
 
     self.pipe_en_D            = OutPort ( 1 )
     self.op0_mux_sel_D        = OutPort ( 2 )
+    self.op0_byp_mux_sel_D    = OutPort ( 2 )
     self.op1_mux_sel_D        = OutPort ( 2 )
+    self.op1_byp_mux_sel_D    = OutPort ( 2 )
+    self.muldiv_fn_D          = OutPort ( 3 )
+    self.muldivreq_val_D      = OutPort ( 1 )
 
     self.pipe_en_X            = OutPort ( 1 )
     self.alu_fn_X             = OutPort ( 4 )
+    self.execute_mux_sel_X    = OutPort ( 1 )
+    self.muldivresp_rdy_X     = OutPort ( 1 )
     self.dmemreq_type_X       = OutPort ( 1 )
     self.dmemreq_len_X        = OutPort ( 2 )
 
     self.pipe_en_M            = OutPort ( 1 )
     self.wb_mux_sel_M         = OutPort ( 1 )
+    self.dmemresp_sel_M       = OutPort ( 3 )
 
     self.pipe_en_W            = OutPort ( 1 )
     self.cp0_status_wen_W     = OutPort ( 1 )
+    self.cp0_stats_wen_W      = OutPort ( 1 )
     self.rf_wen_W             = OutPort ( 1 )
     self.rf_waddr_W           = OutPort ( 5 )
 
@@ -116,7 +143,12 @@ class ParcProc5stBypassCtrl( Model ):
 
     self.imemresp_val_F       = InPort ( 1  )
     self.inst_D               = InPort ( 32 )
+    self.muldivreq_rdy_D      = InPort ( 1  )
     self.br_cond_eq_X         = InPort ( 1  )
+    self.br_cond_zero_X       = InPort ( 1  )
+    self.br_cond_neg_X        = InPort ( 1  )
+    self.muldivresp_val_X     = InPort ( 1  )
+    self.stats_en             = InPort ( 1  )
 
     #---------------------------------------------------------------------
     # P Stage
@@ -340,7 +372,14 @@ class ParcProc5stBypassCtrl( Model ):
   # D <- F
   #-----------------------------------------------------------------------
 
-  # pass no control signals
+  @posedge_clk
+  def seq_D( self ):
+
+    if self.reset.value:
+      self.num_insts.next   = 0
+    else:
+      if self.pipe_ctrl_D.pipe_go.value and self.stats_en.value:
+        self.num_insts.next = self.num_insts.value + 1
 
   #-----------------------------------------------------------------------
   # D Stage
@@ -353,20 +392,102 @@ class ParcProc5stBypassCtrl( Model ):
 
     self.op0_mux_sel_D.value = self.pipe_decode_ctrl_D.cs[ OP0_MUX_SEL ].value
     self.op1_mux_sel_D.value = self.pipe_decode_ctrl_D.cs[ OP1_MUX_SEL ].value
+    self.muldiv_fn_D.value   = self.pipe_decode_ctrl_D.cs[ MD_FN ].value
 
     # osquash signal
 
-    self.jmp_reg_D_taken.value = ( self.pipe_ctrl_D.pipereg_val.value and
-                          ( self.pipe_decode_ctrl_D.inst.value == isa.JR ) )
+    self.jmp_reg_D_taken.value = \
+    (
+      self.pipe_ctrl_D.pipereg_val.value and
+      (    ( self.pipe_decode_ctrl_D.inst.value == isa.JALR )
+        or ( self.pipe_decode_ctrl_D.inst.value == isa.JR   )
+      )
+    )
 
-    self.jmp_D_taken.value = (  self.pipe_ctrl_D.pipereg_val.value and
-                          ( self.pipe_decode_ctrl_D.inst.value == isa.JAL ) )
+    self.jmp_D_taken.value = \
+    (
+      self.pipe_ctrl_D.pipereg_val.value and
+      (    ( self.pipe_decode_ctrl_D.inst.value == isa.JAL )
+        or ( self.pipe_decode_ctrl_D.inst.value == isa.J   )
+      )
+    )
 
     self.pipe_ctrl_D.osquash.value = ( ( self.jmp_D_taken.value or
                                          self.jmp_reg_D_taken.value )
                                      and not self.pipe_ctrl_D.pstall.value )
 
+    # bypass rs/op0
+
+    rs_bypass_X = (     self.pipe_ctrl_D.pipereg_val.value
+                    and self.pipe_decode_ctrl_D.cs[ RS_EN ].value
+                    and self.pipe_ctrl_X.pipereg_val.value
+                    and self.pipe_cs_X[ RF_WEN ].value
+                    and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
+                          == self.pipe_cs_X[ RF_WADDR ].value)
+                    and self.pipe_cs_X[ RF_WADDR ].value != 0 )
+
+    rs_bypass_M = (     self.pipe_ctrl_D.pipereg_val.value
+                    and self.pipe_decode_ctrl_D.cs[ RS_EN ].value
+                    and self.pipe_ctrl_M.pipereg_val.value
+                    and self.pipe_cs_M[ RF_WEN ].value
+                    and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
+                          == self.pipe_cs_M[ RF_WADDR ].value)
+                    and self.pipe_cs_M[ RF_WADDR ].value != 0 )
+
+    rs_bypass_W = (     self.pipe_ctrl_D.pipereg_val.value
+                    and self.pipe_decode_ctrl_D.cs[ RS_EN ].value
+                    and self.pipe_ctrl_W.pipereg_val.value
+                    and self.pipe_cs_W[ RF_WEN ].value
+                    and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
+                          == self.pipe_cs_W[ RF_WADDR ].value)
+                    and self.pipe_cs_W[ RF_WADDR ].value != 0 )
+
+    if   rs_bypass_X: self.op0_byp_mux_sel_D.value = RD0_BYP_X
+    elif rs_bypass_M: self.op0_byp_mux_sel_D.value = RD0_BYP_M
+    elif rs_bypass_W: self.op0_byp_mux_sel_D.value = RD0_BYP_W
+    else:             self.op0_byp_mux_sel_D.value = RD0_BYP_RF
+#    print "bypass signal from X stage is" , rs_bypass_X
+#    print "bypass signal from M stage is" , rs_bypass_M
+#    print "bypass final choice is" , self.op0_byp_mux_sel_D.value
+
+    # bypass rt/op1
+
+    rt_bypass_X = (     self.pipe_ctrl_D.pipereg_val.value
+                    and self.pipe_decode_ctrl_D.cs[ RT_EN ].value
+                    and self.pipe_ctrl_X.pipereg_val.value
+                    and self.pipe_cs_X[ RF_WEN ].value
+                    and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
+                          == self.pipe_cs_X[ RF_WADDR ].value)
+                    and self.pipe_cs_X[ RF_WADDR ].value != 0 )
+
+    rt_bypass_M = (     self.pipe_ctrl_D.pipereg_val.value
+                    and self.pipe_decode_ctrl_D.cs[ RT_EN ].value
+                    and self.pipe_ctrl_M.pipereg_val.value
+                    and self.pipe_cs_M[ RF_WEN ].value
+                    and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
+                          == self.pipe_cs_M[ RF_WADDR ].value)
+                    and self.pipe_cs_M[ RF_WADDR ].value != 0 )
+
+    rt_bypass_W = (     self.pipe_ctrl_D.pipereg_val.value
+                    and self.pipe_decode_ctrl_D.cs[ RT_EN ].value
+                    and self.pipe_ctrl_W.pipereg_val.value
+                    and self.pipe_cs_W[ RF_WEN ].value
+                    and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
+                          == self.pipe_cs_W[ RF_WADDR ].value)
+                    and self.pipe_cs_W[ RF_WADDR ].value != 0 )
+
+    if   rt_bypass_X: self.op1_byp_mux_sel_D.value = RD1_BYP_X
+    elif rt_bypass_M: self.op1_byp_mux_sel_D.value = RD1_BYP_M
+    elif rt_bypass_W: self.op1_byp_mux_sel_D.value = RD1_BYP_W
+    else:             self.op1_byp_mux_sel_D.value = RD1_BYP_RF
+
     # ostall
+
+    is_inst_X_Load = ( self.inst_X.value == isa.LB
+                    or self.inst_X.value == isa.LBU
+                    or self.inst_X.value == isa.LH
+                    or self.inst_X.value == isa.LHU
+                    or self.inst_X.value == isa.LW )
 
     data_hazard_stall_X =  \
       ( self.pipe_ctrl_D.pipereg_val.value and
@@ -375,60 +496,84 @@ class ParcProc5stBypassCtrl( Model ):
             and self.pipe_cs_X[ RF_WEN ].value
             and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
                   ==  self.pipe_cs_X[ RF_WADDR ].value )
-            and ( self.pipe_cs_X[ RF_WADDR ].value != 0 ) )
+            and self.pipe_cs_X[ RF_WADDR ].value != 0
+            and is_inst_X_Load )
         or
           (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
             and self.pipe_ctrl_X.pipereg_val.value
             and self.pipe_cs_X[ RF_WEN ].value
             and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
                   ==  self.pipe_cs_X[ RF_WADDR ].value )
-            and ( self.pipe_cs_X[ RF_WADDR ].value != 0 ) )
+            and self.pipe_cs_X[ RF_WADDR ].value != 0
+            and is_inst_X_Load )
 
         )
       )
 
-    data_hazard_stall_M =  \
-      ( self.pipe_ctrl_D.pipereg_val.value and
-        ( (     self.pipe_decode_ctrl_D.cs[ RS_EN ].value
-            and self.pipe_ctrl_M.pipereg_val.value
-            and self.pipe_cs_M[ RF_WEN ].value
-            and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
-                  ==  self.pipe_cs_M[ RF_WADDR ].value )
-            and ( self.pipe_cs_M[ RF_WADDR ].value != 0 ) )
-        or
-          (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
-            and self.pipe_ctrl_M.pipereg_val.value
-            and self.pipe_cs_M[ RF_WEN ].value
-            and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
-                  ==  self.pipe_cs_M[ RF_WADDR ].value )
-            and ( self.pipe_cs_M[ RF_WADDR ].value != 0 ) )
+#    data_hazard_stall_M =  \
+#      ( self.pipe_ctrl_D.pipereg_val.value and
+#        ( (     self.pipe_decode_ctrl_D.cs[ RS_EN ].value
+#            and self.pipe_ctrl_M.pipereg_val.value
+#            and self.pipe_cs_M[ RF_WEN ].value
+#            and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
+#                  ==  self.pipe_cs_M[ RF_WADDR ].value )
+#            and self.pipe_cs_M[ RF_WADDR ].value != 0 )
+#        or
+#          (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
+#            and self.pipe_ctrl_M.pipereg_val.value
+#            and self.pipe_cs_M[ RF_WEN ].value
+#            and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
+#                  ==  self.pipe_cs_M[ RF_WADDR ].value )
+#            and self.pipe_cs_M[ RF_WADDR ].value != 0 )
+#
+#        )
+#      )
+#
+#    data_hazard_stall_W =  \
+#      ( self.pipe_ctrl_D.pipereg_val.value and
+#        ( (     self.pipe_decode_ctrl_D.cs[ RS_EN ].value
+#            and self.pipe_ctrl_W.pipereg_val.value
+#            and self.pipe_cs_W[ RF_WEN ].value
+#            and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
+#                  ==  self.pipe_cs_W[ RF_WADDR ].value )
+#            and ( self.pipe_cs_W[ RF_WADDR ].value != 0 ) )
+#        or
+#          (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
+#            and self.pipe_ctrl_W.pipereg_val.value
+#            and self.pipe_cs_W[ RF_WEN ].value
+#            and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
+#                  ==  self.pipe_cs_W[ RF_WADDR ].value )
+#            and ( self.pipe_cs_W[ RF_WADDR ].value != 0 ) )
+#
+#        )
+#      )
 
-        )
+    data_hazard_stall = \
+      (   data_hazard_stall_X
+#       or data_hazard_stall_M
+#       or data_hazard_stall_W
       )
 
-    data_hazard_stall_W =  \
-      ( self.pipe_ctrl_D.pipereg_val.value and
-        ( (     self.pipe_decode_ctrl_D.cs[ RS_EN ].value
-            and self.pipe_ctrl_W.pipereg_val.value
-            and self.pipe_cs_W[ RF_WEN ].value
-            and ( self.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
-                  ==  self.pipe_cs_W[ RF_WADDR ].value )
-            and ( self.pipe_cs_W[ RF_WADDR ].value != 0 ) )
-        or
-          (     self.pipe_decode_ctrl_D.cs[ RT_EN ].value
-            and self.pipe_ctrl_W.pipereg_val.value
-            and self.pipe_cs_W[ RF_WEN ].value
-            and ( self.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
-                  ==  self.pipe_cs_W[ RF_WADDR ].value )
-            and ( self.pipe_cs_W[ RF_WADDR ].value != 0 ) )
-
-        )
+    struct_hazard_mult_X = \
+      (     self.pipe_ctrl_D.pipereg_val.value
+        and not self.muldivreq_rdy_D.value
+        and self.pipe_decode_ctrl_D.cs[ MD_EN ].value
       )
 
     # aggregate stall signal
 
     self.pipe_ctrl_D.ostall.value = \
-    ( data_hazard_stall_X or data_hazard_stall_M or data_hazard_stall_W )
+    ( data_hazard_stall or struct_hazard_mult_X )
+
+    # muldivreq_val_D calculations
+
+    if (    self.pipe_ctrl_D.pipereg_val.value
+        and not self.pipe_ctrl_D.nstall.value
+        and not data_hazard_stall
+        and self.pipe_decode_ctrl_D.cs[ MD_EN ].value ):
+      self.muldivreq_val_D.value = 1
+    else:
+      self.muldivreq_val_D.value = 0
 
     # no architectural state modifications
 
@@ -456,35 +601,110 @@ class ParcProc5stBypassCtrl( Model ):
 
     # idempotent control signals
 
-    self.alu_fn_X.value = self.pipe_cs_X[ ALU_FN ].value
-
-    self.dmemreq_type_X.value = self.pipe_cs_X[ MEM_REQ_TYPE ].value
-
-    if   self.inst_X.value == isa.LW:
-      self.dmemreq_len_X.value = WORD
-    elif self.inst_X.value == isa.SW:
-      self.dmemreq_len_X.value = WORD
+    self.alu_fn_X.value          = self.pipe_cs_X[ ALU_FN ].value
+    self.execute_mux_sel_X.value = self.pipe_cs_X[ EX_MUX_SEL ].value
+    self.dmemreq_type_X.value    = self.pipe_cs_X[ MEM_REQ_TYPE ].value
+    self.dmemreq_len_X.value     = self.pipe_cs_X[ MEM_REQ_LEN  ].value
 
     # osquash signal
 
-    self.branch_X_taken.value = (
-          (     self.pipe_ctrl_X.pipereg_val.value
-            and ( self.inst_X.value == isa.BNE )
-            and not self.br_cond_eq_X.value ) )
+    bne_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BNE )
+        and not self.br_cond_eq_X.value
+      )
+    )
+
+    beq_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BEQ )
+        and self.br_cond_eq_X.value
+      )
+    )
+
+    blez_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BLEZ )
+        and ( self.br_cond_zero_X.value or self.br_cond_neg_X.value )
+      )
+    )
+
+    bgtz_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BGTZ )
+        and not ( self.br_cond_zero_X.value or self.br_cond_neg_X.value )
+      )
+    )
+
+    bltz_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BLTZ )
+        and self.br_cond_neg_X.value
+      )
+    )
+
+    bgez_taken = \
+    (
+      (
+            self.pipe_ctrl_X.pipereg_val.value
+        and ( self.inst_X.value == isa.BGEZ )
+        and ( self.br_cond_zero_X.value or not self.br_cond_neg_X.value )
+      )
+    )
+
+    self.branch_X_taken.value = \
+    (
+          bne_taken
+      or  beq_taken
+      or  blez_taken
+      or  bgtz_taken
+      or  bltz_taken
+      or  bgez_taken
+    )
 
     self.pipe_ctrl_X.osquash.value = (   self.branch_X_taken.value
                                      and not self.pipe_ctrl_X.pstall.value )
 
     # ostall signal
 
-    self.pipe_ctrl_X.ostall.value  = (   self.pipe_ctrl_X.pipereg_val.value
-                                 and not self.dmemreq_rdy.value
-                                 and self.pipe_cs_X[ MEM_REQ_EN].value )
+    muldiv_busy_stall_X = \
+      ( self.pipe_ctrl_X.pipereg_val.value
+        and not self.muldivresp_val_X.value
+        and self.pipe_cs_X[ MD_EN ].value
+      )
+
+    dmemreq_busy_stall_X = \
+      ( self.pipe_ctrl_X.pipereg_val.value
+        and not self.dmemreq_rdy.value
+        and self.pipe_cs_X[ MEM_REQ_EN].value
+      )
+
+    self.pipe_ctrl_X.ostall.value  \
+    = ( dmemreq_busy_stall_X or muldiv_busy_stall_X )
+
+    # muldivresp_rdy calculations
+
+    if (    self.pipe_ctrl_X.pipereg_val.value
+        and not self.pipe_ctrl_X.nstall.value
+        and self.pipe_cs_X[ MD_EN ].value ):
+      self.muldivresp_rdy_X.value = 1
+    else:
+      self.muldivresp_rdy_X.value = 0
 
     # dmemreq_val calculations
 
-    if ( self.pipe_ctrl_X.pipereg_val.value and
-        not self.pipe_ctrl_X.nstall.value
+    if (    self.pipe_ctrl_X.pipereg_val.value
+        and not self.pipe_ctrl_X.nstall.value
         and self.pipe_cs_X[ MEM_REQ_EN ].value ):
       self.dmemreq_val.value = 1
     else:
@@ -514,7 +734,8 @@ class ParcProc5stBypassCtrl( Model ):
 
     # idempotent control signals
 
-    self.wb_mux_sel_M.value = self.pipe_cs_M[ WB_MUX_SEL ].value
+    self.wb_mux_sel_M.value   = self.pipe_cs_M[ WB_MUX_SEL ].value
+    self.dmemresp_sel_M.value = self.pipe_cs_M[ MEM_RESP_SEL ].value
 
     # osquash signal
 
@@ -529,7 +750,8 @@ class ParcProc5stBypassCtrl( Model ):
     # dmemresp_rdy calculations
 
     if (    self.pipe_ctrl_M.pipereg_val.value
-        and not self.pipe_ctrl_M.nstall.value ):
+        and not self.pipe_ctrl_M.nstall.value
+        and self.pipe_cs_M[ MEM_REQ_EN].value ):
       self.dmemresp_rdy.value = 1
     else:
       self.dmemresp_rdy.value = 0
@@ -571,8 +793,22 @@ class ParcProc5stBypassCtrl( Model ):
     # architectural state modifications
 
     if self.pipe_ctrl_W.pipe_go.value:
-      self.cp0_status_wen_W.value = self.pipe_cs_W[ CPR_WEN ].value
+
+      self.cp0_status_wen_W.value = \
+      (
+             self.pipe_cs_W[ CPR_WEN ].value
+        and  self.pipe_cs_W[ CPR_WADDR].value == 1
+      )
+
+      self.cp0_stats_wen_W.value = \
+      (
+             self.pipe_cs_W[ CPR_WEN ].value
+        and  self.pipe_cs_W[ CPR_WADDR].value == 10
+      )
+
       self.rf_wen_W.value = self.pipe_cs_W[ RF_WEN ].value
+
     else:
       self.cp0_status_wen_W.value = 0
+      self.cp0_stats_wen_W.value  = 0
       self.rf_wen_W.value = 0

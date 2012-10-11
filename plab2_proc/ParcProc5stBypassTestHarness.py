@@ -42,7 +42,7 @@ def run_bypass_proc_test( dump_vcd, vcd_file_name, input_list ):
   print ""
 
   sim.reset()
-  while not model.done() and sim.num_cycles < 2000:
+  while not model.done() and sim.num_cycles < 3000:
     sim.print_line_trace()
     sim.cycle()
 

@@ -28,8 +28,10 @@ class ParcProc5stBypass( Model ):
 
     # TestProcManager Interface
 
-    self.go     = InPort   ( 1  )
-    self.status = OutPort  ( 32 )
+    self.go        = InPort   ( 1  )
+    self.status    = OutPort  ( 32 )
+    self.stats_en  = OutPort  ( 1  )
+    self.num_insts = OutPort  ( 32 )
 
     # Instruction Memory Request Port
 
@@ -65,6 +67,7 @@ class ParcProc5stBypass( Model ):
     # Connect ctrl
 
     connect( self.ctrl.go,           self.go           )
+    connect( self.ctrl.num_insts,    self.num_insts    )
     connect( self.ctrl.imemreq_val,  self.imemreq_val  )
     connect( self.ctrl.imemreq_rdy,  self.imemreq_rdy  )
     connect( self.ctrl.dmemreq_val,  self.dmemreq_val  )
@@ -75,6 +78,7 @@ class ParcProc5stBypass( Model ):
     # Connect dpath
 
     connect( self.dpath.status,       self.status       )
+    connect( self.dpath.stats_en,     self.stats_en     )
     connect( self.dpath.imemreq_msg,  self.imemreq_msg  )
     connect( self.dpath.imemresp_val, self.imemresp_val )
     connect( self.dpath.imemresp_rdy, self.imemresp_rdy )
@@ -92,15 +96,23 @@ class ParcProc5stBypass( Model ):
     connect( self.ctrl.drop_resp_F,          self.dpath.drop_resp_F         )
     connect( self.ctrl.imemresp_rdy_F,       self.dpath.imemresp_rdy_F      )
     connect( self.ctrl.op0_mux_sel_D,        self.dpath.op0_mux_sel_D       )
+    connect( self.ctrl.op0_byp_mux_sel_D,    self.dpath.op0_byp_mux_sel_D   )
     connect( self.ctrl.op1_mux_sel_D,        self.dpath.op1_mux_sel_D       )
+    connect( self.ctrl.op1_byp_mux_sel_D,    self.dpath.op1_byp_mux_sel_D   )
+    connect( self.ctrl.muldiv_fn_D,          self.dpath.muldiv_fn_D         )
+    connect( self.ctrl.muldivreq_val_D,      self.dpath.muldivreq_val_D     )
     connect( self.ctrl.pipe_en_X,            self.dpath.pipe_en_X           )
     connect( self.ctrl.alu_fn_X,             self.dpath.alu_fn_X            )
+    connect( self.ctrl.execute_mux_sel_X,    self.dpath.execute_mux_sel_X   )
+    connect( self.ctrl.muldivresp_rdy_X,     self.dpath.muldivresp_rdy_X    )
     connect( self.ctrl.dmemreq_type_X,       self.dpath.dmemreq_type_X      )
     connect( self.ctrl.dmemreq_len_X,        self.dpath.dmemreq_len_X       )
     connect( self.ctrl.pipe_en_M,            self.dpath.pipe_en_M           )
+    connect( self.ctrl.dmemresp_sel_M,       self.dpath.dmemresp_sel_M      )
     connect( self.ctrl.wb_mux_sel_M,         self.dpath.wb_mux_sel_M        )
     connect( self.ctrl.pipe_en_W,            self.dpath.pipe_en_W           )
     connect( self.ctrl.cp0_status_wen_W,     self.dpath.cp0_status_wen_W    )
+    connect( self.ctrl.cp0_stats_wen_W,      self.dpath.cp0_stats_wen_W     )
     connect( self.ctrl.rf_wen_W,             self.dpath.rf_wen_W            )
     connect( self.ctrl.rf_waddr_W,           self.dpath.rf_waddr_W          )
 
@@ -108,7 +120,12 @@ class ParcProc5stBypass( Model ):
 
     connect( self.ctrl.imemresp_val_F,       self.dpath.imemresp_val_F      )
     connect( self.ctrl.inst_D,               self.dpath.inst_D              )
+    connect( self.ctrl.muldivreq_rdy_D,      self.dpath.muldivreq_rdy_D     )
     connect( self.ctrl.br_cond_eq_X,         self.dpath.br_cond_eq_X        )
+    connect( self.ctrl.br_cond_zero_X,       self.dpath.br_cond_zero_X      )
+    connect( self.ctrl.br_cond_neg_X,        self.dpath.br_cond_neg_X       )
+    connect( self.ctrl.muldivresp_val_X,     self.dpath.muldivresp_val_X    )
+    connect( self.ctrl.stats_en,             self.dpath.stats_en            )
 
   #-----------------------------------------------------------------------
   # Line tracing
