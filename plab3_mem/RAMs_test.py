@@ -25,7 +25,7 @@ def test_RAM_rst_1r1w( dump_vcd ):
 
   # Instantiate and elaborate the model
 
-  model = RAM_rst_1r1w( nentries = 16, data_sz = 32, reset_value = 2 )
+  model = RAM_rst_1r1w( 16, 32, reset_value = 2 )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model

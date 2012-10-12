@@ -41,7 +41,7 @@ def test_SRAM1r1w( dump_vcd ):
 
   # Instantiate and elaborate the model
 
-  model = SRAM1r1w( mem_sz = 32, data_sz = 32 )
+  model = SRAM1r1w( 32, 32 )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model

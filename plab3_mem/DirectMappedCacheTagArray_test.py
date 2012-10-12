@@ -25,49 +25,49 @@ def test_DirectMaapedCacheTagArray_test( dump_vcd ):
     [ 1, 4,  0x0c0c0c0, 0,     0,     '?',       0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 8,  0x0d0d0d0, 0,     0,     '?',       0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
 
-    # Write Method
+    # Do write ( Refill )
 
     [ 0, 0,  0x0000000, 0,     0,     '?',       1,  0,  0x0a0a0a0, 1, 0,    0, 0,      1, 0,  0, 0  ],
     [ 0, 0,  0x0000000, '?',   '?',   '?',       1,  2,  0x0b0b0b0, 1, 2,    0, 0,      1, 2,  0, 0  ],
     [ 0, 0,  0x0000000, '?',   '?',   '?',       1,  4,  0x0c0c0c0, 1, 4,    0, 0,      1, 4,  0, 0  ],
     [ 0, 0,  0x0000000, '?',   '?',   '?',       1,  8,  0x0d0d0d0, 1, 8,    0, 0,      1, 8,  0, 0  ],
 
-    # Search Method
+    # Do search on the tag that was written
 
     [ 1, 0,  0x0a0a0a0, '?',   '?',   '?',       0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 2,  0x0b0b0b0, 1,     0,     0x0a0a0a0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 4,  0x0c0c0c0, 1,     0,     0x0b0b0b0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 8,  0x0d0d0d0, 1,     0,     0x0c0c0c0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
 
-    # Dirty Method
+    # Make lines dirty
 
     [ 0, 0,  0x0000000, 1,     0,     0x0d0d0d0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  1, 0  ],
     [ 0, 0,  0x0000000, 0,     0,     '?',       0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  1, 2  ],
     [ 0, 0,  0x0000000, 0,     0,     '?',       0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  1, 4  ],
     [ 0, 0,  0x0000000, 0,     0,     '?',       0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  1, 8  ],
 
-    # Search Dirty Lines
+    # Do search on dirty lines
 
     [ 1, 0,  0x0a0a0a0, '?',   '?',   '?',       0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 2,  0x0b0b0b0, 1,     1,     0x0a0a0a0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 4,  0x0c0c0c0, 1,     1,     0x0b0b0b0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 8,  0x0d0d0d0, 1,     1,     0x0c0c0c0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
 
-    # Search NonExisting Tag (force miss)
+    # Do search on nonexisting tags (force miss)
 
     [ 1, 0,  0x3aaaaaa, 1,     1,     0x0d0d0d0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 2,  0x3bbbbbb, 0,     1,     0x0a0a0a0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 4,  0x3cccccc, 0,     1,     0x0b0b0b0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 8,  0x3dddddd, 0,     1,     0x0c0c0c0, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
 
-    # Refill
+    # Do write (refill)
 
     [ 0, 0,  0x0000000, 0,     1,     0x0d0d0d0, 1,  0,  0x3aaaaaa, 1, 0,    0, 0,      1, 0,  0, 0  ],
     [ 0, 0,  0x0000000, '?',   '?',   '?',       1,  2,  0x3bbbbbb, 1, 2,    0, 0,      1, 2,  0, 0  ],
     [ 0, 0,  0x0000000, '?',   '?',   '?',       1,  4,  0x3cccccc, 1, 4,    0, 0,      1, 4,  0, 0  ],
     [ 0, 0,  0x0000000, '?',   '?',   '?',       1,  8,  0x3dddddd, 1, 8,    0, 0,      1, 8,  0, 0  ],
 
-    # Search Refilled Lines
+    # Do search on tag that was written
 
     [ 1, 0,  0x3aaaaaa, '?',   '?',   '?',       0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
     [ 1, 2,  0x3bbbbbb, 1,     0,     0x3aaaaaa, 0,  0,  0x0000000, 0, 0,    0, 0,      0, 0,  0, 0  ],
@@ -89,7 +89,7 @@ def test_DirectMaapedCacheTagArray_test( dump_vcd ):
 
   # Instantiate and elaborate the model
 
-  model = DirectMappedCacheTagArray( p_num_entries = 16, p_tag_sz = 26 )
+  model = DirectMappedCacheTagArray( 16, 26 )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model

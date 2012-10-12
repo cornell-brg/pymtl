@@ -16,22 +16,22 @@ import math
 
 class RAM_rst_1r1w( Model ):
 
-  def __init__( self, nentries = 32, data_sz = 32, reset_value = 0 ):
+  def __init__( self, num_entries = 32, data_nbits = 32, reset_value = 0 ):
 
-    addr_sz          = int( math.ceil( math.log( nentries, 2 ) ) )
+    addr_nbits          = int( math.ceil( math.log( num_entries, 2 ) ) )
     self.reset_value = reset_value
-    self.nentries    = nentries
-    self.data_sz     = data_sz
+    self.num_entries = num_entries
+    self.data_nbits  = data_nbits
 
-    self.raddr       = InPort  ( addr_sz   )   # Read  address
-    self.rdata       = OutPort ( data_sz   )   # Read  data
-    self.wen         = InPort  ( 1 )           # Write enable
-    self.waddr       = InPort  ( addr_sz   )   # Write address
-    self.wdata       = InPort  ( data_sz   )   # Write data
+    self.raddr       = InPort  ( addr_nbits   )   # Read  address
+    self.rdata       = OutPort ( data_nbits   )   # Read  data
+    self.wen         = InPort  ( 1 )              # Write enable
+    self.waddr       = InPort  ( addr_nbits   )   # Write address
+    self.wdata       = InPort  ( data_nbits   )   # Write data
 
     # Memory array
 
-    self.mem         = [ Wire( data_sz ) for x in xrange( nentries ) ]
+    self.mem         = [ Wire( data_nbits ) for x in xrange( num_entries ) ]
 
   @combinational
   def comb_logic( self ):
@@ -46,9 +46,9 @@ class RAM_rst_1r1w( Model ):
     waddr = self.waddr.value.uint
 
     if   self.reset.value:
-      for i in xrange( self.nentries ):
+      for i in xrange( self.num_entries ):
         self.mem[ i ].next = self.reset_value
     elif self.wen.value:
-      for i in xrange( self.nentries ):
+      for i in xrange( self.num_entries ):
         if i == waddr:
           self.mem[ waddr ].next = self.wdata.value
