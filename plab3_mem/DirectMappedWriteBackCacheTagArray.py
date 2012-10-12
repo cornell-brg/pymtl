@@ -1,5 +1,5 @@
 #=========================================================================
-# DirectedMappedCacheTagArray
+# DirectedMappedWriteBackCacheTagArray
 #=========================================================================
 # Directed Mapped Cache Tag Array. Each entry in the Tag Array has a valid
 # and dirty bit along with the tag contents. Tag Array is modeled using a
@@ -17,10 +17,10 @@ from   SRAMs import SRAM1r1w
 from   RAMs  import RAM_rst_1r1w
 
 #-------------------------------------------------------------------------
-# DirectMappedCacheTagArrayCtrl
+# DirectMappedWriteBackCacheTagArrayCtrl
 #-------------------------------------------------------------------------
 
-class DirectMappedCacheTagArrayCtrl (Model):
+class DirectMappedWriteBackCacheTagArrayCtrl (Model):
 
   def __init__( self, num_entries ):
 
@@ -217,7 +217,7 @@ class DirectMappedCacheTagArrayCtrl (Model):
     self.ctrl_dirty_wen.value   = d_cs[ self.addr_nbits + 1 : self.addr_nbits + 2 ]
 
 #-------------------------------------------------------------------------
-# DirectMappedCacheTagArrayDpath
+# DirectMappedWriteBackCacheTagArrayDpath
 #-------------------------------------------------------------------------
 
 # SearchMatch Model
@@ -238,9 +238,9 @@ class SearchMatch (Model):
     self.match.value = \
       self.valid.value & ( self.tag_in.value == self.tag_rdata.value )
 
-# DirectMappedCacheTagArrayDpath Model
+# DirectMappedWriteBackCacheTagArrayDpath Model
 
-class DirectMappedCacheTagArrayDpath (Model):
+class DirectMappedWriteBackCacheTagArrayDpath (Model):
 
   def __init__( self, num_entries, tag_nbits ):
 
@@ -356,10 +356,10 @@ class DirectMappedCacheTagArrayDpath (Model):
     connect( self.search_match_tag,   self.tag_mem.read_data   )
 
 #-------------------------------------------------------------------------
-# DirectMappedCacheTagArray
+# DirectMappedWriteBackCacheTagArray
 #-------------------------------------------------------------------------
 
-class DirectMappedCacheTagArray (Model):
+class DirectMappedWriteBackCacheTagArray (Model):
 
   def __init__ ( self, num_entries = 16, tag_nbits = 26 ):
 
@@ -398,8 +398,8 @@ class DirectMappedCacheTagArray (Model):
     # Static elaboration
     #---------------------------------------------------------------------
 
-    self.ctrl = DirectMappedCacheTagArrayCtrl( num_entries )
-    self.dpath = DirectMappedCacheTagArrayDpath( num_entries, tag_nbits )
+    self.ctrl  = DirectMappedWriteBackCacheTagArrayCtrl( num_entries )
+    self.dpath = DirectMappedWriteBackCacheTagArrayDpath( num_entries, tag_nbits )
 
     # Connect ctrl
 

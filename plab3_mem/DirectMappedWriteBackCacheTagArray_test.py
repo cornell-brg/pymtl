@@ -1,13 +1,13 @@
 #=========================================================================
-# DirectedMappedCacheTagArray Unit Test
+# DirectedMappedWriteBackCacheTagArray Unit Test
 #=========================================================================
 
 from   pymtl import *
 import pmlib
 
-from DirectMappedCacheTagArray import DirectMappedCacheTagArray
+from DirectMappedWriteBackCacheTagArray import DirectMappedWriteBackCacheTagArray
 
-def test_DirectMaapedCacheTagArray_test( dump_vcd ):
+def test_DirectMappedWriteBackCacheTagArray_test( dump_vcd ):
 
   # Test Vectors
 
@@ -89,7 +89,7 @@ def test_DirectMaapedCacheTagArray_test( dump_vcd ):
 
   # Instantiate and elaborate the model
 
-  model = DirectMappedCacheTagArray( 16, 26 )
+  model = DirectMappedWriteBackCacheTagArray( 16, 26 )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -122,5 +122,5 @@ def test_DirectMaapedCacheTagArray_test( dump_vcd ):
 
   sim = pmlib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
-    sim.dump_vcd( "DirectMappedCacheTagArray.vcd" )
+    sim.dump_vcd( "DirectMappedWriteBackCacheTagArray_test.vcd" )
   sim.run_test()
