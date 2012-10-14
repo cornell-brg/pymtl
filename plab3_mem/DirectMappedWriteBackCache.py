@@ -282,6 +282,7 @@ class DataArrayWriteBlock(Model):
 
     self.proc_data_shifted  = Wire ( self.data_nbits )
     self.proc_data_modified = Wire ( self.line_nbits )
+    self.shamt              = Wire ( self.data_bits_sz + 3 )
 
   @combinational
   def comb_logic( self ):
@@ -296,11 +297,11 @@ class DataArrayWriteBlock(Model):
 
     else:
 
-      shamt = Bits ( self.data_bits_sz + 3 )
-      shamt = self.byte_offset[ 0: self.data_bits_sz ].value * 8
+      self.shamt.value = \
+        self.byte_offset[ 0: self.data_bits_sz ].value.uint * 8
 
       self.proc_data_shifted.value = \
-        self.proc_data.value << shamt
+        self.proc_data.value << self.shamt.value
 
       for i in xrange( self.data_nbytes ):
         self.proc_data_modified[ i*self.data_nbits : i*self.data_nbits + self.data_nbits ].value = \
@@ -333,12 +334,13 @@ class DataArrayResponseMux (Model):
     self.resp_data   = OutPort ( data_nbits )
 
     self.resp_word   = Wire ( data_nbits )
+    self.shamt       = Wire ( self.data_bits_sz + 3 )
 
   @combinational
   def comb_logic( self ):
 
-    shamt = Bits ( self.data_bits_sz + 3 )
-    shamt = self.byte_offset[ 0: self.data_bits_sz ].value * 8
+    self.shamt.value = \
+      self.byte_offset[ 0: self.data_bits_sz ].value.uint * 8
 
     sel   = self.byte_offset.value.uint >> self.data_bits_sz
 
@@ -347,7 +349,7 @@ class DataArrayResponseMux (Model):
         self.resp_word.value = \
           self.read_data[ i*self.data_nbits : i*self.data_nbits + self.data_nbits ].value
 
-    self.resp_data.value = self.resp_word.value >> shamt
+    self.resp_data.value = self.resp_word.value >> self.shamt.value
 
 # DirectMappedWriteBackCacheDpath
 
