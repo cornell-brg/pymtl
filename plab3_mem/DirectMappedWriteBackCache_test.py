@@ -63,7 +63,8 @@ class TestHarness (Model):
 # DirectMappedWriteBackCache Unit Test
 #-------------------------------------------------------------------------
 
-def test_DirectMappedWriteBackCache( dump_vcd ):
+def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
+                                         src_delay, sink_delay, mem_delay ):
 
   # Parameters
 
@@ -71,10 +72,6 @@ def test_DirectMappedWriteBackCache( dump_vcd ):
   data_nbits = 32
   line_nbits = 128
   mem_nbytes = 256
-
-  src_delay  = 4
-  sink_delay = 8
-  mem_delay  = 10
 
   # Syntax Helpers
 
@@ -170,8 +167,6 @@ def test_DirectMappedWriteBackCache( dump_vcd ):
 
   ]
 
-  # print( "{:08x}".format( test_msgs[0][memreq_params.addr_slice].uint ) )
-
   # src/sink msgs
 
   src_msgs  = test_msgs[::2]
@@ -188,7 +183,7 @@ def test_DirectMappedWriteBackCache( dump_vcd ):
 
   sim = SimulationTool( model )
   if dump_vcd:
-    sim.dump_vcd( "Cache_test.vcd" )
+    sim.dump_vcd( vcd_file_name )
 
   # Run the simulation
 
@@ -219,3 +214,38 @@ def test_DirectMappedWriteBackCache( dump_vcd ):
   sim.cycle()
   sim.cycle()
   sim.cycle()
+
+#-------------------------------------------------------------------------
+# DirectMappedWriteBackCache src_delay = 0, sink_delay = 0, mem_delay = 0
+#-------------------------------------------------------------------------
+
+def test_cache_delay_0x0_0( dump_vcd ):
+  run_DirectMappedWriteBackCache_test( dump_vcd,
+    "DiretMappedWriteBackCache_test_delay_0x0_0.vcd", 0, 0, 0 )
+
+#-------------------------------------------------------------------------
+# DirectMappedWriteBackCache src_delay = 4, sink_delay = 0, mem_delay = 10
+#-------------------------------------------------------------------------
+
+def test_cache_delay_4x0_10( dump_vcd ):
+  run_DirectMappedWriteBackCache_test( dump_vcd,
+    "DiretMappedWriteBackCache_test_delay_4x0_10.vcd", 4, 0, 10 )
+
+#-------------------------------------------------------------------------
+# DirectMappedWriteBackCache src_delay = 0, sink_delay = 6, mem_delay = 10
+#-------------------------------------------------------------------------
+
+def test_cache_delay_0x6_10( dump_vcd ):
+  run_DirectMappedWriteBackCache_test( dump_vcd,
+    "DiretMappedWriteBackCache_test_delay_0x6_10.vcd", 0, 6, 10 )
+
+#-------------------------------------------------------------------------
+# DirectMappedWriteBackCache src_delay = 8, sink_delay = 6, mem_delay = 12
+#-------------------------------------------------------------------------
+
+def test_cache_delay_8x6_12( dump_vcd ):
+  run_DirectMappedWriteBackCache_test( dump_vcd,
+    "DiretMappedWriteBackCache_test_delay_8x6_12.vcd", 8, 6, 12 )
+
+
+
