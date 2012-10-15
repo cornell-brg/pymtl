@@ -1,0 +1,302 @@
+#!/usr/bin/env python
+#=========================================================================
+# plab-mem-sim [options]
+#=========================================================================
+#
+#  -h --help           Display this message
+#  -v --verbose        Verbose mode
+#
+#  --impl <impl>       Choose model implementation
+#                       dmapped   : direct mapped write back cache model
+#                       set-assoc : set associative write back cache model
+#
+#  --pattern <pattern> Choose a cache access pattern
+#                       ustride-64         : unit stride accesses across 
+#                                            an 64-elements array 
+#                       ustride-128        : unit stride accesses across 
+#                                            an 128-element array 
+#                       ustride-256        : unit stride accesses across
+#                                            an 256-elements array
+#                       sstride-256-2      : strided accesses across 
+#                                            an 256-elements array with a 
+#                                            stride of length 2
+#                       sstride-256-3      : strided accesses across 
+#                                            an 256-elements array with a 
+#                                            stride of length 3
+#                       sstride-256-4      : strided accesses across 
+#                                            an 256-elements array with a 
+#                                            stride of length 4
+#                       random-256         : random accesses across
+#                                            an 256-elements array
+#                       shared-256         : shared (hotspot) accesses 
+#                                            within an 256-elements array
+#                       ustride-shared-256 : interleaved unit stride and 
+#                                            shared access pattern across 
+#                                            an 256-elements array
+#
+#  --dump-vcd          Dump vcd to dump.vcd
+#  --dump-vcd <fname>  Dump vcd to given file name <fname>
+#
+#  --stats             Dump stats standard out
+#  --stats <fname>     Dump stats to given file name <fname>
+#
+# The cache memory multiplier simulator. Choose an implementation and an
+# access pattern to execute. Use --stats to display statistics about the 
+# simulation.
+#
+# Author : Shreesha Srinath 
+# Date   : October 15, 2012
+
+import argparse
+import sys
+import re
+import random
+
+from   pymtl import *
+import pmlib
+
+import pmlib.mem_msgs   as mem_msgs
+
+from   pmlib.TestMemory import TestMemory
+
+from DirectMappedWriteBackCache import DirectMappedWriteBackCache
+#from SetAssocWriteBackCache     import SetAssocWriteBackCache
+
+# Fix the random seed so results are reproducible
+#random.seed(0xdeadbeef)
+
+#-------------------------------------------------------------------------
+# Command line processing
+#-------------------------------------------------------------------------
+
+class ArgumentParserWithCustomError(argparse.ArgumentParser):
+  def error( self, msg = "" ):
+    if ( msg ): print("\n ERROR: %s" % msg)
+    print("")
+    file = open( sys.argv[0] )
+    for ( lineno, line ) in enumerate( file ):
+      if ( line[0] != '#' ): sys.exit(msg != "")
+      if ( (lineno == 2) or (lineno >= 4) ): print( line[1:].rstrip("\n") )
+
+def parse_cmdline():
+  p = ArgumentParserWithCustomError( add_help=False )
+
+  # Standard command line arguments
+
+  p.add_argument( "-v", "--verbose", action="store_true" )
+  p.add_argument( "-h", "--help",    action="store_true" )
+
+  # Additional command line arguments for the simulator
+
+  p.add_argument( "--impl", 
+    choices=["dmapped","set-assoc"] )
+
+  p.add_argument( "--pattern",
+    choices=["ustride-64","ustride-128","ustride-256","sstride-256-2",
+             "sstride-256-3","sstride-256-4","random-256","shared-256"
+             "ustride-shared-256"] )
+
+  p.add_argument( "--dump-vcd", nargs='?',
+                  default=False, const="dump.vcd" )
+
+  p.add_argument( "--stats",    nargs='?', default=False, const="-" )
+
+  opts = p.parse_args()
+  if opts.help: p.error()
+  return opts
+
+#-------------------------------------------------------------------------
+# Simulation harness
+#-------------------------------------------------------------------------
+# FIXME
+
+class SimHarness (Model):
+
+  def __init__( self, ModelType, src_msgs, sink_msgs,                 
+                mem_nbytes, addr_nbits, data_nbits, line_nbits ):
+
+    creq_params  = mem_msgs.MemReqParams( addr_nbits, data_nbits )
+    cresp_params = mem_msgs.MemRespParams( data_nbits )
+
+    mreq_params  = mem_msgs.MemReqParams( addr_nbits, line_nbits )
+    mresp_params = mem_msgs.MemRespParams( line_nbits )
+
+    # Instantiate models
+
+    self.src   = pmlib.TestSource ( creq_params.nbits, src_msgs )
+    self.cache = ModelType( mem_nbytes, addr_nbits, data_nbits, line_nbits )
+    self.mem   = TestMemory ( mreq_params, mresp_params, 1 )
+
+    self.sink  = pmlib.TestSink ( cresp_params.nbits, sink_msgs )
+
+    # connect
+
+    connect( self.src.out_msg,       self.cache.cachereq_msg  )
+    connect( self.src.out_val,       self.cache.cachereq_val  )
+    connect( self.src.out_rdy,       self.cache.cachereq_rdy  )
+
+    connect( self.cache.memreq_msg,  self.mem.memreq_msg[0]   )
+    connect( self.cache.memreq_val,  self.mem.memreq_val[0]   )
+    connect( self.cache.memreq_rdy,  self.mem.memreq_rdy[0]   )
+
+    connect( self.cache.memresp_msg, self.mem.memresp_msg[0]  )
+    connect( self.cache.memresp_val, self.mem.memresp_val[0]  )
+    connect( self.cache.memresp_rdy, self.mem.memresp_rdy[0]  )
+
+    connect( self.sink.in_msg,       self.cache.cacheresp_msg )
+    connect( self.sink.in_val,       self.cache.cacheresp_val )
+    connect( self.sink.in_rdy,       self.cache.cacheresp_rdy )
+
+  def done( self ):
+
+    done = self.src.done.value and self.sink.done.value
+    return done
+
+  #def line_trace( self ):
+  #  return self.src.line_trace()  + " > " + \
+  #         self.cache.line_trace() + " > " + \
+  #         self.mem.line_trace() + " > " + \
+  #         self.sink.line_trace()
+
+#-------------------------------------------------------------------------
+# Patterns
+#-------------------------------------------------------------------------------
+# FIXME
+
+# Parameters
+
+addr_nbits = 32
+data_nbits = 32
+line_nbits = 128
+mem_nbytes = 256
+
+# Utility functions
+
+memreq_params  = mem_msgs.MemReqParams( 32, 32 )
+memresp_params = mem_msgs.MemRespParams( 32 )
+
+req  = memreq_params.mk_req
+resp = memresp_params.mk_resp
+
+rd = memreq_params.type_read
+wr = memreq_params.type_write
+
+def mk_req( type_, addr, len_, data ):
+  return req( type_, addr, len_, data )
+
+def mk_resp( type_, len_, data ):
+  return resp( type_, len_, data )
+
+# unit stride accesses
+
+def ustride( num ):
+
+  src_msgs  = []
+  sink_msgs = []
+
+  # Write to memory 
+
+  for i in xrange( num ):
+    addr = i*4
+    data = i
+    src_msgs.append ( mk_req ( 1, addr, 0, data ) )
+    sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
+
+  # Read from memory 
+
+  for i in xrange( num ):
+    addr = i*4
+    data = i
+    src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
+    sink_msgs.append( mk_resp( 0, 0, data    ) )
+
+  return [ src_msgs, sink_msgs ]
+
+def ustride_64():
+  return ustride( 64 )
+
+def ustride_128():
+  return ustride( 128 )
+
+def ustride_256():
+  return ustride( 256 )
+
+# TODO: strided, shared, shared ustride, random
+
+#-------------------------------------------------------------------------
+# Main
+#-------------------------------------------------------------------------------
+
+def main():
+  opts = parse_cmdline()
+
+  # Determine which model to use in the simulator
+
+  impl_dict = {
+    'dmapped'   : DirectMappedWriteBackCache,
+    #'set-assoc' :
+  }
+
+  # Determine which pattern to use and create the pattern
+
+  pattern_dict = {
+    'ustride-64'  : ustride_64,
+    'ustride-128' : ustride_128,
+    'ustride-256' : ustride_256,
+  }
+
+  [ src_msgs, sink_msgs ] = pattern_dict[ opts.pattern ]()
+
+  # Instantiate and elaborate the model
+
+  model = SimHarness( impl_dict[ opts.impl ], 
+                      src_msgs, sink_msgs, 
+                      mem_nbytes, addr_nbits, data_nbits, line_nbits )
+  model.elaborate()
+
+  # Create a simulator using the simulation tool
+
+  sim = SimulationTool( model )
+
+  # Turn on vcd dumping
+
+  if opts.dump_vcd:
+    sim.dump_vcd(opts.dump_vcd)
+
+  # Reset the simulator
+
+  sim.reset()
+
+  # Run the simulation
+
+  sim.reset()
+  while not model.done():
+    #if opts.verbose:
+    #  sim.print_line_trace()
+    sim.cycle()
+
+  #if opts.verbose:
+  #  sim.print_line_trace()
+
+  # Handle stats, redirect output to standard out or a file
+
+  if opts.stats:
+
+    os = sys.stdout
+    if opts.stats != "-":
+      os = open( opts.stats, "w" )
+
+    print >>os, "num_cycles          =", model.cache.ctrl.num_cycles.value.uint
+    print >>os, "num_requests        =", model.cache.ctrl.num_requests.value.uint
+    print >>os, "num_misses          =", model.cache.ctrl.num_misses.value.uint
+    print >>os, "miss rate           =", \
+      ( model.cache.ctrl.num_misses.value.uint /
+        float( model.cache.ctrl.num_requests.value.uint ) )
+
+  # Add a couple extra ticks so that the VCD dump is nicer
+
+  sim.cycle()
+  sim.cycle()
+  sim.cycle()
+
+main()

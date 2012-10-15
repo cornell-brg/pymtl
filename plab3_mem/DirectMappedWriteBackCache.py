@@ -35,6 +35,10 @@ class DirectMappedWriteBackCacheCtrl (Model):
     self.memresp_val   = InPort  ( 1 )
     self.memresp_rdy   = OutPort ( 1 )
 
+    self.num_cycles    = OutPort ( 32 )
+    self.num_requests  = OutPort ( 32 )
+    self.num_misses    = OutPort ( 32 )
+
     #---------------------------------------------------------------------
     # Control Signals (ctrl -> dpath)
     #---------------------------------------------------------------------
@@ -255,6 +259,22 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     self.is_refill.value     = ( self.state.out.value == self.ST_RD )
 
+  # Simulation Stats
+
+  @posedge_clk
+  def stats( self ):
+    if self.reset.value:
+      self.num_cycles.next   = 0
+      self.num_requests.next = 0
+      self.num_misses.next   = 0
+    else:
+      if self.state.out.value != self.ST_I:
+        self.num_cycles.next = self.num_cycles.value + 1
+      if self.state.out.value == self.ST_DR:
+        self.num_requests.next = self.num_requests.value + 1
+      if self.state.out.value == self.ST_RR:
+        self.num_misses.next = self.num_misses.value + 1
+
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCacheDpath
 #-------------------------------------------------------------------------
@@ -459,8 +479,8 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # Local Constants
 
-    EVICT  = 0
-    REFILL = 1
+    EVICT  = 1
+    REFILL = 0
 
     RD     = creq.type_read
     WR     = creq.type_write
