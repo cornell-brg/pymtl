@@ -414,7 +414,7 @@ class ParcProc5stBypassCtrl( Model ):
 
     self.pipe_ctrl_D.osquash.value = ( ( self.jmp_D_taken.value or
                                          self.jmp_reg_D_taken.value )
-                                     and not self.pipe_ctrl_D.pstall.value )
+                                     and not self.pipe_ctrl_D.ostall.value )
 
     # bypass rs/op0
 
@@ -446,9 +446,6 @@ class ParcProc5stBypassCtrl( Model ):
     elif rs_bypass_M: self.op0_byp_mux_sel_D.value = RD0_BYP_M
     elif rs_bypass_W: self.op0_byp_mux_sel_D.value = RD0_BYP_W
     else:             self.op0_byp_mux_sel_D.value = RD0_BYP_RF
-#    print "bypass signal from X stage is" , rs_bypass_X
-#    print "bypass signal from M stage is" , rs_bypass_M
-#    print "bypass final choice is" , self.op0_byp_mux_sel_D.value
 
     # bypass rt/op1
 
@@ -673,7 +670,7 @@ class ParcProc5stBypassCtrl( Model ):
     )
 
     self.pipe_ctrl_X.osquash.value = (   self.branch_X_taken.value
-                                     and not self.pipe_ctrl_X.pstall.value )
+                                     and not self.pipe_ctrl_X.ostall.value )
 
     # ostall signal
 

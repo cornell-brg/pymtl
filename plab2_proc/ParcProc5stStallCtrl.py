@@ -402,7 +402,7 @@ class ParcProc5stStallCtrl( Model ):
 
     self.pipe_ctrl_D.osquash.value = ( ( self.jmp_D_taken.value or
                                          self.jmp_reg_D_taken.value )
-                                     and not self.pipe_ctrl_D.pstall.value )
+                                     and not self.pipe_ctrl_D.ostall.value )
 
     # ostall
 
@@ -588,7 +588,7 @@ class ParcProc5stStallCtrl( Model ):
     )
 
     self.pipe_ctrl_X.osquash.value = (   self.branch_X_taken.value
-                                     and not self.pipe_ctrl_X.pstall.value )
+                                     and not self.pipe_ctrl_X.ostall.value )
 
     # ostall signal
 
