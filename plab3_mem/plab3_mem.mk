@@ -17,6 +17,7 @@ plab3_mem_test_srcs = \
   DirectMappedWriteBackCache_test.py \
 
 plab3_mem_prog_srcs = \
+  plab3-mem-sim \
 
 #-------------------------------------------------------------------------
 # Rules to generate harness
