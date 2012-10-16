@@ -63,7 +63,7 @@ from DirectMappedWriteBackCache import DirectMappedWriteBackCache
 #from SetAssocWriteBackCache     import SetAssocWriteBackCache
 
 # Fix the random seed so results are reproducible
-#random.seed(0xdeadbeef)
+random.seed(0xdeadbeef)
 
 #-------------------------------------------------------------------------
 # Command line processing
@@ -93,7 +93,7 @@ def parse_cmdline():
 
   p.add_argument( "--pattern",
     choices=["ustride-64","ustride-128","ustride-256","sstride-256-2",
-             "sstride-256-3","sstride-256-4","random-256","shared-256"
+             "sstride-256-3","sstride-256-4","random-256","shared-256",
              "ustride-shared-256"] )
 
   p.add_argument( "--dump-vcd", nargs='?',
@@ -161,7 +161,6 @@ class SimHarness (Model):
 #-------------------------------------------------------------------------
 # Patterns
 #-------------------------------------------------------------------------------
-# FIXME
 
 # Parameters
 
@@ -189,22 +188,20 @@ def mk_resp( type_, len_, data ):
 
 # unit stride accesses
 
-def ustride( num ):
+def ustride( size ):
 
   src_msgs  = []
   sink_msgs = []
 
   # Write to memory 
-
-  for i in xrange( num ):
+  for i in xrange( size ):
     addr = i*4
     data = i
     src_msgs.append ( mk_req ( 1, addr, 0, data ) )
     sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
 
   # Read from memory 
-
-  for i in xrange( num ):
+  for i in xrange( size ):
     addr = i*4
     data = i
     src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
@@ -221,7 +218,147 @@ def ustride_128():
 def ustride_256():
   return ustride( 256 )
 
-# TODO: strided, shared, shared ustride, random
+# strided acceses
+
+def sstride( size, stride ):
+
+  src_msgs  = []
+  sink_msgs = []
+
+  # Write to memory 
+  for i in xrange( size ):
+    addr = i*4
+    data = i
+    src_msgs.append ( mk_req ( 1, addr, 0, data ) )
+    sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
+
+  # Read from memory 
+  for i in xrange( size / stride ):
+    addr = i*4*stride
+    data = i*stride
+    src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
+    sink_msgs.append( mk_resp( 0, 0, data    ) )
+
+  return [ src_msgs, sink_msgs ]
+
+def sstride_256_2():
+  return sstride( 256, 2 )
+
+def sstride_256_3():
+  return sstride( 256, 3 )
+
+def sstride_256_4():
+  return sstride( 256, 4 )
+
+# shared accesses
+
+def shared( size ):
+
+  src_msgs  = []
+  sink_msgs = []
+
+  # Generate random addresses
+  roll_0 = random.randint( 0, size - 1 )
+  roll_1 = random.randint( 0, size - 1 )
+
+  addr_0 = roll_0*4
+  addr_1 = roll_1*4
+
+  while addr_0 == addr_1:
+    addr_1 = random.randint( 0, size - 1 )
+
+  data_0 = roll_0
+  data_1 = addr_1 / 4
+
+  # Write to memory 
+  for i in xrange( size ):
+    addr = i*4
+    data = i
+    src_msgs.append ( mk_req ( 1, addr, 0, data ) )
+    sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
+
+  # Bang on a couple of non-conflicting cache lines 
+  for i in xrange( size ):
+    src_msgs.append ( mk_req ( 0, addr_0, 0, 0 ) )
+    sink_msgs.append( mk_resp( 0, 0, data_0    ) )
+    src_msgs.append ( mk_req ( 0, addr_1, 0, 0 ) )
+    sink_msgs.append( mk_resp( 0, 0, data_1    ) )
+
+  return [ src_msgs, sink_msgs ]
+
+def shared_256():
+  return shared( 256 )
+
+# unit stride interleaved with shared accesses
+
+def ustride_shared( size ):
+
+  src_msgs  = []
+  sink_msgs = []
+
+  # Generate random addresses
+  roll_0 = random.randint( 0, size - 1 )
+  roll_1 = random.randint( 0, size - 1 )
+
+  addr_0 = roll_0*4
+  addr_1 = roll_1*4
+
+  while addr_0 == addr_1:
+    addr_1 = random.randint( 0, size - 1 )
+
+  data_0 = roll_0
+  data_1 = addr_1 / 4
+
+  # Write to memory 
+  for i in xrange( size ):
+    addr = i*4
+    data = i
+    src_msgs.append ( mk_req ( 1, addr, 0, data ) )
+    sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
+
+  # Read from Memory 
+  for i in xrange( size ):
+    src_msgs.append ( mk_req ( 0, addr_0, 0, 0 ) )
+    sink_msgs.append( mk_resp( 0, 0, data_0    ) )
+    src_msgs.append ( mk_req ( 0, addr_1, 0, 0 ) )
+    sink_msgs.append( mk_resp( 0, 0, data_1    ) )
+    
+    addr = i*4
+    data = i
+    src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
+    sink_msgs.append( mk_resp( 0, 0, data    ) )
+
+  return [ src_msgs, sink_msgs ]
+
+def ustride_shared_256():
+  return ustride_shared( 256 )
+
+# random accesses
+
+def random_( size ):
+
+  src_msgs  = []
+  sink_msgs = []
+
+  # Write to memory 
+  for i in xrange( size ):
+    addr = i*4
+    data = i
+    src_msgs.append ( mk_req ( 1, addr, 0, data ) )
+    sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
+
+  # Read from memory
+  for i in xrange( size*2 ):
+    roll = random.randint( 0, size - 1 )
+    addr = roll*4
+    data = roll
+    src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
+    sink_msgs.append( mk_resp( 0, 0, data    ) )
+
+  return [ src_msgs, sink_msgs ]
+    
+def random_256():
+  return random_( 256 )
 
 #-------------------------------------------------------------------------
 # Main
@@ -240,9 +377,15 @@ def main():
   # Determine which pattern to use and create the pattern
 
   pattern_dict = {
-    'ustride-64'  : ustride_64,
-    'ustride-128' : ustride_128,
-    'ustride-256' : ustride_256,
+    'ustride-64'          : ustride_64,
+    'ustride-128'         : ustride_128,
+    'ustride-256'         : ustride_256,
+    'sstride-256-2'       : sstride_256_2,
+    'sstride-256-3'       : sstride_256_3,
+    'sstride-256-4'       : sstride_256_4,
+    'shared-256'          : shared_256,
+    'ustride-shared-256'  : ustride_shared_256,
+    'random-256'          : random_256,
   }
 
   [ src_msgs, sink_msgs ] = pattern_dict[ opts.pattern ]()
