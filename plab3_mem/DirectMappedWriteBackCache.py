@@ -118,7 +118,9 @@ class DirectMappedWriteBackCacheCtrl (Model):
     # Transitions out of DATA RESPONSE
 
     if ( self.state.out.value == self.ST_DR ):
-      if ( self.cacheresp_val.value and self.cacheresp_rdy.value ):
+      if ( self.cacheresp_rdy.value and self.cachereq_val.value ):
+        next_state = self.ST_TC
+      elif ( self.cacheresp_val.value and self.cacheresp_rdy.value ):
         next_state = self.ST_S
 
     # Transitions out of REFILL REQUEST
@@ -161,26 +163,24 @@ class DirectMappedWriteBackCacheCtrl (Model):
   # State outputs
   #-----------------------------------------------------------------------
 
-  def c( self, cachereq_en, cachereq_rdy, cacheresp_val, memreq_val,
-         memreq_type, memresp_rdy, search_do, write_do, validate_do,
-         invalidate_do, clean_do, dirty_do, sram_en, sram_wen ):
+  def c( self, cacheresp_val, memreq_val, memreq_type, memresp_rdy,
+         search_do, write_do, validate_do, invalidate_do, clean_do,
+         dirty_do, sram_en, sram_wen ):
 
-    cs = Bits( 14 )
+    cs = Bits( 12 )
 
-    cs[ 0  ] = cachereq_en
-    cs[ 1  ] = cachereq_rdy
-    cs[ 2  ] = cacheresp_val
-    cs[ 3  ] = memreq_val
-    cs[ 4  ] = memreq_type
-    cs[ 5  ] = memresp_rdy
-    cs[ 6  ] = search_do
-    cs[ 7  ] = write_do
-    cs[ 8  ] = validate_do
-    cs[ 9  ] = invalidate_do
-    cs[ 10 ] = clean_do
-    cs[ 11 ] = dirty_do
-    cs[ 12 ] = sram_en
-    cs[ 13 ] = sram_wen
+    cs[ 0  ] = cacheresp_val
+    cs[ 1  ] = memreq_val
+    cs[ 2  ] = memreq_type
+    cs[ 3  ] = memresp_rdy
+    cs[ 4  ] = search_do
+    cs[ 5  ] = write_do
+    cs[ 6  ] = validate_do
+    cs[ 7  ] = invalidate_do
+    cs[ 8  ] = clean_do
+    cs[ 9  ] = dirty_do
+    cs[ 10 ] = sram_en
+    cs[ 11 ] = sram_wen
 
     return cs
 
@@ -219,35 +219,44 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     wen_h = self.cachereq_type.value
 
-    #                      creq creq cresp mreq mreq mresp search write val inval clean dirty sram sram
-    #                      en   rdy  val   val  type rdy   do     do    do  do    do    do    en   wen
-    if   st == ST_S :cs=c( y,   y,   n,    n,   n,   n,    y,     n,    n,  n,    n,    n,    n,   n     )
-    elif st == ST_TC:cs=c( n,   n,   n,    n,   n,   n,    n,     n,    n,  n,    n,    n,    n,   n     )
-    elif st == ST_DA:cs=c( n,   n,   n,    n,   n,   n,    n,     n,    n,  n,    n,    d_h,  y,   wen_h )
-    elif st == ST_DR:cs=c( n,   n,   y,    n,   n,   n,    n,     n,    n,  n,    n,    n,    n,   n     )
-    elif st == ST_RR:cs=c( n,   n,   n,    y,   r,   n,    n,     n,    n,  n,    n,    n,    n,   n     )
-    elif st == ST_RW:cs=c( n,   n,   n,    n,   n,   y,    n,     n,    n,  n,    n,    n,    n,   n     )
-    elif st == ST_RD:cs=c( n,   n,   n,    n,   n,   n,    n,     y,    y,  n,    y,    n,    y,   y     )
-    elif st == ST_ED:cs=c( n,   n,   n,    n,   n,   n,    n,     n,    n,  n,    n,    n,    y,   n     )
-    elif st == ST_ER:cs=c( n,   n,   n,    y,   w,   n,    n,     n,    n,  n,    n,    n,    n,   n     )
-    elif st == ST_EW:cs=c( n,   n,   n,    n,   n,   y,    n,     n,    n,  n,    n,    n,    n,   n     )
+    #                      cresp mreq mreq mresp search write val inval clean dirty sram sram
+    #                      val   val  type rdy   do     do    do  do    do    do    en   wen
+    if   st == ST_S :cs=c( n,    n,   n,   n,    y,     n,    n,  n,    n,    n,    n,   n     )
+    elif st == ST_TC:cs=c( n,    n,   n,   n,    n,     n,    n,  n,    n,    n,    n,   n     )
+    elif st == ST_DA:cs=c( n,    n,   n,   n,    n,     n,    n,  n,    n,    d_h,  y,   wen_h )
+    elif st == ST_DR:cs=c( y,    n,   n,   n,    y,     n,    n,  n,    n,    n,    n,   n     )
+    elif st == ST_RR:cs=c( n,    y,   r,   n,    n,     n,    n,  n,    n,    n,    n,   n     )
+    elif st == ST_RW:cs=c( n,    n,   n,   y,    n,     n,    n,  n,    n,    n,    n,   n     )
+    elif st == ST_RD:cs=c( n,    n,   n,   n,    n,     y,    y,  n,    y,    n,    y,   y     )
+    elif st == ST_ED:cs=c( n,    n,   n,   n,    n,     n,    n,  n,    n,    n,    y,   n     )
+    elif st == ST_ER:cs=c( n,    y,   w,   n,    n,     n,    n,  n,    n,    n,    n,   n     )
+    elif st == ST_EW:cs=c( n,    n,   n,   y,    n,     n,    n,  n,    n,    n,    n,   n     )
 
-    # Output Signals
+    # Mealy Output Signals
+    if self.state.out.value == ST_S:
+      self.cachereq_en.value  = 1
+      self.cachereq_rdy.value = 1
+    elif self.state.out.value == ST_DR:
+      if ( self.cacheresp_rdy.value and self.cachereq_val.value ):
+        self.cachereq_en.value  = 1
+        self.cachereq_rdy.value = 1
+    else:
+      self.cachereq_en.value  = 0
+      self.cachereq_rdy.value = 0
 
-    self.cachereq_en.value    = cs[ 0  ]
-    self.cachereq_rdy.value   = cs[ 1  ]
-    self.cacheresp_val.value  = cs[ 2  ]
-    self.memreq_val.value     = cs[ 3  ]
-    self.memreq_type.value    = cs[ 4  ]
-    self.memresp_rdy.value    = cs[ 5  ]
-    self.search_do.value      = cs[ 6  ]
-    self.write_do.value       = cs[ 7  ]
-    self.validate_do.value    = cs[ 8  ]
-    self.invalidate_do.value  = cs[ 9  ]
-    self.clean_do.value       = cs[ 10 ]
-    self.dirty_do.value       = cs[ 11 ]
-    self.data_array_en.value  = cs[ 12 ]
-    self.data_array_wen.value = cs[ 13 ]
+    # Moore Output Signals
+    self.cacheresp_val.value  = cs[ 0  ]
+    self.memreq_val.value     = cs[ 1  ]
+    self.memreq_type.value    = cs[ 2  ]
+    self.memresp_rdy.value    = cs[ 3  ]
+    self.search_do.value      = cs[ 4  ]
+    self.write_do.value       = cs[ 5  ]
+    self.validate_do.value    = cs[ 6  ]
+    self.invalidate_do.value  = cs[ 7  ]
+    self.clean_do.value       = cs[ 8  ]
+    self.dirty_do.value       = cs[ 9  ]
+    self.data_array_en.value  = cs[ 10 ]
+    self.data_array_wen.value = cs[ 11 ]
 
     self.is_refill.value     = ( self.state.out.value == self.ST_RD )
 
@@ -260,7 +269,7 @@ class DirectMappedWriteBackCacheCtrl (Model):
       self.num_requests.next = 0
       self.num_misses.next   = 0
     else:
-      if self.state.out.value != self.ST_S:
+      if self.state.out.value != ( self.ST_S and ~self.cachreq_val.value ):
         self.num_cycles.next = self.num_cycles.value + 1
       if self.state.out.value == self.ST_DR:
         self.num_requests.next = self.num_requests.value + 1
