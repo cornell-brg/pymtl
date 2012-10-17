@@ -71,19 +71,18 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     self.ST_NBITS  = 4
 
-    self.ST_I      = 0
-    self.ST_S      = 1
-    self.ST_TC     = 2
-    self.ST_DA     = 3
-    self.ST_DR     = 4
-    self.ST_RR     = 5
-    self.ST_RW     = 6
-    self.ST_RD     = 7
-    self.ST_ED     = 8
-    self.ST_ER     = 9
-    self.ST_EW     = 10
+    self.ST_S      = 0
+    self.ST_TC     = 1
+    self.ST_DA     = 2
+    self.ST_DR     = 3
+    self.ST_RR     = 4
+    self.ST_RW     = 5
+    self.ST_RD     = 6
+    self.ST_ED     = 7
+    self.ST_ER     = 8
+    self.ST_EW     = 9
 
-    self.state = pmlib.regs.RegRst( self.ST_NBITS, reset_value = self.ST_I )
+    self.state     = pmlib.regs.RegRst( self.ST_NBITS, reset_value = self.ST_S )
 
   #-----------------------------------------------------------------------
   # State transitions
@@ -95,16 +94,11 @@ class DirectMappedWriteBackCacheCtrl (Model):
     current_state = self.state.out.value
     next_state    = self.state.out.value
 
-    # Transitions out of IDLE
-
-    if ( self.state.out.value == self.ST_I ):
-      if ( self.cachereq_val.value and self.cachereq_rdy.value ):
-        next_state = self.ST_S
-
     # Transitions out of SEARCH
 
     if ( self.state.out.value == self.ST_S ):
-      next_state = self.ST_TC
+      if ( self.cachereq_val.value and self.cachereq_rdy.value ):
+        next_state = self.ST_TC
 
     # Transitions out of TAG CHECK
 
@@ -125,7 +119,7 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     if ( self.state.out.value == self.ST_DR ):
       if ( self.cacheresp_val.value and self.cacheresp_rdy.value ):
-        next_state = self.ST_I
+        next_state = self.ST_S
 
     # Transitions out of REFILL REQUEST
 
@@ -198,7 +192,6 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     # Short Names for Signals
 
-    ST_I  = self.ST_I
     ST_S  = self.ST_S
     ST_TC = self.ST_TC
     ST_DA = self.ST_DA
@@ -228,8 +221,7 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     #                      creq creq cresp mreq mreq mresp search write val inval clean dirty sram sram
     #                      en   rdy  val   val  type rdy   do     do    do  do    do    do    en   wen
-    if   st == ST_I :cs=c( y,   y,   n,    n,   n,   n,    n,     n,    n,  n,    n,    n,    n,   n     )
-    elif st == ST_S :cs=c( n,   n,   n,    n,   n,   n,    y,     n,    n,  n,    n,    n,    n,   n     )
+    if   st == ST_S :cs=c( y,   y,   n,    n,   n,   n,    y,     n,    n,  n,    n,    n,    n,   n     )
     elif st == ST_TC:cs=c( n,   n,   n,    n,   n,   n,    n,     n,    n,  n,    n,    n,    n,   n     )
     elif st == ST_DA:cs=c( n,   n,   n,    n,   n,   n,    n,     n,    n,  n,    n,    d_h,  y,   wen_h )
     elif st == ST_DR:cs=c( n,   n,   y,    n,   n,   n,    n,     n,    n,  n,    n,    n,    n,   n     )
@@ -268,7 +260,7 @@ class DirectMappedWriteBackCacheCtrl (Model):
       self.num_requests.next = 0
       self.num_misses.next   = 0
     else:
-      if self.state.out.value != self.ST_I:
+      if self.state.out.value != self.ST_S:
         self.num_cycles.next = self.num_cycles.value + 1
       if self.state.out.value == self.ST_DR:
         self.num_requests.next = self.num_requests.value + 1
@@ -511,8 +503,8 @@ class DirectMappedWriteBackCacheDpath (Model):
                                                          tag_nbits  )
     connect({
       m.search_do          : self.search_do,
-      m.search_ptr         : self.in_msg_reg.out[ creq_idx ],
-      m.search_tag         : self.in_msg_reg.out[ creq_tag ],
+      m.search_ptr         : self.cachereq_msg[ creq_idx ],
+      m.search_tag         : self.cachereq_msg[ creq_tag ],
       m.search_match       : self.search_match,
       m.search_match_dirty : self.search_match_dirty,
       m.write_do           : self.write_do,
