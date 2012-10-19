@@ -238,12 +238,13 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     match = self.valid_bits.rdata.value.uint & self.tag_match.value.uint
 
-    if ( ( self.state.out.value == self.ST_TAG_CHECK )
-        & match ):
-      self.tag_array_wen.value  = w_h
-      self.data_array_wen.value = w_h
-    elif ( ( self.state.out.value == self.ST_DATA_ACCESS )
-        & ~match ):
+    #if ( ( self.state.out.value == self.ST_TAG_CHECK )
+    #    & match ):
+    #  self.tag_array_wen.value  = w_h
+    #  self.data_array_wen.value = w_h
+    #elif ( ( self.state.out.value == self.ST_DATA_ACCESS )
+    #    & ~match ):
+    if ( self.state.out.value == self.ST_DATA_ACCESS ):
       self.tag_array_wen.value  = w_h
       self.data_array_wen.value = w_h
     elif (  ( self.state.out.value == self.ST_REFILL_WAIT )
@@ -706,31 +707,41 @@ class DirectMappedWriteBackCache (Model):
     connect( self.ctrl.cachereq_type,  self.dpath.cachereq_type  )
     connect( self.ctrl.tag_match,      self.dpath.tag_match      )
 
+    # Line Tracing
+
+    self.cachereq  = pmlib.mem_msgs.MemReqFromBits( self.creq  )
+    connect( self.cachereq.bits, self.cachereq_msg )
+
+    self.cacheresp = pmlib.mem_msgs.MemRespFromBits ( self.cresp )
+    connect( self.cacheresp.bits, self.dpath.cacheresp_msg )
+
+    self.memreq    = pmlib.mem_msgs.MemReqFromBits( self.mreq  )
+    connect( self.memreq.bits, self.memreq_msg )
+
+    self.memresp   = pmlib.mem_msgs.MemRespFromBits ( self.mresp )
+    connect( self.memresp.bits, self.memresp_msg )
+
   #-----------------------------------------------------------------------
   # Line tracing
   #-----------------------------------------------------------------------
 
   def line_trace( self ):
 
-    cachereq  = pmlib.mem_msgs.MemReqFromBits( self.creq  )
-    cacheresp = pmlib.mem_msgs.MemRespToBits ( self.cresp )
-    memreq    = pmlib.mem_msgs.MemReqFromBits( self.mreq  )
-    memresp   = pmlib.mem_msgs.MemRespToBits ( self.mresp )
 
     cachereq_str = \
-      pmlib.valrdy.valrdy_to_str( cachereq.line_trace(),
+      pmlib.valrdy.valrdy_to_str( self.cachereq.line_trace(),
         self.cachereq_val.value, self.cachereq_rdy.value )
 
     cacheresp_str = \
-      pmlib.valrdy.valrdy_to_str( cacheresp.line_trace(),
+      pmlib.valrdy.valrdy_to_str( self.cacheresp.line_trace(),
         self.cacheresp_val.value, self.cacheresp_rdy.value )
 
     memreq_str = \
-      pmlib.valrdy.valrdy_to_str( memreq.line_trace(),
+      pmlib.valrdy.valrdy_to_str( self.memreq.line_trace(),
         self.memreq_val.value, self.memreq_rdy.value )
 
     memresp_str = \
-      pmlib.valrdy.valrdy_to_str( memresp.line_trace(),
+      pmlib.valrdy.valrdy_to_str( self.memresp.line_trace(),
         self.memresp_val.value, self.memresp_rdy.value )
 
     state_str = "? "

@@ -152,11 +152,8 @@ class SimHarness (Model):
     done = self.src.done.value and self.sink.done.value
     return done
 
-  #def line_trace( self ):
-  #  return self.src.line_trace()  + " > " + \
-  #         self.cache.line_trace() + " > " + \
-  #         self.mem.line_trace() + " > " + \
-  #         self.sink.line_trace()
+  def line_trace( self ):
+    return self.cache.line_trace()
 
 #-------------------------------------------------------------------------
 # Patterns
@@ -414,12 +411,12 @@ def main():
 
   sim.reset()
   while not model.done():
-    #if opts.verbose:
-    #  sim.print_line_trace()
-    sim.cycle()
+    if opts.verbose:
+      sim.print_line_trace()
+      sim.cycle()
 
-  #if opts.verbose:
-  #  sim.print_line_trace()
+  if opts.verbose:
+    sim.print_line_trace()
 
   # Handle stats, redirect output to standard out or a file
 
