@@ -59,7 +59,7 @@ import pmlib.mem_msgs   as mem_msgs
 
 from   pmlib.TestMemory import TestMemory
 
-from DirectMappedWriteBackCache import DirectMappedWriteBackCache
+from DirectMappedWriteBackCacheComb import DirectMappedWriteBackCache
 #from SetAssocWriteBackCache     import SetAssocWriteBackCache
 
 # Fix the random seed so results are reproducible
