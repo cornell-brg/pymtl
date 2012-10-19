@@ -133,7 +133,7 @@ def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
     mk_req( wr,   0x0000ab2c, 0,  0x01234567 ), mk_resp( wr,   0,   0x00000000 ),
     mk_req( rd,   0x0000ab2c, 0,  0x00000000 ), mk_resp( rd,   0,   0x01234567 ),
 
-    ## Make sure old line is still hitting
+    # Make sure old line is still hitting
 
     mk_req( rd,   0x0000ff08, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeef ),
     mk_req( rd,   0x0000ff04, 0,  0x00000000 ), mk_resp( rd,   0,   0xff00ff00 ),
@@ -221,7 +221,7 @@ def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
 
 def test_cache_delay_0x0_0( dump_vcd ):
   run_DirectMappedWriteBackCache_test( dump_vcd,
-    "DiretMappedWriteBackCache_test_delay_0x0_0.vcd", 0, 0, 0 )
+    "DirectMappedWriteBackCache_test_delay_0x0_0.vcd", 0, 0, 0 )
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCache src_delay = 4, sink_delay = 0, mem_delay = 10
@@ -229,7 +229,7 @@ def test_cache_delay_0x0_0( dump_vcd ):
 
 def test_cache_delay_4x0_10( dump_vcd ):
   run_DirectMappedWriteBackCache_test( dump_vcd,
-    "DiretMappedWriteBackCache_test_delay_4x0_10.vcd", 4, 0, 10 )
+    "DirectMappedWriteBackCache_test_delay_4x0_10.vcd", 4, 0, 10 )
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCache src_delay = 0, sink_delay = 6, mem_delay = 10
@@ -237,7 +237,7 @@ def test_cache_delay_4x0_10( dump_vcd ):
 
 def test_cache_delay_0x6_10( dump_vcd ):
   run_DirectMappedWriteBackCache_test( dump_vcd,
-    "DiretMappedWriteBackCache_test_delay_0x6_10.vcd", 0, 6, 10 )
+    "DirectMappedWriteBackCache_test_delay_0x6_10.vcd", 0, 6, 10 )
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCache src_delay = 8, sink_delay = 6, mem_delay = 12
@@ -245,7 +245,7 @@ def test_cache_delay_0x6_10( dump_vcd ):
 
 def test_cache_delay_8x6_12( dump_vcd ):
   run_DirectMappedWriteBackCache_test( dump_vcd,
-    "DiretMappedWriteBackCache_test_delay_8x6_12.vcd", 8, 6, 12 )
+    "DirectMappedWriteBackCache_test_delay_8x6_12.vcd", 8, 6, 12 )
 
 
 
