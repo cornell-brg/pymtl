@@ -622,11 +622,11 @@ class DirectMappedWriteBackCache (Model):
 
     # cache/memory request/response message parameters
 
-    creq  = pmlib.mem_msgs.MemReqParams ( addr_nbits, data_nbits )
-    cresp = pmlib.mem_msgs.MemRespParams( data_nbits )
+    self.creq  = pmlib.mem_msgs.MemReqParams ( addr_nbits, data_nbits )
+    self.cresp = pmlib.mem_msgs.MemRespParams( data_nbits )
 
-    mreq    = pmlib.mem_msgs.MemReqParams ( addr_nbits, line_nbits )
-    mresp   = pmlib.mem_msgs.MemRespParams( line_nbits )
+    self.mreq  = pmlib.mem_msgs.MemReqParams ( addr_nbits, line_nbits )
+    self.mresp = pmlib.mem_msgs.MemRespParams( line_nbits )
 
     # number of bytes in data "word"
 
@@ -646,21 +646,21 @@ class DirectMappedWriteBackCache (Model):
 
     # Processor <-> Cache Interface
 
-    self.cachereq_msg  = InPort  ( creq.nbits )
+    self.cachereq_msg  = InPort  ( self.creq.nbits )
     self.cachereq_val  = InPort  ( 1 )
     self.cachereq_rdy  = OutPort ( 1 )
 
-    self.cacheresp_msg = OutPort ( cresp.nbits )
+    self.cacheresp_msg = OutPort ( self.cresp.nbits )
     self.cacheresp_val = OutPort ( 1 )
     self.cacheresp_rdy = InPort  ( 1 )
 
     # Cache <-> Memory Interface
 
-    self.memreq_msg    = OutPort ( mreq.nbits )
+    self.memreq_msg    = OutPort ( self.mreq.nbits )
     self.memreq_val    = OutPort ( 1 )
     self.memreq_rdy    = InPort  ( 1 )
 
-    self.memresp_msg   = InPort  ( mresp.nbits )
+    self.memresp_msg   = InPort  ( self.mresp.nbits )
     self.memresp_val   = InPort  ( 1 )
     self.memresp_rdy   = OutPort ( 1 )
 
@@ -705,3 +705,52 @@ class DirectMappedWriteBackCache (Model):
     connect( self.ctrl.dirty_idx,      self.dpath.dirty_idx      )
     connect( self.ctrl.cachereq_type,  self.dpath.cachereq_type  )
     connect( self.ctrl.tag_match,      self.dpath.tag_match      )
+
+  #-----------------------------------------------------------------------
+  # Line tracing
+  #-----------------------------------------------------------------------
+
+  def line_trace( self ):
+
+    cachereq  = pmlib.mem_msgs.MemReqFromBits( self.creq  )
+    cacheresp = pmlib.mem_msgs.MemRespToBits ( self.cresp )
+    memreq    = pmlib.mem_msgs.MemReqFromBits( self.mreq  )
+    memresp   = pmlib.mem_msgs.MemRespToBits ( self.mresp )
+
+    cachereq_str = \
+      pmlib.valrdy.valrdy_to_str( cachereq.line_trace(),
+        self.cachereq_val.value, self.cachereq_rdy.value )
+
+    cacheresp_str = \
+      pmlib.valrdy.valrdy_to_str( cacheresp.line_trace(),
+        self.cacheresp_val.value, self.cacheresp_rdy.value )
+
+    memreq_str = \
+      pmlib.valrdy.valrdy_to_str( memreq.line_trace(),
+        self.memreq_val.value, self.memreq_rdy.value )
+
+    memresp_str = \
+      pmlib.valrdy.valrdy_to_str( memresp.line_trace(),
+        self.memresp_val.value, self.memresp_rdy.value )
+
+    state_str = "? "
+    if self.ctrl.state.out.value == self.ctrl.ST_IDLE:
+      state_str = "I "
+    if self.ctrl.state.out.value == self.ctrl.ST_TAG_CHECK:
+      state_str = "TC"
+    if self.ctrl.state.out.value == self.ctrl.ST_DATA_ACCESS:
+      state_str = "DA"
+    if self.ctrl.state.out.value == self.ctrl.ST_WAIT:
+      state_str = "W "
+    if self.ctrl.state.out.value == self.ctrl.ST_REFILL_REQ:
+      state_str = "RR"
+    if self.ctrl.state.out.value == self.ctrl.ST_REFILL_WAIT:
+      state_str = "RW"
+    if self.ctrl.state.out.value == self.ctrl.ST_EVICT_REQ:
+      state_str = "ER"
+    if self.ctrl.state.out.value == self.ctrl.ST_EVICT_WAIT:
+      state_str = "EW"
+
+    return "{}({}){}|{}|{}" \
+        .format( cachereq_str, state_str, cacheresp_str,
+                 memreq_str, memresp_str )

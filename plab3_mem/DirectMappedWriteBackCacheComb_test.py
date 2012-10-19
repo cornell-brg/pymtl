@@ -59,6 +59,9 @@ class TestHarness (Model):
     done = self.src.done.value and self.sink.done.value
     return done
 
+  def line_trace( self ):
+    return self.cache.line_trace()
+
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCacheComb Unit Test
 #-------------------------------------------------------------------------
