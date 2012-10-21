@@ -6,8 +6,10 @@ from   pymtl import *
 import pmlib
 
 import pmlib.mem_msgs   as mem_msgs
+import pmlib.valrdy     as valrdy
 from   pmlib.TestMemory import TestMemory
 
+from pmlib.TestCacheResp32Sink  import TestCacheResp32Sink
 from DirectMappedWriteBackCache import DirectMappedWriteBackCache
 
 #-------------------------------------------------------------------------
@@ -27,14 +29,11 @@ class TestHarness (Model):
 
     # Instantiate models
 
-    self.src   = pmlib.TestSource ( creq_params.nbits, src_msgs,  src_delay )
-
+    self.src   = pmlib.TestSource( creq_params.nbits, src_msgs,  src_delay )
     self.cache = DirectMappedWriteBackCache( mem_nbytes, addr_nbits,
                                              data_nbits, line_nbits )
-
-    self.mem   = TestMemory ( mreq_params, mresp_params, 1, mem_delay )
-
-    self.sink  = pmlib.TestSink ( cresp_params.nbits, sink_msgs, sink_delay )
+    self.mem   = TestMemory( mreq_params, mresp_params, 1, mem_delay )
+    self.sink  = TestCacheResp32Sink(  cresp_params, sink_msgs, sink_delay )
 
     # connect
 
@@ -102,71 +101,76 @@ def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
     # ----------------------------------------  --------------------------------
     #       type  addr        len data                   type  len  data
 
+    #-----------------------------------------------------------------------
     # Throw Away tests
+    #-----------------------------------------------------------------------
 
-    #mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeec ),
-    #mk_req( wr,   0x000fff00, 0,  0xaaaa0000 ), mk_resp( wr,   0,   0x00000000 ),
-    #mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xaaaa0000 ),
+    mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeec ),
+    mk_req( wr,   0x000fff00, 0,  0xaaaa0000 ), mk_resp( wr,   0,   0x00000000 ),
+    mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xaaaa0000 ),
 
-    # Simple Test, write word and read word back
+    # Run the tests below once you have the miss path implemented for
+    # REFILSS and EVICTIONS
 
-    mk_req( wr,   0x00000000, 0,  0x0a0a0a0a ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( rd,   0x00000000, 0,  0x00000000 ), mk_resp( rd,   0,   0x0a0a0a0a ),
+    ## Simple Test, write word and read word back
 
-    # Write to valid cache line, make sure all words are hits
+    #mk_req( wr,   0x00000000, 0,  0x0a0a0a0a ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( rd,   0x00000000, 0,  0x00000000 ), mk_resp( rd,   0,   0x0a0a0a0a ),
 
-    mk_req( wr,   0x00000004, 0,  0x0b0b0b0b ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( wr,   0x00000008, 0,  0x0c0c0c0c ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( wr,   0x0000000c, 0,  0x0d0d0d0d ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( rd,   0x00000004, 0,  0x00000000 ), mk_resp( rd,   0,   0x0b0b0b0b ),
-    mk_req( rd,   0x00000008, 0,  0x00000000 ), mk_resp( rd,   0,   0x0c0c0c0c ),
-    mk_req( rd,   0x0000000c, 0,  0x00000000 ), mk_resp( rd,   0,   0x0d0d0d0d ),
+    ## Write to valid cache line, make sure all words are hits
 
-    # Evict cache line, write to refill line, read word back
+    #mk_req( wr,   0x00000004, 0,  0x0b0b0b0b ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( wr,   0x00000008, 0,  0x0c0c0c0c ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( wr,   0x0000000c, 0,  0x0d0d0d0d ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( rd,   0x00000004, 0,  0x00000000 ), mk_resp( rd,   0,   0x0b0b0b0b ),
+    #mk_req( rd,   0x00000008, 0,  0x00000000 ), mk_resp( rd,   0,   0x0c0c0c0c ),
+    #mk_req( rd,   0x0000000c, 0,  0x00000000 ), mk_resp( rd,   0,   0x0d0d0d0d ),
 
-    mk_req( wr,   0x0000ff08, 0,  0xdeadbeef ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( rd,   0x0000ff08, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeef ),
-    mk_req( wr,   0x0000ff04, 0,  0xff00ff00 ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( rd,   0x0000ff04, 0,  0x00000000 ), mk_resp( rd,   0,   0xff00ff00 ),
+    ## Evict cache line, write to refill line, read word back
 
-    # Refill a new cache line
+    #mk_req( wr,   0x0000ff08, 0,  0xdeadbeef ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( rd,   0x0000ff08, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeef ),
+    #mk_req( wr,   0x0000ff04, 0,  0xff00ff00 ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( rd,   0x0000ff04, 0,  0x00000000 ), mk_resp( rd,   0,   0xff00ff00 ),
 
-    mk_req( wr,   0x0000ab20, 0,  0xabcdefff ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( rd,   0x0000ab20, 0,  0x00000000 ), mk_resp( rd,   0,   0xabcdefff ),
-    mk_req( wr,   0x0000ab2c, 0,  0x01234567 ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( rd,   0x0000ab2c, 0,  0x00000000 ), mk_resp( rd,   0,   0x01234567 ),
+    ## Refill a new cache line
 
-    # Make sure old line is still hitting
+    #mk_req( wr,   0x0000ab20, 0,  0xabcdefff ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( rd,   0x0000ab20, 0,  0x00000000 ), mk_resp( rd,   0,   0xabcdefff ),
+    #mk_req( wr,   0x0000ab2c, 0,  0x01234567 ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( rd,   0x0000ab2c, 0,  0x00000000 ), mk_resp( rd,   0,   0x01234567 ),
 
-    mk_req( rd,   0x0000ff08, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeef ),
-    mk_req( rd,   0x0000ff04, 0,  0x00000000 ), mk_resp( rd,   0,   0xff00ff00 ),
+    ## Make sure old line is still hitting
 
-    # Read the evicted line, make sure data was written back
+    #mk_req( rd,   0x0000ff08, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeef ),
+    #mk_req( rd,   0x0000ff04, 0,  0x00000000 ), mk_resp( rd,   0,   0xff00ff00 ),
 
-    mk_req( rd,   0x00000000, 0,  0x00000000 ), mk_resp( rd,   0,   0x0a0a0a0a ),
-    mk_req( rd,   0x00000004, 0,  0x00000000 ), mk_resp( rd,   0,   0x0b0b0b0b ),
-    mk_req( rd,   0x00000008, 0,  0x00000000 ), mk_resp( rd,   0,   0x0c0c0c0c ),
-    mk_req( rd,   0x0000000c, 0,  0x00000000 ), mk_resp( rd,   0,   0x0d0d0d0d ),
+    ## Read the evicted line, make sure data was written back
 
-    # Test byte accesses
+    #mk_req( rd,   0x00000000, 0,  0x00000000 ), mk_resp( rd,   0,   0x0a0a0a0a ),
+    #mk_req( rd,   0x00000004, 0,  0x00000000 ), mk_resp( rd,   0,   0x0b0b0b0b ),
+    #mk_req( rd,   0x00000008, 0,  0x00000000 ), mk_resp( rd,   0,   0x0c0c0c0c ),
+    #mk_req( rd,   0x0000000c, 0,  0x00000000 ), mk_resp( rd,   0,   0x0d0d0d0d ),
 
-    mk_req( wr,   0x00000008, 0,  0x0a0b0c0d ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( wr,   0x00000008, 1,  0xdeadbeef ), mk_resp( wr,   1,   0x00000000 ),
-    mk_req( rd,   0x00000008, 1,  0x00000000 ), mk_resp( rd,   1,   0x0a0b0cef ),
-    mk_req( rd,   0x00000009, 1,  0x00000000 ), mk_resp( rd,   1,   0x000a0b0c ),
-    mk_req( rd,   0x0000000a, 1,  0x00000000 ), mk_resp( rd,   1,   0x00000a0b ),
-    mk_req( rd,   0x0000000b, 1,  0x00000000 ), mk_resp( rd,   1,   0x0000000a ),
-    mk_req( wr,   0x0000000a, 1,  0x000000ff ), mk_resp( wr,   1,   0x00000000 ),
-    mk_req( rd,   0x00000008, 0,  0x00000000 ), mk_resp( rd,   0,   0x0aff0cef ),
+    ## Test byte accesses
 
-    # Test halfword accesses
+    #mk_req( wr,   0x00000008, 0,  0x0a0b0c0d ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( wr,   0x00000008, 1,  0xdeadbeef ), mk_resp( wr,   1,   0x00000000 ),
+    #mk_req( rd,   0x00000008, 1,  0x00000000 ), mk_resp( rd,   1,   0x000000ef ),
+    #mk_req( rd,   0x00000009, 1,  0x00000000 ), mk_resp( rd,   1,   0x0000000c ),
+    #mk_req( rd,   0x0000000a, 1,  0x00000000 ), mk_resp( rd,   1,   0x0000000b ),
+    #mk_req( rd,   0x0000000b, 1,  0x00000000 ), mk_resp( rd,   1,   0x0000000a ),
+    #mk_req( wr,   0x0000000a, 1,  0x000000ff ), mk_resp( wr,   1,   0x00000000 ),
+    #mk_req( rd,   0x00000008, 0,  0x00000000 ), mk_resp( rd,   0,   0x0aff0cef ),
 
-    mk_req( wr,   0x0000000c, 0,  0x01020304 ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( wr,   0x0000000c, 2,  0xdeadbeef ), mk_resp( wr,   2,   0x00000000 ),
-    mk_req( rd,   0x0000000c, 2,  0x00000000 ), mk_resp( rd,   2,   0x0102beef ),
-    mk_req( rd,   0x0000000e, 2,  0x00000000 ), mk_resp( rd,   2,   0x00000102 ),
-    mk_req( wr,   0x0000000e, 2,  0x0000d00d ), mk_resp( wr,   2,   0x00000000 ),
-    mk_req( rd,   0x0000000c, 0,  0x00000000 ), mk_resp( rd,   0,   0xd00dbeef ),
+    ## Test halfword accesses
+
+    #mk_req( wr,   0x0000000c, 0,  0x01020304 ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( wr,   0x0000000c, 2,  0xdeadbeef ), mk_resp( wr,   2,   0x00000000 ),
+    #mk_req( rd,   0x0000000c, 2,  0x00000000 ), mk_resp( rd,   2,   0x0000beef ),
+    #mk_req( rd,   0x0000000e, 2,  0x00000000 ), mk_resp( rd,   2,   0x00000102 ),
+    #mk_req( wr,   0x0000000e, 2,  0x0000d00d ), mk_resp( wr,   2,   0x00000000 ),
+    #mk_req( rd,   0x0000000c, 0,  0x00000000 ), mk_resp( rd,   0,   0xd00dbeef ),
 
   ]
 
@@ -196,17 +200,22 @@ def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
 
   sim.reset()
 
+  #-----------------------------------------------------------------------
   # Throw away test initializations
-  # intialize cache and memory
-  #
-  #model.cache.dpath.tag_array.dpath.valid_bits.mem[ 0 ].value = 1
-  #model.cache.dpath.tag_array.dpath.dirty_bits.mem[ 0 ].value = 0
+  #-----------------------------------------------------------------------
+  # Intialize cache line 0
+  # You can initialize more locations here
 
-  #model.cache.dpath.tag_array.dpath.tag_mem.mem[ 0 ].value = \
-  #  0x000fff
+  model.cache.dpath.tag_array.dpath.valid_bits.mem[ 0 ].value = 1
+  model.cache.dpath.tag_array.dpath.dirty_bits.mem[ 0 ].value = 0
 
-  #model.cache.dpath.data_array.mem[ 0 ].value = \
-  #  0xdeadbeefdeadbeeedeadbeeddeadbeec
+  model.cache.dpath.tag_array.dpath.tag_mem.mem[ 0 ].value = \
+    0x000fff
+
+  model.cache.dpath.data_array.mem[ 0 ].value = \
+    0xdeadbeefdeadbeeedeadbeeddeadbeec
+
+  # Begin Simulation
 
   while not model.done():
     sim.print_line_trace()

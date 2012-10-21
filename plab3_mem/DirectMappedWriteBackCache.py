@@ -17,6 +17,7 @@ from   SRAMs import SRAMBytesSync_rst_1rw
 
 class DirectMappedWriteBackCacheCtrl (Model):
 
+#--- gen-harness : begin cut ---------------------------------------------
   def __init__( self, num_lines ):
 
     # size cache line index in bits
@@ -291,11 +292,13 @@ class DirectMappedWriteBackCacheCtrl (Model):
       if ( ( self.state.out.value == self.ST_REFILL_WAIT ) &
            self.memresp_val.value.uint ):
         self.num_misses.next = self.num_misses.value + 1
+#--- gen-harness : end cut ---------------------------------------------
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCacheDpath
 #-------------------------------------------------------------------------
 
+#--- gen-harness : begin cut ---------------------------------------------
 # DataArrayWriteBlock
 
 class DataArrayWriteBlock(Model):
@@ -387,11 +390,13 @@ class DataArrayResponseMux (Model):
           self.read_data[ i*self.data_nbits : i*self.data_nbits + self.data_nbits ].value
 
     self.resp_data.value = self.resp_word.value >> self.shamt.value
+#--- gen-harness : end cut ---------------------------------------------
 
 # DirectMappedWriteBackCacheDpath
 
 class DirectMappedWriteBackCacheDpath (Model):
 
+#--- gen-harness : begin cut ---------------------------------------------
   def __init__( self, mem_nbytes, addr_nbits, data_nbits, line_nbits ):
 
     #---------------------------------------------------------------------
@@ -608,6 +613,7 @@ class DirectMappedWriteBackCacheDpath (Model):
       m.sel     : self.in_msg_reg.out[ creq.type_slice ],
       m.out     : self.cacheresp_msg[ cresp.data_slice ]
     })
+#--- gen-harness : end cut ---------------------------------------------
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCache
@@ -693,6 +699,7 @@ class DirectMappedWriteBackCache (Model):
 
     # Connect control signals (ctrl -> dpath)
 
+#--- gen-harness : begin cut ---------------------------------------------
     connect( self.ctrl.cachereq_en,    self.dpath.cachereq_en    )
     connect( self.ctrl.memreq_type,    self.dpath.memreq_type    )
     connect( self.ctrl.tag_array_wen,  self.dpath.tag_array_wen  )
@@ -706,6 +713,7 @@ class DirectMappedWriteBackCache (Model):
     connect( self.ctrl.dirty_idx,      self.dpath.dirty_idx      )
     connect( self.ctrl.cachereq_type,  self.dpath.cachereq_type  )
     connect( self.ctrl.tag_match,      self.dpath.tag_match      )
+#--- gen-harness : end cut ---------------------------------------------
 
     # Line Tracing
 
@@ -727,6 +735,11 @@ class DirectMappedWriteBackCache (Model):
 
   def line_trace( self ):
 
+    # If you would like poke into your design and add extra line trace
+    # debugging information do so here. Ensure that the line trace string
+    # always has the same fixed width every cycle to create well-structured
+    # line traces. You may to modify the trace options below based on the
+    # names you use in your design
 
     cachereq_str = \
       pmlib.valrdy.valrdy_to_str( self.cachereq.line_trace(),
@@ -757,6 +770,8 @@ class DirectMappedWriteBackCache (Model):
       state_str = "RR"
     if self.ctrl.state.out.value == self.ctrl.ST_REFILL_WAIT:
       state_str = "RW"
+    if self.ctrl.state.out.value == self.ctrl.ST_REFILL_DO:
+      state_str = "RD"
     if self.ctrl.state.out.value == self.ctrl.ST_EVICT_REQ:
       state_str = "ER"
     if self.ctrl.state.out.value == self.ctrl.ST_EVICT_WAIT:
