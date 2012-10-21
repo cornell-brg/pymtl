@@ -15,8 +15,18 @@ plab3_mem_test_srcs = \
   DirectMappedWriteBackCache_test.py \
 
 plab3_mem_prog_srcs = \
-  plab3-mem-sim \
 
 #-------------------------------------------------------------------------
 # Rules to generate harness
 #-------------------------------------------------------------------------
+
+plab3-mem-harness :
+	$(scripts_dir)/gen-harness --verbose \
+    ece4750-lab3-mem \
+    $(src_dir) \
+    $(src_dir)/plab3_mem/plab3-mem-gen-harness-cfg
+
+.PHONY: plab3-mem-harness
+
+plab1_imul_junk += ece4750-lab3-mem ece4750-lab3-mem.tar.gz
+
