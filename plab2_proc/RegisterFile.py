@@ -12,7 +12,7 @@ class RegisterFile( Model ):
 
     self.rd_ports = rd_ports
     self.nregs    = nregs
-    addr_bits     = int( math.ceil( math.log( nbits, 2 ) ) )
+    addr_bits     = int( math.ceil( math.log( nregs, 2 ) ) )
 
     self.rd_addr  = [ InPort( addr_bits ) for x in xrange(rd_ports) ]
     self.rd_data  = [ OutPort( nbits )    for x in xrange(rd_ports) ]
