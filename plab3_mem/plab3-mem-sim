@@ -57,7 +57,10 @@ import pmlib
 
 import pmlib.mem_msgs   as mem_msgs
 
-from   pmlib.TestMemory import TestMemory
+from   pmlib.TestMemory     import TestMemory
+from   pmlib.TestMemManager import TestMemManager
+
+from   pmlib.SparseMemoryImage import SparseMemoryImage
 
 from DirectMappedWriteBackCache import DirectMappedWriteBackCache
 #from SetAssocWriteBackCache     import SetAssocWriteBackCache
@@ -112,7 +115,7 @@ def parse_cmdline():
 
 class SimHarness (Model):
 
-  def __init__( self, ModelType, src_msgs, sink_msgs,                 
+  def __init__( self, ModelType, src_msgs, sink_msgs, sparse_mem_img,                 
                 mem_nbytes, addr_nbits, data_nbits, line_nbits ):
 
     creq_params  = mem_msgs.MemReqParams( addr_nbits, data_nbits )
@@ -123,17 +126,18 @@ class SimHarness (Model):
 
     # Instantiate models
 
-    self.src   = pmlib.TestSource ( creq_params.nbits, src_msgs )
-    self.cache = ModelType( mem_nbytes, addr_nbits, data_nbits, line_nbits )
-    self.mem   = TestMemory ( mreq_params, mresp_params, 1 )
+    self.src     = pmlib.TestSource ( creq_params.nbits, src_msgs )
+    self.cache   = ModelType( mem_nbytes, addr_nbits, data_nbits, line_nbits )
+    self.mem     = TestMemory ( mreq_params, mresp_params, 1 )
+    self.sink    = pmlib.TestSink ( cresp_params.nbits, sink_msgs )
 
-    self.sink  = pmlib.TestSink ( cresp_params.nbits, sink_msgs )
+    self.mem_mgr = TestMemManager( self.mem, sparse_mem_img ) 
 
     # connect
 
     connect( self.src.out_msg,       self.cache.cachereq_msg  )
-    connect( self.src.out_val,       self.cache.cachereq_val  )
-    connect( self.src.out_rdy,       self.cache.cachereq_rdy  )
+    #connect( self.src.out_val,       self.cache.cachereq_val  )
+    #connect( self.src.out_rdy,       self.cache.cachereq_rdy  )
 
     connect( self.cache.memreq_msg,  self.mem.memreq_msg[0]   )
     connect( self.cache.memreq_val,  self.mem.memreq_val[0]   )
@@ -144,16 +148,52 @@ class SimHarness (Model):
     connect( self.cache.memresp_rdy, self.mem.memresp_rdy[0]  )
 
     connect( self.sink.in_msg,       self.cache.cacheresp_msg )
-    connect( self.sink.in_val,       self.cache.cacheresp_val )
-    connect( self.sink.in_rdy,       self.cache.cacheresp_rdy )
+    #connect( self.sink.in_val,       self.cache.cacheresp_val )
+    #connect( self.sink.in_rdy,       self.cache.cacheresp_rdy )
+
+    # Stats Collection
+
+    self.num_cycles   = Wire( 32 )
+    self.num_requests = Wire( 32 )
+
+  @combinational
+  def comb( self ):
+   
+    self.src.out_rdy.value   = \
+      self.cache.cachereq_rdy.value & self.mem_mgr.mem_go.value
+    self.cache.cachereq_val.value  = \
+      self.src.out_val.value & self.mem_mgr.mem_go.value
+
+    self.sink.in_val.value   = \
+      self.cache.cacheresp_val.value & self.mem_mgr.mem_go.value
+    self.cache.cacheresp_rdy.value = \
+      self.sink.in_rdy.value & self.mem_mgr.mem_go.value 
+
+    self.mem_mgr.mem_status.value = \
+      self.sink.done.value & self.src.done.value
+
+  @posedge_clk
+  def seq( self ):
+    
+    if self.reset.value:
+      self.num_cycles.next   = 0
+      self.num_requests.next = 0
+    else:
+      if ~self.mem_mgr.done.value:
+
+        self.num_cycles.next = self.num_cycles.value + 1
+
+        if self.src.out_val.value & self.src.out_rdy.value:
+          self.num_requests.next = self.num_requests.value + 1
 
   def done( self ):
+    return self.mem_mgr.done.value
 
-    done = self.src.done.value and self.sink.done.value
-    return done
-
-  def line_trace( self ):
-    return self.cache.line_trace()
+  #def line_trace( self ):
+  #  return self.src.line_trace()  + " > " + \
+  #         self.cache.line_trace() + " > " + \
+  #         self.mem.line_trace() + " > " + \
+  #         self.sink.line_trace()
 
 #-------------------------------------------------------------------------
 # Patterns
@@ -190,12 +230,16 @@ def ustride( size ):
   src_msgs  = []
   sink_msgs = []
 
-  # Write to memory 
+  mem_data  = []
+  mem_word  = Bits( data_nbits )
+
+  # Initialize memory 
   for i in xrange( size ):
-    addr = i*4
-    data = i
-    src_msgs.append ( mk_req ( 1, addr, 0, data ) )
-    sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
+    mem_word.uint = i
+    for j in xrange( data_nbits / 8 ):
+      mem_data.append( mem_word[j*8:j*8+8].uint )
+
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
 
   # Read from memory 
   for i in xrange( size ):
@@ -204,7 +248,7 @@ def ustride( size ):
     src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
     sink_msgs.append( mk_resp( 0, 0, data    ) )
 
-  return [ src_msgs, sink_msgs ]
+  return [ src_msgs, sink_msgs, sparse_mem_img ]
 
 def ustride_64():
   return ustride( 64 )
@@ -222,12 +266,16 @@ def sstride( size, stride ):
   src_msgs  = []
   sink_msgs = []
 
-  # Write to memory 
+  mem_data  = []
+  mem_word  = Bits( data_nbits )
+
+  # Initialize memory 
   for i in xrange( size ):
-    addr = i*4
-    data = i
-    src_msgs.append ( mk_req ( 1, addr, 0, data ) )
-    sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
+    mem_word.uint = i
+    for j in xrange( data_nbits / 8 ):
+      mem_data.append( mem_word[j*8:j*8+8].uint )
+
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
 
   # Read from memory 
   for i in xrange( size / stride ):
@@ -236,7 +284,7 @@ def sstride( size, stride ):
     src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
     sink_msgs.append( mk_resp( 0, 0, data    ) )
 
-  return [ src_msgs, sink_msgs ]
+  return [ src_msgs, sink_msgs, sparse_mem_img ]
 
 def sstride_256_2():
   return sstride( 256, 2 )
@@ -267,12 +315,16 @@ def shared( size ):
   data_0 = roll_0
   data_1 = addr_1 / 4
 
-  # Write to memory 
+  mem_data  = []
+  mem_word  = Bits( data_nbits )
+
+  # Initialize memory 
   for i in xrange( size ):
-    addr = i*4
-    data = i
-    src_msgs.append ( mk_req ( 1, addr, 0, data ) )
-    sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
+    mem_word.uint = i
+    for j in xrange( data_nbits / 8 ):
+      mem_data.append( mem_word[j*8:j*8+8].uint )
+
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
 
   # Bang on a couple of non-conflicting cache lines 
   for i in xrange( size ):
@@ -281,7 +333,7 @@ def shared( size ):
     src_msgs.append ( mk_req ( 0, addr_1, 0, 0 ) )
     sink_msgs.append( mk_resp( 0, 0, data_1    ) )
 
-  return [ src_msgs, sink_msgs ]
+  return [ src_msgs, sink_msgs, sparse_mem_img ]
 
 def shared_256():
   return shared( 256 )
@@ -306,12 +358,16 @@ def ustride_shared( size ):
   data_0 = roll_0
   data_1 = addr_1 / 4
 
-  # Write to memory 
+  mem_data  = []
+  mem_word  = Bits( data_nbits )
+
+  # Initialize memory 
   for i in xrange( size ):
-    addr = i*4
-    data = i
-    src_msgs.append ( mk_req ( 1, addr, 0, data ) )
-    sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
+    mem_word.uint = i
+    for j in xrange( data_nbits / 8 ):
+      mem_data.append( mem_word[j*8:j*8+8].uint )
+
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
 
   # Read from Memory 
   for i in xrange( size ):
@@ -325,7 +381,7 @@ def ustride_shared( size ):
     src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
     sink_msgs.append( mk_resp( 0, 0, data    ) )
 
-  return [ src_msgs, sink_msgs ]
+  return [ src_msgs, sink_msgs, sparse_mem_img ]
 
 def ustride_shared_256():
   return ustride_shared( 256 )
@@ -337,12 +393,16 @@ def random_( size ):
   src_msgs  = []
   sink_msgs = []
 
-  # Write to memory 
+  mem_data  = []
+  mem_word  = Bits( data_nbits )
+
+  # Initialize memory 
   for i in xrange( size ):
-    addr = i*4
-    data = i
-    src_msgs.append ( mk_req ( 1, addr, 0, data ) )
-    sink_msgs.append( mk_resp( 1, 0, 0x00000000 ) )
+    mem_word.uint = i
+    for j in xrange( data_nbits / 8 ):
+      mem_data.append( mem_word[j*8:j*8+8].uint )
+
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
 
   # Read from memory
   for i in xrange( size*2 ):
@@ -352,7 +412,7 @@ def random_( size ):
     src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
     sink_msgs.append( mk_resp( 0, 0, data    ) )
 
-  return [ src_msgs, sink_msgs ]
+  return [ src_msgs, sink_msgs, sparse_mem_img ]
     
 def random_256():
   return random_( 256 )
@@ -385,12 +445,12 @@ def main():
     'random-256'          : random_256,
   }
 
-  [ src_msgs, sink_msgs ] = pattern_dict[ opts.pattern ]()
+  [ src_msgs, sink_msgs, sparse_mem_img ] = pattern_dict[ opts.pattern ]()
 
   # Instantiate and elaborate the model
 
   model = SimHarness( impl_dict[ opts.impl ], 
-                      src_msgs, sink_msgs, 
+                      src_msgs, sink_msgs, sparse_mem_img, 
                       mem_nbytes, addr_nbits, data_nbits, line_nbits )
   model.elaborate()
 
@@ -411,12 +471,12 @@ def main():
 
   sim.reset()
   while not model.done():
-    if opts.verbose:
-      sim.print_line_trace()
-      sim.cycle()
+    #if opts.verbose:
+    #  sim.print_line_trace()
+    sim.cycle()
 
-  if opts.verbose:
-    sim.print_line_trace()
+  #if opts.verbose:
+  #  sim.print_line_trace()
 
   # Handle stats, redirect output to standard out or a file
 
@@ -426,8 +486,8 @@ def main():
     if opts.stats != "-":
       os = open( opts.stats, "w" )
 
-    print >>os, "num_cycles          =", model.cache.ctrl.num_cycles.value.uint
-    print >>os, "num_requests        =", model.cache.ctrl.num_requests.value.uint
+    print >>os, "num_cycles          =", model.num_cycles.value.uint
+    print >>os, "num_requests        =", model.num_requests.value.uint
     print >>os, "num_misses          =", model.cache.ctrl.num_misses.value.uint
     print >>os, "miss rate           =", \
       ( model.cache.ctrl.num_misses.value.uint /
