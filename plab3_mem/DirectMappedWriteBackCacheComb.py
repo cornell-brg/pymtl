@@ -261,13 +261,13 @@ class DirectMappedWriteBackCacheCtrl (Model):
     # valid wdata calculations
 
     self.valid_bits.wdata.value =  \
-      ( self.state.out.value == self.ST_REFILL_WAIT )
+      ( self.state.out.value == self.ST_REFILL_DO )
 
     # dirty wdata calculations
 
     if   self.state.out.value == self.ST_DATA_ACCESS:
       self.dirty_bits.wdata.value = self.cachereq_type.value
-    elif self.state.out.value == self.ST_REFILL_WAIT:
+    elif self.state.out.value == self.ST_REFILL_DO:
       self.dirty_bits.wdata.value = 0
 
     # is_refill calculation
@@ -276,7 +276,10 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     # data array wben, rd_shamt, wr_shamt calculations
 
-    if self.cachereq_len.value == 0:
+    if self.state.out.value == self.ST_REFILL_DO:
+      self.data_array_wben.value = 0xffff
+
+    elif self.cachereq_len.value == 0:
 
       # for word operations
 
@@ -387,12 +390,6 @@ class DirectMappedWriteBackCacheDpath (Model):
     creq_off = slice( 0            ,   off_nbits                 )
     creq_idx = slice( creq_off.stop,   idx_nbits + creq_off.stop )
     creq_tag = slice( creq_idx.stop,   tag_nbits + creq_idx.stop )
-
-    # mem request message slices
-
-    mreq_off = slice( mreq.addr_slice.start, off_nbits + mreq.addr_slice.start )
-    mreq_idx = slice( mreq_off.stop,         idx_nbits + mreq_off.stop         )
-    mreq_tag = slice( mreq_idx.stop,         tag_nbits + mreq_idx.stop         )
 
     # Constants
 
