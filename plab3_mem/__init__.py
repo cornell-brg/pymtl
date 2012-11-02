@@ -9,4 +9,4 @@ import SRAMs
 # List of single-class modules
 
 from DirectMappedWriteBackCache import DirectMappedWriteBackCache
-from SetAssocWriteBackCache     import SetAssocWriteBackCache
+#from SetAssocWriteBackCache     import SetAssocWriteBackCache

@@ -27,31 +27,34 @@ class DirectMappedWriteBackCacheCtrl (Model):
     # Interface Ports
     #---------------------------------------------------------------------
 
-    self.cachereq_val  = InPort  ( 1 )
-    self.cachereq_rdy  = OutPort ( 1 )
+    self.cachereq_val   = InPort  ( 1 )
+    self.cachereq_rdy   = OutPort ( 1 )
 
-    self.cacheresp_val = OutPort ( 1 )
-    self.cacheresp_rdy = InPort  ( 1 )
+    self.cacheresp_val  = OutPort ( 1 )
+    self.cacheresp_rdy  = InPort  ( 1 )
 
-    self.memreq_val    = OutPort ( 1 )
-    self.memreq_rdy    = InPort  ( 1 )
+    self.memreq_val     = OutPort ( 1 )
+    self.memreq_rdy     = InPort  ( 1 )
 
-    self.memresp_val   = InPort  ( 1 )
-    self.memresp_rdy   = OutPort ( 1 )
-
-    self.num_cycles    = OutPort ( 32 )
-    self.num_requests  = OutPort ( 32 )
-    self.num_misses    = OutPort ( 32 )
+    self.memresp_val    = InPort  ( 1 )
+    self.memresp_rdy    = OutPort ( 1 )
 
     #---------------------------------------------------------------------
     # Control Signals (ctrl -> dpath)
     #---------------------------------------------------------------------
 
     self.cachereq_en     = OutPort ( 1 )
-    self.memreq_type     = OutPort ( 1 )
+    self.memresp_en      = OutPort ( 1 )
+    self.wr_shamt        = OutPort ( 5 )
     self.tag_array_wen   = OutPort ( 1 )
-    self.data_array_wen  = OutPort ( 1 )
     self.is_refill       = OutPort ( 1 )
+    self.data_array_wen  = OutPort ( 1 )
+    self.data_array_wben = OutPort ( 16 )
+    self.memreq_type     = OutPort ( 1 )
+    self.word_offset     = OutPort ( 2 )
+    self.rd_shamt        = OutPort ( 5 )
+    self.cacheresp_type  = OutPort ( 1 )
+    self.cacheresp_len   = OutPort ( 2 )
 
     #---------------------------------------------------------------------
     # Status Signals (ctrl <- dpath)
@@ -60,11 +63,18 @@ class DirectMappedWriteBackCacheCtrl (Model):
     self.valid_idx       = InPort ( idx_nbits )
     self.dirty_idx       = InPort ( idx_nbits )
     self.cachereq_type   = InPort ( 1 )
+    self.cachereq_len    = InPort ( 2 )
+    self.cachereq_off    = InPort ( 4 )
     self.tag_match       = InPort ( 1 )
 
     #---------------------------------------------------------------------
     # Control Unit
     #---------------------------------------------------------------------
+
+    # connect cacheresp type and len
+
+    connect( self.cacheresp_type, self.cachereq_type )
+    connect( self.cacheresp_len,  self.cachereq_len  )
 
     # Valid Bits SRAM
 
@@ -78,7 +88,7 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     # State Element
 
-    self.ST_NBITS       = 3
+    self.ST_NBITS       = 4
 
     self.ST_IDLE        = 0
     self.ST_TAG_CHECK   = 1
@@ -86,8 +96,9 @@ class DirectMappedWriteBackCacheCtrl (Model):
     self.ST_WAIT        = 3
     self.ST_REFILL_REQ  = 4
     self.ST_REFILL_WAIT = 5
-    self.ST_EVICT_REQ   = 6
-    self.ST_EVICT_WAIT  = 7
+    self.ST_REFILL_DO   = 6
+    self.ST_EVICT_REQ   = 7
+    self.ST_EVICT_WAIT  = 8
 
     self.state = pmlib.regs.RegRst( self.ST_NBITS,
                                     reset_value = self.ST_IDLE )
@@ -142,7 +153,12 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     if ( self.state.out.value == self.ST_REFILL_WAIT ):
       if ( self.memresp_val.value ):
-        next_state = self.ST_DATA_ACCESS
+        next_state = self.ST_REFILL_DO
+
+    # Transitions out of REFILL DO
+
+    if ( self.state.out.value == self.ST_REFILL_DO ):
+      next_state = self.ST_DATA_ACCESS
 
     # Transitions out of EVICT REQUEST
 
@@ -165,21 +181,22 @@ class DirectMappedWriteBackCacheCtrl (Model):
   # Control Output Table Helper Function
 
   def c( self, cachereq_rdy, cachereq_en, cacheresp_val, memreq_val,
-         memreq_type, memresp_rdy, valid_wen, dirty_wen, tag_wen,
-         data_wen ):
+         memreq_type, memresp_rdy, memresp_en, valid_wen, dirty_wen,
+         tag_wen, data_wen ):
 
-    cs = Bits( 10 )
+    cs = Bits( 11 )
 
-    cs[ 0 ] = cachereq_rdy
-    cs[ 1 ] = cachereq_en
-    cs[ 2 ] = cacheresp_val
-    cs[ 3 ] = memreq_val
-    cs[ 4 ] = memreq_type
-    cs[ 5 ] = memresp_rdy
-    cs[ 6 ] = valid_wen
-    cs[ 7 ] = dirty_wen
-    cs[ 8 ] = tag_wen
-    cs[ 9 ] = data_wen
+    cs[ 0  ] = cachereq_rdy
+    cs[ 1  ] = cachereq_en
+    cs[ 2  ] = cacheresp_val
+    cs[ 3  ] = memreq_val
+    cs[ 4  ] = memreq_type
+    cs[ 5  ] = memresp_rdy
+    cs[ 6  ] = memresp_en
+    cs[ 7  ] = valid_wen
+    cs[ 8  ] = dirty_wen
+    cs[ 9  ] = tag_wen
+    cs[ 10 ] = data_wen
 
     return cs
 
@@ -199,6 +216,7 @@ class DirectMappedWriteBackCacheCtrl (Model):
     W  = self.ST_WAIT
     RR = self.ST_REFILL_REQ
     RW = self.ST_REFILL_WAIT
+    RD = self.ST_REFILL_DO
     ER = self.ST_EVICT_REQ
     EW = self.ST_EVICT_WAIT
 
@@ -214,29 +232,31 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     w_h = self.cachereq_type.value
 
-    #                   creq creq cresp mreq mreq mresp valid dirty tag  data
-    #                   val  en   val   val  type rdy   wen   wen   wen  wen
-    if   st == I :cs=c( y,   y,   n,    n,   n,   n,    n,    n,    n,   n   )
-    elif st == TC:cs=c( n,   n,   n,    n,   n,   n,    n,    n,    n,   n   )
-    elif st == DA:cs=c( n,   n,   n,    n,   n,   n,    n,    w_h,  w_h, w_h )
-    elif st == W :cs=c( n,   n,   y,    n,   n,   n,    n,    n,    n,   n   )
-    elif st == RR:cs=c( n,   n,   n,    y,   r,   n,    n,    n,    n,   n   )
-    elif st == RW:cs=c( n,   n,   n,    n,   n,   y,    y,    y,    y,   y   )
-    elif st == ER:cs=c( n,   n,   n,    y,   w,   n,    n,    n,    n,   n   )
-    elif st == EW:cs=c( n,   n,   n,    n,   n,   y,    n,    n,    n,   n   )
+    #                   creq creq cresp mreq mreq mresp mresp valid dirty tag  data
+    #                   val  en   val   val  type rdy   en    wen   wen   wen  wen
+    if   st == I :cs=c( y,   y,   n,    n,   n,   n,    n,    n,    n,    n,   n   )
+    elif st == TC:cs=c( n,   n,   n,    n,   n,   n,    n,    n,    n,    n,   n   )
+    elif st == DA:cs=c( n,   n,   n,    n,   n,   n,    n,    n,    w_h,  w_h, w_h )
+    elif st == W :cs=c( n,   n,   y,    n,   n,   n,    n,    n,    n,    n,   n   )
+    elif st == RR:cs=c( n,   n,   n,    y,   r,   n,    n,    n,    n,    n,   n   )
+    elif st == RW:cs=c( n,   n,   n,    n,   n,   y,    y,    n,    n,    n,   n   )
+    elif st == RD:cs=c( n,   n,   n,    n,   n,   n,    n,    y,    y,    y,   y   )
+    elif st == ER:cs=c( n,   n,   n,    y,   w,   n,    n,    n,    n,    n,   n   )
+    elif st == EW:cs=c( n,   n,   n,    n,   n,   y,    n,    n,    n,    n,   n   )
 
     # Moore Output Signals
 
-    self.cachereq_rdy.value   = cs[ 0 ]
-    self.cachereq_en.value    = cs[ 1 ]
-    self.cacheresp_val.value  = cs[ 2 ]
-    self.memreq_val.value     = cs[ 3 ]
-    self.memreq_type.value    = cs[ 4 ]
-    self.memresp_rdy.value    = cs[ 5 ]
-    self.valid_bits.wen.value = cs[ 6 ]
-    self.dirty_bits.wen.value = cs[ 7 ]
-    self.tag_array_wen.value  = cs[ 8 ]
-    self.data_array_wen.value = cs[ 9 ]
+    self.cachereq_rdy.value   = cs[ 0  ]
+    self.cachereq_en.value    = cs[ 1  ]
+    self.cacheresp_val.value  = cs[ 2  ]
+    self.memreq_val.value     = cs[ 3  ]
+    self.memreq_type.value    = cs[ 4  ]
+    self.memresp_rdy.value    = cs[ 5  ]
+    self.memresp_en.value     = cs[ 6  ]
+    self.valid_bits.wen.value = cs[ 7  ]
+    self.dirty_bits.wen.value = cs[ 8  ]
+    self.tag_array_wen.value  = cs[ 9  ]
+    self.data_array_wen.value = cs[ 10 ]
 
     # valid wdata calculations
 
@@ -252,126 +272,79 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     # is_refill calculation
 
-    self.is_refill.value = ( self.state.out.value == self.ST_REFILL_WAIT )
+    self.is_refill.value = ( self.state.out.value == self.ST_REFILL_DO )
 
-  # Simulation Stats
+    # data array wben, rd_shamt, wr_shamt calculations
 
-  @posedge_clk
-  def stats( self ):
-    if self.reset.value:
-      self.num_cycles.next   = 0
-      self.num_requests.next = 0
-      self.num_misses.next   = 0
+    if self.cachereq_len.value == 0:
+
+      # for word operations
+
+      self.data_array_wben.value = ( 0b1111 << self.cachereq_off.value.uint )
+      self.rd_shamt.value        = 0
+      self.wr_shamt.value        = 0
+
     else:
-      if self.state.out.value != self.ST_IDLE:
-        self.num_cycles.next = self.num_cycles.value + 1
-      if self.state.out.value == self.ST_DATA_ACCESS:
-        self.num_requests.next = self.num_requests.value + 1
-      if ( ( self.state.out.value == self.ST_REFILL_WAIT ) &
-           self.memresp_val.value.uint ):
-        self.num_misses.next = self.num_misses.value + 1
+
+      # for subword operations
+
+      self.data_array_wben.value = \
+        ( ( ( 1 << self.cachereq_len.value.uint ) - 1 )
+          << self.cachereq_off.value.uint )
+      self.rd_shamt.value        = \
+        self.cachereq_off[0:2].value.uint << 3
+      self.wr_shamt.value        = \
+        self.cachereq_off[0:2].value.uint << 3
+
+    # word_offset
+
+    self.word_offset.value = self.cachereq_off[2:4].value
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCacheDpath
 #-------------------------------------------------------------------------
 
-# DataArrayWriteBlock
+class AddrGen (Model):
 
-class DataArrayWriteBlock(Model):
+  def __init__( s, tag_nbits, idx_nbits, addr_nbits ):
 
-  def __init__( self, off_nbits, msg_nbits, line_nbytes, data_nbytes ):
+    s.tag_nbits  = tag_nbits
+    s.idx_nbits  = idx_nbits
+    s.addr_nbits = addr_nbits
 
-    self.line_nbytes = line_nbytes
-    self.data_nbytes = data_nbytes
-    self.line_nbits  = line_nbytes * 8
-    self.data_nbits  = data_nbytes * 8
-    self.data_bits_sz = int( math.ceil( math.log( self.data_nbits/8, 2 ) ) )
-
-    self.is_refill   = InPort  ( 1 )
-    self.byte_offset = InPort  ( off_nbits  )
-    self.msg_len     = InPort  ( msg_nbits  )
-    self.mem_data    = InPort  ( self.line_nbits )
-    self.proc_data   = InPort  ( self.data_nbits )
-
-    self.byte_en     = OutPort ( line_nbytes )
-    self.wdata       = OutPort ( self.line_nbits  )
-
-    self.proc_data_shifted  = Wire ( self.data_nbits )
-    self.proc_data_modified = Wire ( self.line_nbits )
-    self.shamt              = Wire ( self.data_bits_sz + 3 )
+    s.tag        = InPort  ( tag_nbits )
+    s.idx        = InPort  ( idx_nbits )
+    s.addr       = OutPort ( addr_nbits )
 
   @combinational
-  def comb_logic( self ):
+  def comb( s ):
 
-    # CONST_ALL_ONES
+    s.addr[0:(s.addr_nbits - s.tag_nbits - s.idx_nbits)].value = 0
+    s.addr[(s.addr_nbits - s.tag_nbits - s.idx_nbits ):(s.addr_nbits - s.tag_nbits)].value = \
+      s.idx.value
+    s.addr[(s.addr_nbits - s.tag_nbits):s.addr_nbits].value = \
+      s.tag.value
 
-    CONST_ALL_ONES = ( 1 << self.line_nbytes ) - 1
+class Replicate (Model):
 
-    if self.is_refill.value:
-      self.byte_en.value = CONST_ALL_ONES
-      self.wdata.value   = self.mem_data.value
+  def __init__( s, in_nbits, out_nbits ):
 
-    else:
+    s.in_nbits  = in_nbits
+    s.out_nbits = out_nbits
 
-      self.shamt.value = \
-        self.byte_offset[ 0: self.data_bits_sz ].value.uint * 8
-
-      self.proc_data_shifted.value = \
-        self.proc_data.value << self.shamt.value
-
-      for i in xrange( self.data_nbytes ):
-        self.proc_data_modified[ i*self.data_nbits : i*self.data_nbits + self.data_nbits ].value = \
-          self.proc_data_shifted.value
-
-      self.wdata.value = self.proc_data_modified.value
-
-      if self.msg_len.value == 0:
-        self.byte_en.value = \
-          ( ( ( 1 << self.data_nbytes ) - 1 ) << self.byte_offset.value.uint )
-      else:
-        self.byte_en.value = \
-          ( ( ( 1 << self.msg_len.value.uint ) - 1 ) << self.byte_offset.value.uint )
-
-# DataArrayResponseMux
-
-class DataArrayResponseMux (Model):
-
-  def __init__( self, off_nbits, line_nbits, data_nbits ):
-
-    self.off_nbits    = off_nbits
-    self.line_nbits   = line_nbits
-    self.data_nbits   = data_nbits
-    self.data_nbytes  = data_nbits / 8
-    self.line_nwords  = line_nbits / data_nbits
-    self.data_bits_sz = int( math.ceil( math.log( data_nbits/8, 2 ) ) )
-
-    self.read_data   = InPort  ( line_nbits )
-    self.byte_offset = InPort  ( off_nbits  )
-    self.resp_data   = OutPort ( data_nbits )
-
-    self.resp_word   = Wire ( data_nbits )
-    self.shamt       = Wire ( self.data_bits_sz + 3 )
+    s.in_       = InPort  ( in_nbits )
+    s.out       = OutPort ( out_nbits )
 
   @combinational
-  def comb_logic( self ):
-
-    self.shamt.value = \
-      self.byte_offset[ 0: self.data_bits_sz ].value.uint * 8
-
-    sel   = self.byte_offset.value.uint >> self.data_bits_sz
-
-    for i in xrange( self.line_nwords ):
-      if i == sel:
-        self.resp_word.value = \
-          self.read_data[ i*self.data_nbits : i*self.data_nbits + self.data_nbits ].value
-
-    self.resp_data.value = self.resp_word.value >> self.shamt.value
+  def comb(s):
+    for i in xrange( s.out_nbits/s.in_nbits ):
+      s.out[ i*s.in_nbits : i*s.in_nbits + s.in_nbits ].value = s.in_.value
 
 # DirectMappedWriteBackCacheDpath
 
 class DirectMappedWriteBackCacheDpath (Model):
 
-  def __init__( self, mem_nbytes, addr_nbits, data_nbits, line_nbits ):
+  def __init__( s, mem_nbytes, addr_nbits, data_nbits, line_nbits ):
 
     #---------------------------------------------------------------------
     # Local Constants
@@ -411,9 +384,9 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # cache request message slices
 
-    creq_off = slice( creq.addr_slice.start, off_nbits + creq.addr_slice.start )
-    creq_idx = slice( creq_off.stop,         idx_nbits + creq_off.stop         )
-    creq_tag = slice( creq_idx.stop,         tag_nbits + creq_idx.stop         )
+    creq_off = slice( 0            ,   off_nbits                 )
+    creq_idx = slice( creq_off.stop,   idx_nbits + creq_off.stop )
+    creq_tag = slice( creq_idx.stop,   tag_nbits + creq_idx.stop )
 
     # mem request message slices
 
@@ -435,140 +408,207 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # processor to cache request interface
 
-    self.cachereq_msg    = InPort  ( creq.nbits )
+    s.cachereq_msg    = InPort  ( creq.nbits )
 
     # cache to processor response interface
 
-    self.cacheresp_msg   = OutPort ( cresp.nbits )
+    s.cacheresp_msg   = OutPort ( cresp.nbits )
 
     # cache to memory request interface
 
-    self.memreq_msg      = OutPort ( mreq.nbits )
+    s.memreq_msg      = OutPort ( mreq.nbits )
 
     # memory to cache response interface
 
-    self.memresp_msg     = InPort  ( mresp.nbits )
+    s.memresp_msg     = InPort  ( mresp.nbits )
 
     #---------------------------------------------------------------------
     # Control Signals (ctrl -> dpath)
     #---------------------------------------------------------------------
 
-    self.cachereq_en     = InPort ( 1 )
-    self.memreq_type     = InPort ( 1 )
-    self.tag_array_wen   = InPort ( 1 )
-    self.data_array_wen  = InPort ( 1 )
-    self.is_refill       = InPort ( 1 )
+    s.cachereq_en     = InPort ( 1 )
+    s.memresp_en      = InPort ( 1 )
+    s.wr_shamt        = InPort ( 5 )
+    s.tag_array_wen   = InPort ( 1 )
+    s.is_refill       = InPort ( 1 )
+    s.data_array_wen  = InPort ( 1 )
+    s.data_array_wben = InPort ( 16 )
+    s.memreq_type     = InPort ( 1 )
+    s.word_offset     = InPort ( 2 )
+    s.rd_shamt        = InPort ( 5 )
+    s.cacheresp_type  = InPort ( 1 )
+    s.cacheresp_len   = InPort ( 2 )
 
     #---------------------------------------------------------------------
     # Status Signals (ctrl <- dpath)
     #---------------------------------------------------------------------
 
-    self.valid_idx       = OutPort ( idx_nbits )
-    self.dirty_idx       = OutPort ( idx_nbits )
-    self.cachereq_type   = OutPort ( 1 )
-    self.tag_match       = OutPort ( 1 )
+    s.valid_idx       = OutPort ( idx_nbits )
+    s.dirty_idx       = OutPort ( idx_nbits )
+    s.cachereq_type   = OutPort ( 1 )
+    s.cachereq_len    = OutPort ( 2 )
+    s.cachereq_off    = OutPort ( 4 )
+    s.tag_match       = OutPort ( 1 )
 
     #---------------------------------------------------------------------
     # Datapath
     #---------------------------------------------------------------------
 
-    # in_msg_reg
+    # cachereq_addr_reg
 
-    self.in_msg_reg = m = pmlib.regs.RegEn( creq.nbits )
+    s.cachereq_addr_reg = m = pmlib.regs.RegEn( creq.addr_nbits )
     connect({
-      m.in_ : self.cachereq_msg,
-      m.en  : self.cachereq_en
+      m.in_ : s.cachereq_msg[ creq.addr_slice ],
+      m.en  : s.cachereq_en
     })
 
-    connect( self.in_msg_reg.out[ creq.type_slice ], self.cachereq_type )
+    connect( s.cachereq_off, s.cachereq_addr_reg.out[0:4] )
 
-    connect( self.in_msg_reg.out[ creq_idx ], self.valid_idx )
-    connect( self.in_msg_reg.out[ creq_idx ], self.dirty_idx )
+    connect( s.cachereq_addr_reg.out[ creq_idx ], s.valid_idx )
+    connect( s.cachereq_addr_reg.out[ creq_idx ], s.dirty_idx )
+
+    # cachereq_type_reg
+
+    s.cachereq_type_reg = m = pmlib.regs.RegEn( creq.type_nbits )
+    connect({
+      m.in_ : s.cachereq_msg[ creq.type_slice ],
+      m.en  : s.cachereq_en
+    })
+
+    connect( s.cachereq_type, s.cachereq_type_reg.out )
+
+    # cachereq_data_reg
+
+    s.cachereq_data_reg = m = pmlib.regs.RegEn( creq.data_nbits )
+    connect({
+      m.in_ : s.cachereq_msg[ creq.data_slice ],
+      m.en  : s.cachereq_en
+    })
+
+    # cachereq_len_reg
+
+    s.cachereq_len_reg = m = pmlib.regs.RegEn( creq.len_nbits )
+    connect({
+      m.in_ : s.cachereq_msg[ creq.len_slice ],
+      m.en  : s.cachereq_en
+    })
+
+    connect( s.cachereq_len, s.cachereq_len_reg.out )
+
+    # memresp_data_reg
+
+    s.memresp_data_reg = m = pmlib.regs.RegEn( mresp.data_nbits )
+    connect({
+      m.in_ : s.memresp_msg[ mresp.data_slice ],
+      m.en  : s.memresp_en
+    })
 
     # tag array
 
-    self.tag_array = m = SRAMBitsComb_rst_1rw( num_lines, tag_nbits )
+    s.tag_array = m = SRAMBitsComb_rst_1rw( num_lines, tag_nbits )
     connect({
-      m.wen   : self.tag_array_wen,
-      m.wdata : self.in_msg_reg.out[ creq_tag ],
-      m.addr  : self.in_msg_reg.out[ creq_idx ]
+      m.wen   : s.tag_array_wen,
+      m.wdata : s.cachereq_addr_reg.out[ creq_tag ],
+      m.addr  : s.cachereq_addr_reg.out[ creq_idx ]
     })
 
     # tag compare
 
-    self.tag_cmp = m = pmlib.arith.EqComparator( tag_nbits )
+    s.tag_cmp = m = pmlib.arith.EqComparator( tag_nbits )
     connect({
-      m.in0 : self.in_msg_reg.out[ creq_tag ],
-      m.in1 : self.tag_array.rdata,
-      m.out : self.tag_match
+      m.in0 : s.cachereq_addr_reg.out[ creq_tag ],
+      m.in1 : s.tag_array.rdata,
+      m.out : s.tag_match
     })
 
-    # data array write logic
+    # wdata_shifter
 
-    self.data_array_write = m = DataArrayWriteBlock( off_nbits,
-                              creq.len_nbits, line_nbytes, data_nbytes )
+    s.wdata_shifter = m = pmlib.arith.LeftLogicalShifter( creq.data_nbits, 5 )
     connect({
-      m.is_refill   : self.is_refill,
-      m.byte_offset : self.in_msg_reg.out[ creq_off ],
-      m.msg_len     : self.in_msg_reg.out[ creq.len_slice ],
-      m.mem_data    : self.memresp_msg[ mresp.data_slice ],
-      m.proc_data   : self.in_msg_reg.out[ creq.data_slice ]
+      m.in_   : s.cachereq_data_reg.out,
+      m.shamt : s.wr_shamt
+    })
+
+    # replicate
+
+    s.replicate = Replicate( 32, 128 )
+    connect( s.replicate.in_, s.wdata_shifter.out )
+
+    # wdata_mux
+
+    s.wdata_mux = m = pmlib.muxes.Mux2( 128 )
+    connect({
+      m.in_[0] : s.replicate.out,
+      m.in_[1] : s.memresp_data_reg.out,
+      m.sel    : s.is_refill
     })
 
     # data array
 
-    self.data_array = m = SRAMBytesComb_rst_1rw( num_lines, line_nbytes )
+    s.data_array = m = SRAMBytesComb_rst_1rw( num_lines, line_nbytes )
     connect({
-      m.wen    : self.data_array_wen,
-      m.wben   : self.data_array_write.byte_en,
-      m.addr   : self.in_msg_reg.out[ creq_idx ],
-      m.wdata  : self.data_array_write.wdata
+      m.wen    : s.data_array_wen,
+      m.wben   : s.data_array_wben,
+      m.addr   : s.cachereq_addr_reg.out[ creq_idx ],
+      m.wdata  : s.wdata_mux.out
+    })
+
+    # refill_addr_gen
+
+    s.refill_addr_gen = m = AddrGen( tag_nbits, idx_nbits, addr_nbits )
+    connect({
+      m.tag : s.cachereq_addr_reg.out[ creq_tag ],
+      m.idx : s.cachereq_addr_reg.out[ creq_idx ]
+    })
+
+    # evict_addr_gen
+
+    s.evict_addr_gen = m = AddrGen( tag_nbits, idx_nbits, addr_nbits )
+    connect({
+      m.tag : s.tag_array.rdata,
+      m.idx : s.cachereq_addr_reg.out[ creq_idx ]
+    })
+
+    # memreq_addr_mux
+
+    s.memreq_addr_mux = m = pmlib.muxes.Mux2( addr_nbits )
+    connect({
+      m.in_[0] : s.refill_addr_gen.addr,
+      m.in_[1] : s.evict_addr_gen.addr,
+      m.sel    : s.memreq_type
     })
 
     # memreq_msg
 
-    connect( self.memreq_msg[ mreq_off ], 0  )
-    connect( self.memreq_msg[ mreq_idx ],
-             self.in_msg_reg.out[ creq_idx ] )
-    connect( self.memreq_msg[ mreq.type_slice ],
-             self.memreq_type )
-    connect( self.memreq_msg[ mreq.len_slice  ], 0 )
-    connect( self.memreq_msg[ mreq.data_slice ],
-             self.data_array.rdata )
-
-    self.tag_mux = m = pmlib.muxes.Mux2( tag_nbits )
-    connect({
-      m.in_[REFILL] : self.in_msg_reg.out[ creq_tag ],
-      m.in_[EVICT]  : self.tag_array.rdata,
-      m.sel         : self.memreq_type
-    })
-
-    connect( self.memreq_msg[ mreq_tag ],
-             self.tag_mux.out )
+    connect( s.memreq_msg[ mreq.addr_slice ], s.memreq_addr_mux.out )
+    connect( s.memreq_msg[ mreq.type_slice ], s.memreq_type         )
+    connect( s.memreq_msg[ mreq.len_slice  ], 0                     )
+    connect( s.memreq_msg[ mreq.data_slice ], s.data_array.rdata    )
 
     # data array output response mux
 
-    self.outresp_mux = m = DataArrayResponseMux( off_nbits,
-                                                 line_nbits, data_nbits )
+    s.outresp_mux = m = pmlib.muxes.Mux4( data_nbits )
     connect({
-      m.read_data   : self.data_array.rdata,
-      m.byte_offset : self.in_msg_reg.out[ creq_off ],
+      m.in_[0] : s.data_array.rdata[0:32  ],
+      m.in_[1] : s.data_array.rdata[32:64 ],
+      m.in_[2] : s.data_array.rdata[64:96 ],
+      m.in_[3] : s.data_array.rdata[96:128],
+      m.sel    : s.word_offset
+    })
+
+    # out data shifter
+
+    s.out_data_shifter = m = pmlib.arith.RightLogicalShifter( creq.data_nbits, 5 )
+    connect({
+      m.in_   : s.outresp_mux.out,
+      m.shamt : s.rd_shamt
     })
 
     # cache resp connections
 
-    connect( self.cacheresp_msg[ cresp.type_slice ],
-             self.in_msg_reg.out[ creq.type_slice ] )
-    connect( self.cacheresp_msg[ cresp.len_slice ],
-             self.in_msg_reg.out[ creq.len_slice ]  )
-
-    self.cacheresp_mux = m = pmlib.muxes.Mux2( data_nbits )
-    connect({
-      m.in_[RD] : self.outresp_mux.resp_data,
-      m.in_[WR] : 0,
-      m.sel     : self.in_msg_reg.out[ creq.type_slice ],
-      m.out     : self.cacheresp_msg[ cresp.data_slice ]
-    })
+    connect( s.cacheresp_msg[ cresp.type_slice ], s.cacheresp_type )
+    connect( s.cacheresp_msg[ cresp.len_slice ],  s.cacheresp_len  )
+    connect( s.cacheresp_msg[ cresp.data_slice ], s.out_data_shifter.out )
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCache
@@ -655,16 +695,25 @@ class DirectMappedWriteBackCache (Model):
     # Connect control signals (ctrl -> dpath)
 
     connect( self.ctrl.cachereq_en,    self.dpath.cachereq_en    )
-    connect( self.ctrl.memreq_type,    self.dpath.memreq_type    )
+    connect( self.ctrl.memresp_en,     self.dpath.memresp_en     )
+    connect( self.ctrl.wr_shamt,       self.dpath.wr_shamt       )
     connect( self.ctrl.tag_array_wen,  self.dpath.tag_array_wen  )
-    connect( self.ctrl.data_array_wen, self.dpath.data_array_wen )
     connect( self.ctrl.is_refill,      self.dpath.is_refill      )
+    connect( self.ctrl.data_array_wen, self.dpath.data_array_wen )
+    connect( self.ctrl.data_array_wben,self.dpath.data_array_wben)
+    connect( self.ctrl.memreq_type,    self.dpath.memreq_type    )
+    connect( self.ctrl.word_offset,    self.dpath.word_offset    )
+    connect( self.ctrl.rd_shamt,       self.dpath.rd_shamt       )
+    connect( self.ctrl.cacheresp_type, self.dpath.cacheresp_type )
+    connect( self.ctrl.cacheresp_len,  self.dpath.cacheresp_len  )
 
     # Connect status signals (ctrl <- dpath)
 
     connect( self.ctrl.valid_idx,      self.dpath.valid_idx      )
     connect( self.ctrl.dirty_idx,      self.dpath.dirty_idx      )
     connect( self.ctrl.cachereq_type,  self.dpath.cachereq_type  )
+    connect( self.ctrl.cachereq_len,   self.dpath.cachereq_len   )
+    connect( self.ctrl.cachereq_off,   self.dpath.cachereq_off   )
     connect( self.ctrl.tag_match,      self.dpath.tag_match      )
 
     # Line Tracing
@@ -716,6 +765,8 @@ class DirectMappedWriteBackCache (Model):
       state_str = "RR"
     if self.ctrl.state.out.value == self.ctrl.ST_REFILL_WAIT:
       state_str = "RW"
+    if self.ctrl.state.out.value == self.ctrl.ST_REFILL_DO:
+      state_str = "RD"
     if self.ctrl.state.out.value == self.ctrl.ST_EVICT_REQ:
       state_str = "ER"
     if self.ctrl.state.out.value == self.ctrl.ST_EVICT_WAIT:

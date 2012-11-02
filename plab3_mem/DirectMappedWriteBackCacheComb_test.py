@@ -8,6 +8,7 @@ import pmlib
 import pmlib.mem_msgs   as mem_msgs
 from   pmlib.TestMemory import TestMemory
 
+from pmlib.TestCacheResp32Sink      import TestCacheResp32Sink
 from DirectMappedWriteBackCacheComb import DirectMappedWriteBackCache
 
 #-------------------------------------------------------------------------
@@ -28,13 +29,10 @@ class TestHarness (Model):
     # Instantiate models
 
     self.src   = pmlib.TestSource ( creq_params.nbits, src_msgs,  src_delay )
-
     self.cache = DirectMappedWriteBackCache( mem_nbytes, addr_nbits,
                                              data_nbits, line_nbits )
-
     self.mem   = TestMemory ( mreq_params, mresp_params, 1, mem_delay )
-
-    self.sink  = pmlib.TestSink ( cresp_params.nbits, sink_msgs, sink_delay )
+    self.sink  = TestCacheResp32Sink( cresp_params, sink_msgs, sink_delay )
 
     # connect
 
@@ -104,9 +102,9 @@ def run_DirectMappedWriteBackCacheComb_test( dump_vcd, vcd_file_name,
 
     # Throw Away tests
 
-    #mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeec ),
-    #mk_req( wr,   0x000fff00, 0,  0xaaaa0000 ), mk_resp( wr,   0,   0x00000000 ),
-    #mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xaaaa0000 ),
+    mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeec ),
+    mk_req( wr,   0x000fff00, 0,  0xaaaa0000 ), mk_resp( wr,   0,   0x00000000 ),
+    mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xaaaa0000 ),
 
     # Simple Test, write word and read word back
 
@@ -199,14 +197,14 @@ def run_DirectMappedWriteBackCacheComb_test( dump_vcd, vcd_file_name,
   # Throw away test initializations
   # intialize cache and memory
   #
-  #model.cache.dpath.tag_array.dpath.valid_bits.mem[ 0 ].value = 1
-  #model.cache.dpath.tag_array.dpath.dirty_bits.mem[ 0 ].value = 0
+  model.cache.ctrl.valid_bits.mem[ 0 ].value = 1
+  model.cache.ctrl.dirty_bits.mem[ 0 ].value = 0
 
-  #model.cache.dpath.tag_array.dpath.tag_mem.mem[ 0 ].value = \
-  #  0x000fff
+  model.cache.dpath.tag_array.mem[ 0 ].value = \
+    0x000fff
 
-  #model.cache.dpath.data_array.mem[ 0 ].value = \
-  #  0xdeadbeefdeadbeeedeadbeeddeadbeec
+  model.cache.dpath.data_array.mem[ 0 ].value = \
+    0xdeadbeefdeadbeeedeadbeeddeadbeec
 
   while not model.done():
     sim.print_line_trace()
