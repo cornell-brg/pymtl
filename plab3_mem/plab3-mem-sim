@@ -11,10 +11,6 @@
 #                       set-assoc : set associative write back cache model
 #
 #  --pattern <pattern> Choose a cache access pattern
-#                       ustride-64         : unit stride accesses across 
-#                                            an 64-elements array 
-#                       ustride-128        : unit stride accesses across 
-#                                            an 128-element array 
 #                       ustride-256        : unit stride accesses across
 #                                            an 256-elements array
 #                       sstride-256-2      : strided accesses across 
@@ -95,7 +91,7 @@ def parse_cmdline():
     choices=["dmapped","set-assoc"] )
 
   p.add_argument( "--pattern",
-    choices=["ustride-64","ustride-128","ustride-256","sstride-256-2",
+    choices=["ustride-256","sstride-256-2",
              "sstride-256-3","sstride-256-4","random-256","shared-256",
              "ustride-shared-256"] )
 
@@ -111,33 +107,30 @@ def parse_cmdline():
 #-------------------------------------------------------------------------
 # Simulation harness
 #-------------------------------------------------------------------------
-# FIXME
 
 class SimHarness (Model):
 
   def __init__( self, ModelType, src_msgs, sink_msgs, sparse_mem_img,                 
                 mem_nbytes, addr_nbits, data_nbits, line_nbits ):
 
-    creq_params  = mem_msgs.MemReqParams( addr_nbits, data_nbits )
-    cresp_params = mem_msgs.MemRespParams( data_nbits )
+    self.creq_params  = mem_msgs.MemReqParams( addr_nbits, data_nbits )
+    self.cresp_params = mem_msgs.MemRespParams( data_nbits )
 
-    mreq_params  = mem_msgs.MemReqParams( addr_nbits, line_nbits )
-    mresp_params = mem_msgs.MemRespParams( line_nbits )
+    self.mreq_params  = mem_msgs.MemReqParams( addr_nbits, line_nbits )
+    self.mresp_params = mem_msgs.MemRespParams( line_nbits )
 
     # Instantiate models
 
-    self.src     = pmlib.TestSource ( creq_params.nbits, src_msgs )
+    self.src     = pmlib.TestSource ( self.creq_params.nbits, src_msgs )
     self.cache   = ModelType( mem_nbytes, addr_nbits, data_nbits, line_nbits )
-    self.mem     = TestMemory ( mreq_params, mresp_params, 1 )
-    self.sink    = pmlib.TestSink ( cresp_params.nbits, sink_msgs )
+    self.mem     = TestMemory ( self.mreq_params, self.mresp_params, 1 )
+    self.sink    = pmlib.TestSink ( self.cresp_params.nbits, sink_msgs )
 
     self.mem_mgr = TestMemManager( self.mem, sparse_mem_img ) 
 
     # connect
 
     connect( self.src.out_msg,       self.cache.cachereq_msg  )
-    #connect( self.src.out_val,       self.cache.cachereq_val  )
-    #connect( self.src.out_rdy,       self.cache.cachereq_rdy  )
 
     connect( self.cache.memreq_msg,  self.mem.memreq_msg[0]   )
     connect( self.cache.memreq_val,  self.mem.memreq_val[0]   )
@@ -148,12 +141,11 @@ class SimHarness (Model):
     connect( self.cache.memresp_rdy, self.mem.memresp_rdy[0]  )
 
     connect( self.sink.in_msg,       self.cache.cacheresp_msg )
-    #connect( self.sink.in_val,       self.cache.cacheresp_val )
-    #connect( self.sink.in_rdy,       self.cache.cacheresp_rdy )
 
     # Stats Collection
 
     self.num_cycles   = Wire( 32 )
+    self.num_misses   = Wire( 32 )
     self.num_requests = Wire( 32 )
 
   @combinational
@@ -177,6 +169,7 @@ class SimHarness (Model):
     
     if self.reset.value:
       self.num_cycles.next   = 0
+      self.num_misses.next   = 0
       self.num_requests.next = 0
     else:
       if ~self.mem_mgr.done.value:
@@ -186,14 +179,16 @@ class SimHarness (Model):
         if self.src.out_val.value & self.src.out_rdy.value:
           self.num_requests.next = self.num_requests.value + 1
 
+        if (   self.cache.memreq_val.value 
+             & self.cache.memreq_rdy.value 
+             & ~self.cache.memreq_msg[ self.mreq_params.type_slice ].value ):
+          self.num_misses.next = self.num_misses.value + 1
+
   def done( self ):
     return self.mem_mgr.done.value
 
-  #def line_trace( self ):
-  #  return self.src.line_trace()  + " > " + \
-  #         self.cache.line_trace() + " > " + \
-  #         self.mem.line_trace() + " > " + \
-  #         self.sink.line_trace()
+  def line_trace( self ):
+    return self.cache.line_trace()
 
 #-------------------------------------------------------------------------
 # Patterns
@@ -249,12 +244,6 @@ def ustride( size ):
     sink_msgs.append( mk_resp( 0, 0, data    ) )
 
   return [ src_msgs, sink_msgs, sparse_mem_img ]
-
-def ustride_64():
-  return ustride( 64 )
-
-def ustride_128():
-  return ustride( 128 )
 
 def ustride_256():
   return ustride( 256 )
@@ -434,8 +423,6 @@ def main():
   # Determine which pattern to use and create the pattern
 
   pattern_dict = {
-    'ustride-64'          : ustride_64,
-    'ustride-128'         : ustride_128,
     'ustride-256'         : ustride_256,
     'sstride-256-2'       : sstride_256_2,
     'sstride-256-3'       : sstride_256_3,
@@ -471,12 +458,12 @@ def main():
 
   sim.reset()
   while not model.done():
-    #if opts.verbose:
-    #  sim.print_line_trace()
+    if opts.verbose:
+      sim.print_line_trace()
     sim.cycle()
 
-  #if opts.verbose:
-  #  sim.print_line_trace()
+  if opts.verbose:
+    sim.print_line_trace()
 
   # Handle stats, redirect output to standard out or a file
 
@@ -488,10 +475,13 @@ def main():
 
     print >>os, "num_cycles          =", model.num_cycles.value.uint
     print >>os, "num_requests        =", model.num_requests.value.uint
-    print >>os, "num_misses          =", model.cache.ctrl.num_misses.value.uint
-    print >>os, "miss rate           =", \
-      ( model.cache.ctrl.num_misses.value.uint /
-        float( model.cache.ctrl.num_requests.value.uint ) )
+    print >>os, "num_misses          =", model.num_misses.value.uint
+    print >>os, "miss_rate           =", \
+      ( model.num_misses.value.uint /
+        float( model.num_requests.value.uint ) )
+    print >>os, "amal                =", \
+      ( model.num_cycles.value.uint /
+        float( model.num_requests.value.uint ) )
 
   # Add a couple extra ticks so that the VCD dump is nicer
 
