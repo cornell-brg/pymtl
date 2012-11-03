@@ -16,9 +16,6 @@
 #                       sstride-256-2      : strided accesses across 
 #                                            an 256-elements array with a 
 #                                            stride of length 2
-#                       sstride-256-3      : strided accesses across 
-#                                            an 256-elements array with a 
-#                                            stride of length 3
 #                       sstride-256-4      : strided accesses across 
 #                                            an 256-elements array with a 
 #                                            stride of length 4
@@ -29,6 +26,15 @@
 #                       ustride-shared-256 : interleaved unit stride and 
 #                                            shared access pattern across 
 #                                            an 256-elements array
+#                       loop-2d            : accesses for b[] in 
+#                                            for ( i = 0; i < 5; i ++ )
+#                                             for ( j = 0; j < 100; j ++ )
+#                                              result += a[i]*b[j]
+#                       loop-3d            : accesses for b[] in
+#                                            for ( i = 0; i < 5; i ++ )
+#                                             for ( j = 0; j < 2; j ++ )
+#                                              for ( k = 0; k < 4; k ++ )
+#                                               result += a[i]*b[j*64 + k*4]
 #
 #  --dump-vcd          Dump vcd to dump.vcd
 #  --dump-vcd <fname>  Dump vcd to given file name <fname>
@@ -91,9 +97,8 @@ def parse_cmdline():
     choices=["dmapped","set-assoc"] )
 
   p.add_argument( "--pattern",
-    choices=["ustride-256","sstride-256-2",
-             "sstride-256-3","sstride-256-4","random-256","shared-256",
-             "ustride-shared-256"] )
+    choices=["ustride-256","sstride-256-2","sstride-256-4","random-256",
+             "shared-256","ustride-shared-256","loop-2d","loop-3d"] )
 
   p.add_argument( "--dump-vcd", nargs='?',
                   default=False, const="dump.vcd" )
@@ -192,7 +197,7 @@ class SimHarness (Model):
 
 #-------------------------------------------------------------------------
 # Patterns
-#-------------------------------------------------------------------------------
+#-------------------------------------------------------------------------
 
 # Parameters
 
@@ -277,9 +282,6 @@ def sstride( size, stride ):
 
 def sstride_256_2():
   return sstride( 256, 2 )
-
-def sstride_256_3():
-  return sstride( 256, 3 )
 
 def sstride_256_4():
   return sstride( 256, 4 )
@@ -406,6 +408,68 @@ def random_( size ):
 def random_256():
   return random_( 256 )
 
+# loop-2d
+
+def loop_2d( ):
+
+  src_msgs  = []
+  sink_msgs = []
+
+  mem_data  = []
+  mem_word  = Bits( data_nbits )
+
+  # Initialize memory 
+  for i in xrange( 256 ):
+    mem_word.uint = i
+    for j in xrange( data_nbits / 8 ):
+      mem_data.append( mem_word[j*8:j*8+8].uint )
+
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
+
+  # Read from memory
+  for i in xrange( 5 ):
+    for j in xrange( 100 ):
+      addr = j*4
+      data = j
+      src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
+      sink_msgs.append( mk_resp( 0, 0, data    ) )
+
+  return [ src_msgs, sink_msgs, sparse_mem_img ]
+  
+# loop-3d
+
+def loop_3d( ):
+
+  src_msgs  = []
+  sink_msgs = []
+
+  mem_data  = []
+  mem_word  = Bits( data_nbits )
+
+  # Initialize memory 
+  for i in xrange( 2 ):
+    for j in xrange( 4 ):
+      data_bytes = []
+      addr          = i*256 + j*16
+      mem_word.uint = i*64  + j*4
+      for k in xrange( data_nbits / 8 ):
+        data_bytes.append( mem_word[k*8:k*8+8].uint )
+      mem_data.append([ addr, data_bytes ] ) 
+  
+  print mem_data
+  sparse_mem_img = SparseMemoryImage( labels_list = mem_data )    
+
+  # Read from memory
+  for i in xrange( 5 ):
+    for j in xrange( 2 ):
+      for k in xrange( 4 ):
+        addr = j*256 + k*16
+        data = j*64  + k*4
+        src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
+        sink_msgs.append( mk_resp( 0, 0, data    ) )
+
+  return [ src_msgs, sink_msgs, sparse_mem_img ]
+
 #-------------------------------------------------------------------------
 # Main
 #-------------------------------------------------------------------------------
@@ -425,11 +489,12 @@ def main():
   pattern_dict = {
     'ustride-256'         : ustride_256,
     'sstride-256-2'       : sstride_256_2,
-    'sstride-256-3'       : sstride_256_3,
     'sstride-256-4'       : sstride_256_4,
     'shared-256'          : shared_256,
     'ustride-shared-256'  : ustride_shared_256,
     'random-256'          : random_256,
+    'loop-2d'             : loop_2d,
+    'loop-3d'             : loop_3d,
   }
 
   [ src_msgs, sink_msgs, sparse_mem_img ] = pattern_dict[ opts.pattern ]()
