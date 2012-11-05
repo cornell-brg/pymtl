@@ -456,7 +456,6 @@ def loop_3d( ):
         data_bytes.append( mem_word[k*8:k*8+8].uint )
       mem_data.append([ addr, data_bytes ] ) 
   
-  print mem_data
   sparse_mem_img = SparseMemoryImage( labels_list = mem_data )    
 
   # Read from memory

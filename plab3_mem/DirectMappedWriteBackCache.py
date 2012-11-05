@@ -259,11 +259,11 @@ class DirectMappedWriteBackCacheCtrl (Model):
     match = self.valid_bits.rdata.value.uint & self.tag_match.value.uint
 
     if ( self.state.out.value == self.ST_REFILL_DO ):
-      self.tag_array_wen.value  = w_h
+      self.tag_array_wen.value  = 0
       self.data_array_wen.value = w_h
     elif (  ( self.state.out.value == self.ST_TAG_CHECK )
           & match ):
-      self.tag_array_wen.value  = w_h
+      self.tag_array_wen.value  = 0
       self.data_array_wen.value = w_h
     elif (  ( self.state.out.value == self.ST_REFILL_WAIT )
           & self.memresp_val.value.uint ):

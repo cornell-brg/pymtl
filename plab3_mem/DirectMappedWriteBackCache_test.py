@@ -206,10 +206,10 @@ def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
   model.cache.ctrl.valid_bits.mem[ 0 ].value = 1
   model.cache.ctrl.dirty_bits.mem[ 0 ].value = 0
 
-  model.cache.dpath.tag_array.mem[ 0 ].value = \
+  model.cache.dpath.tag_array.SRAM.mem[ 0 ].value = \
     0x000fff
 
-  model.cache.dpath.data_array.mem[ 0 ].value = \
+  model.cache.dpath.data_array.SRAM.mem[ 0 ].value = \
     0xdeadbeefdeadbeeedeadbeeddeadbeec
 
   # Begin Simulation

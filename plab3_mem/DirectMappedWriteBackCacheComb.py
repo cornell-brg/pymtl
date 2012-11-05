@@ -181,10 +181,9 @@ class DirectMappedWriteBackCacheCtrl (Model):
   # Control Output Table Helper Function
 
   def c( self, cachereq_rdy, cachereq_en, cacheresp_val, memreq_val,
-         memreq_type, memresp_rdy, memresp_en, valid_wen, dirty_wen,
-         tag_wen, data_wen ):
+         memreq_type, memresp_rdy, valid_wen, dirty_wen ):
 
-    cs = Bits( 11 )
+    cs = Bits( 8 )
 
     cs[ 0  ] = cachereq_rdy
     cs[ 1  ] = cachereq_en
@@ -192,11 +191,8 @@ class DirectMappedWriteBackCacheCtrl (Model):
     cs[ 3  ] = memreq_val
     cs[ 4  ] = memreq_type
     cs[ 5  ] = memresp_rdy
-    cs[ 6  ] = memresp_en
-    cs[ 7  ] = valid_wen
-    cs[ 8  ] = dirty_wen
-    cs[ 9  ] = tag_wen
-    cs[ 10 ] = data_wen
+    cs[ 6  ] = valid_wen
+    cs[ 7  ] = dirty_wen
 
     return cs
 
@@ -232,17 +228,17 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     w_h = self.cachereq_type.value
 
-    #                   creq creq cresp mreq mreq mresp mresp valid dirty tag  data
-    #                   val  en   val   val  type rdy   en    wen   wen   wen  wen
-    if   st == I :cs=c( y,   y,   n,    n,   n,   n,    n,    n,    n,    n,   n   )
-    elif st == TC:cs=c( n,   n,   n,    n,   n,   n,    n,    n,    n,    n,   n   )
-    elif st == DA:cs=c( n,   n,   n,    n,   n,   n,    n,    n,    w_h,  w_h, w_h )
-    elif st == W :cs=c( n,   n,   y,    n,   n,   n,    n,    n,    n,    n,   n   )
-    elif st == RR:cs=c( n,   n,   n,    y,   r,   n,    n,    n,    n,    n,   n   )
-    elif st == RW:cs=c( n,   n,   n,    n,   n,   y,    y,    n,    n,    n,   n   )
-    elif st == RD:cs=c( n,   n,   n,    n,   n,   n,    n,    y,    y,    y,   y   )
-    elif st == ER:cs=c( n,   n,   n,    y,   w,   n,    n,    n,    n,    n,   n   )
-    elif st == EW:cs=c( n,   n,   n,    n,   n,   y,    n,    n,    n,    n,   n   )
+    #                   creq creq cresp mreq mreq mresp valid dirty
+    #                   val  en   val   val  type rdy   wen   wen
+    if   st == I :cs=c( y,   y,   n,    n,   n,   n,    n,    n    )
+    elif st == TC:cs=c( n,   n,   n,    n,   n,   n,    n,    n    )
+    elif st == DA:cs=c( n,   n,   n,    n,   n,   n,    n,    w_h  )
+    elif st == W :cs=c( n,   n,   y,    n,   n,   n,    n,    n    )
+    elif st == RR:cs=c( n,   n,   n,    y,   r,   n,    n,    n    )
+    elif st == RW:cs=c( n,   n,   n,    n,   n,   y,    n,    n    )
+    elif st == RD:cs=c( n,   n,   n,    n,   n,   n,    y,    y    )
+    elif st == ER:cs=c( n,   n,   n,    y,   w,   n,    n,    n    )
+    elif st == EW:cs=c( n,   n,   n,    n,   n,   y,    n,    n    )
 
     # Moore Output Signals
 
@@ -252,11 +248,27 @@ class DirectMappedWriteBackCacheCtrl (Model):
     self.memreq_val.value     = cs[ 3  ]
     self.memreq_type.value    = cs[ 4  ]
     self.memresp_rdy.value    = cs[ 5  ]
-    self.memresp_en.value     = cs[ 6  ]
-    self.valid_bits.wen.value = cs[ 7  ]
-    self.dirty_bits.wen.value = cs[ 8  ]
-    self.tag_array_wen.value  = cs[ 9  ]
-    self.data_array_wen.value = cs[ 10 ]
+    self.valid_bits.wen.value = cs[ 6  ]
+    self.dirty_bits.wen.value = cs[ 7  ]
+
+    # Mealy Output Signals
+
+    match = self.valid_bits.rdata.value.uint & self.tag_match.value.uint
+
+    if ( self.state.out.value == self.ST_REFILL_DO ):
+      self.tag_array_wen.value  = 0
+      self.data_array_wen.value = w_h
+    elif (  ( self.state.out.value == self.ST_TAG_CHECK )
+          & match ):
+      self.tag_array_wen.value  = 0
+      self.data_array_wen.value = w_h
+    elif (  ( self.state.out.value == self.ST_REFILL_WAIT )
+          & self.memresp_val.value.uint ):
+      self.tag_array_wen.value  = y
+      self.data_array_wen.value = y
+    else:
+      self.tag_array_wen.value  = n
+      self.data_array_wen.value = n
 
     # valid wdata calculations
 
@@ -272,11 +284,11 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     # is_refill calculation
 
-    self.is_refill.value = ( self.state.out.value == self.ST_REFILL_DO )
+    self.is_refill.value = ( self.state.out.value == self.ST_REFILL_WAIT )
 
     # data array wben, rd_shamt, wr_shamt calculations
 
-    if self.state.out.value == self.ST_REFILL_DO:
+    if self.state.out.value == self.ST_REFILL_WAIT:
       self.data_array_wben.value = 0xffff
 
     elif self.cachereq_len.value == 0:
@@ -492,14 +504,6 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     connect( s.cachereq_len, s.cachereq_len_reg.out )
 
-    # memresp_data_reg
-
-    s.memresp_data_reg = m = pmlib.regs.RegEn( mresp.data_nbits )
-    connect({
-      m.in_ : s.memresp_msg[ mresp.data_slice ],
-      m.en  : s.memresp_en
-    })
-
     # tag array
 
     s.tag_array = m = SRAMBitsComb_rst_1rw( num_lines, tag_nbits )
@@ -536,7 +540,7 @@ class DirectMappedWriteBackCacheDpath (Model):
     s.wdata_mux = m = pmlib.muxes.Mux2( 128 )
     connect({
       m.in_[0] : s.replicate.out,
-      m.in_[1] : s.memresp_data_reg.out,
+      m.in_[1] : s.memresp_msg[ mresp.data_slice ],
       m.sel    : s.is_refill
     })
 
