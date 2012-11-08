@@ -19,7 +19,7 @@ class RouterCtrl (Model):
 
     # Local Parameters
 
-    buffer_nbits    = int( ceil( log( num_entries, 2 ) ) )
+    buffer_nbits    = int( ceil( log( num_entries, 2 ) ) ) + 1
     s.router_id     = router_id
     s.netmsg_params = netmsg_params
 
@@ -167,7 +167,7 @@ class RouterDpath (Model):
 
     # Local Parameters
 
-    buffer_nbits   = int( ceil( log( num_entries, 2 ) ) )
+    buffer_nbits   = int( ceil( log( num_entries, 2 ) ) ) + 1
 
     #---------------------------------------------------------------------
     # Interface Ports
