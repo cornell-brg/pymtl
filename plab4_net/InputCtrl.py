@@ -30,15 +30,16 @@ class InputCtrl (Model):
     s.routecomp     = RouteCompute( router_id, netmsg_params )
     connect( s.routecomp.dest,  s.dest  )
 
+  @combinational
   def comb( s ):
 
     # reqs calculations
 
-    if   s.deq_val.value and ( s.route.value == 0 ):
+    if   s.deq_val.value and ( s.routecomp.route.value == 0 ):
       s.reqs.value = 0b001
-    elif s.deq_val.value and ( s.route.value == 1 ):
+    elif s.deq_val.value and ( s.routecomp.route.value == 1 ):
       s.reqs.value = 0b010
-    elif s.deq_val.value and ( s.route.value == 2 ):
+    elif s.deq_val.value and ( s.routecomp.route.value == 2 ):
       s.reqs.value = 0b100
     else:
       s.reqs.value = 0b000

@@ -21,8 +21,6 @@ class InputTerminalCtrl (Model):
     s.deq_val       = InPort  ( 1 )
     s.dest          = InPort  ( netmsg_params.srcdest_nbits )
     s.grants        = InPort  ( 3 )
-    s.enq_east_val  = InPort  ( 1 )
-    s.enq_west_val  = InPort  ( 1 )
     s.num_free_east = InPort  ( buffer_nbits )
     s.num_free_west = InPort  ( buffer_nbits )
 
@@ -37,23 +35,21 @@ class InputTerminalCtrl (Model):
     s.routecomp     = RouteCompute( router_id, netmsg_params )
     connect( s.routecomp.dest,  s.dest  )
 
+  @combinational
   def comb( s ):
 
-    # bubble conditions
+    # bubble condition calculations
 
-    s.bubble_east.value = \
-      ( s.num_free_east.value > 1 ) and ( ~s.enq_east_val.value )
-
-    s.bubble_west.value = \
-      ( s.num_free_west.value > 1 ) and ( ~s.enq_west_val.value )
+    s.bubble_west.value = s.num_free_west.value > 1
+    s.bubble_east.value = s.num_free_east.value > 1
 
     # reqs calculations
 
-    if   s.deq_val.value and ( s.route.value == 0 ) and s.bubble_west.value:
+    if   s.deq_val.value and ( s.routecomp.route.value == 0 ) and s.bubble_west.value:
       s.reqs.value = 0b001
-    elif s.deq_val.value and ( s.route.value == 1 ):
+    elif s.deq_val.value and ( s.routecomp.route.value == 1 ):
       s.reqs.value = 0b010
-    elif s.deq_val.value and ( s.route.value == 2 ) and s.bubble_east.value:
+    elif s.deq_val.value and ( s.routecomp.route.value == 2 ) and s.bubble_east.value:
       s.reqs.value = 0b100
     else:
       s.reqs.value = 0b000

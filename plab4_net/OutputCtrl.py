@@ -7,7 +7,7 @@ import pmlib
 
 from   pmlib.arbiters import RoundRobinArbiterEn
 
-class OutputControl (Model):
+class OutputCtrl (Model):
 
   def __init__( s, netmsg_params ):
 
@@ -28,14 +28,17 @@ class OutputControl (Model):
     connect( s.arb.reqs,   s.reqs    )
     connect( s.arb.grants, s.grants  )
 
+  @combinational
   def comb( s ):
 
     if   ( s.grants.value == 0b001 ):
       s.xbar_sel.value = 0
     elif ( s.grants.value == 0b010 ):
       s.xbar_sel.value = 1
-    else:
+    elif ( s.grants.value == 0b100 ):
       s.xbar_sel.value = 2
+    else:
+      s.xbar_sel.value = 0
 
     s.out_val.value = \
       ( s.grants.value & s.reqs.value ) != 0
