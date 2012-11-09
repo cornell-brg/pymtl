@@ -27,26 +27,26 @@ class RouterCtrl (Model):
     # Interface Ports
     #---------------------------------------------------------------------
 
-    # Port 0 - West Side
+    # Port 0 - Terminal
 
     s.dest0         = InPort  ( s.netmsg_params.srcdest_nbits )
     s.in0_deq_val   = InPort  ( 1 )
     s.in0_deq_rdy   = OutPort ( 1 )
     s.out0_val      = OutPort ( 1 )
     s.out0_rdy      = InPort  ( 1 )
-    s.num_free_west = InPort  ( buffer_nbits )
     s.xbar_sel0     = OutPort ( 2 )
 
-    # Port 1 - Terminal
+    # Port 1 - West Side
 
     s.dest1         = InPort  ( s.netmsg_params.srcdest_nbits )
     s.in1_deq_val   = InPort  ( 1 )
     s.in1_deq_rdy   = OutPort ( 1 )
     s.out1_val      = OutPort ( 1 )
     s.out1_rdy      = InPort  ( 1 )
+    s.num_free_west = InPort  ( buffer_nbits )
     s.xbar_sel1     = OutPort ( 2 )
 
-    # Port 1 - East Side
+    # Port 2 - East Side
 
     s.dest2         = InPort  ( s.netmsg_params.srcdest_nbits )
     s.in2_deq_val   = InPort  ( 1 )
@@ -78,25 +78,25 @@ class RouterCtrl (Model):
     # Static elaboration
     #---------------------------------------------------------------------
 
-    # InputCtrl - West
-
-    s.inctrl_west = m = InputCtrl( router_id, netmsg_params )
-    connect({
-      m.deq_val : s.in0_deq_val,
-      m.dest    : s.dest0,
-      m.deq_rdy : s.in0_deq_rdy,
-    })
-
     # InputCtrl - Terminal
 
     s.inctrl_term = m = InputTerminalCtrl( router_id, buffer_nbits,
                                            netmsg_params )
     connect({
-      m.deq_val       : s.in1_deq_val,
-      m.dest          : s.dest1,
+      m.deq_val       : s.in0_deq_val,
+      m.dest          : s.dest0,
       m.num_free_east : s.num_free_east,
       m.num_free_west : s.num_free_west,
-      m.deq_rdy       : s.in1_deq_rdy,
+      m.deq_rdy       : s.in0_deq_rdy,
+    })
+
+    # InputCtrl - West
+
+    s.inctrl_west = m = InputCtrl( router_id, netmsg_params )
+    connect({
+      m.deq_val : s.in1_deq_val,
+      m.dest    : s.dest1,
+      m.deq_rdy : s.in1_deq_rdy,
     })
 
     # InputCtrl - East
@@ -108,18 +108,18 @@ class RouterCtrl (Model):
       m.deq_rdy : s.in2_deq_rdy,
     })
 
-    # OutputCtrl - West
+    # OutputCtrl - Terminal
 
-    s.outctrl_west = m = OutputCtrl( netmsg_params )
+    s.outctrl_term = m = OutputCtrl( netmsg_params )
     connect({
       m.out_rdy  : s.out0_rdy,
       m.xbar_sel : s.xbar_sel0,
       m.out_val  : s.out0_val
     })
 
-    # OutputCtrl - Terminal
+    # OutputCtrl - West
 
-    s.outctrl_term = m = OutputCtrl( netmsg_params )
+    s.outctrl_west = m = OutputCtrl( netmsg_params )
     connect({
       m.out_rdy  : s.out1_rdy,
       m.xbar_sel : s.xbar_sel1,
@@ -137,28 +137,28 @@ class RouterCtrl (Model):
 
     # requests / grants connections
 
-    connect( s.outctrl_west.reqs[0], s.inctrl_west.reqs[0] )
-    connect( s.outctrl_west.reqs[1], s.inctrl_term.reqs[0] )
-    connect( s.outctrl_west.reqs[2], s.inctrl_east.reqs[0] )
+    connect( s.outctrl_term.reqs[0], s.inctrl_term.reqs[0] )
+    connect( s.outctrl_term.reqs[1], s.inctrl_west.reqs[0] )
+    connect( s.outctrl_term.reqs[2], s.inctrl_east.reqs[0] )
 
-    connect( s.outctrl_term.reqs[0], s.inctrl_west.reqs[1] )
-    connect( s.outctrl_term.reqs[1], s.inctrl_term.reqs[1] )
-    connect( s.outctrl_term.reqs[2], s.inctrl_east.reqs[1] )
+    connect( s.outctrl_west.reqs[0], s.inctrl_term.reqs[1] )
+    connect( s.outctrl_west.reqs[1], s.inctrl_west.reqs[1] )
+    connect( s.outctrl_west.reqs[2], s.inctrl_east.reqs[1] )
 
-    connect( s.outctrl_east.reqs[0],  s.inctrl_west.reqs[2] )
-    connect( s.outctrl_east.reqs[1],  s.inctrl_term.reqs[2] )
+    connect( s.outctrl_east.reqs[0],  s.inctrl_term.reqs[2] )
+    connect( s.outctrl_east.reqs[1],  s.inctrl_west.reqs[2] )
     connect( s.outctrl_east.reqs[2],  s.inctrl_east.reqs[2] )
 
-    connect( s.inctrl_west.grants[0], s.outctrl_west.grants[0] )
-    connect( s.inctrl_west.grants[1], s.outctrl_term.grants[0] )
-    connect( s.inctrl_west.grants[2], s.outctrl_east.grants[0] )
+    connect( s.inctrl_term.grants[0], s.outctrl_term.grants[0] )
+    connect( s.inctrl_term.grants[1], s.outctrl_west.grants[0] )
+    connect( s.inctrl_term.grants[2], s.outctrl_east.grants[0] )
 
-    connect( s.inctrl_term.grants[0], s.outctrl_west.grants[1] )
-    connect( s.inctrl_term.grants[1], s.outctrl_term.grants[1] )
-    connect( s.inctrl_term.grants[2], s.outctrl_east.grants[1] )
+    connect( s.inctrl_west.grants[0], s.outctrl_term.grants[1] )
+    connect( s.inctrl_west.grants[1], s.outctrl_west.grants[1] )
+    connect( s.inctrl_west.grants[2], s.outctrl_east.grants[1] )
 
-    connect( s.inctrl_east.grants[0], s.outctrl_west.grants[2] )
-    connect( s.inctrl_east.grants[1], s.outctrl_term.grants[2] )
+    connect( s.inctrl_east.grants[0], s.outctrl_term.grants[2] )
+    connect( s.inctrl_east.grants[1], s.outctrl_west.grants[2] )
     connect( s.inctrl_east.grants[2], s.outctrl_east.grants[2] )
 
 class RouterDpath (Model):
@@ -173,7 +173,7 @@ class RouterDpath (Model):
     # Interface Ports
     #---------------------------------------------------------------------
 
-    # Ports 0 - West Side
+    # Ports 0 - Terminal
 
     s.in0_enq_msg   = InPort  ( netmsg_params.nbits )
     s.in0_enq_val   = InPort  ( 1 )
@@ -182,12 +182,11 @@ class RouterDpath (Model):
     s.in0_dest      = OutPort ( netmsg_params.srcdest_nbits )
     s.in0_deq_val   = OutPort ( 1 )
     s.in0_deq_rdy   = InPort  ( 1 )
-    s.num_free_west = OutPort ( buffer_nbits )
 
     s.xbar_sel0     = InPort  ( 2 )
     s.out0_msg      = OutPort ( netmsg_params.nbits )
 
-    # Ports 1 - Terminal
+    # Ports 1 - West Side
 
     s.in1_enq_msg   = InPort  ( netmsg_params.nbits )
     s.in1_enq_val   = InPort  ( 1 )
@@ -196,6 +195,7 @@ class RouterDpath (Model):
     s.in1_dest      = OutPort ( netmsg_params.srcdest_nbits )
     s.in1_deq_val   = OutPort ( 1 )
     s.in1_deq_rdy   = InPort  ( 1 )
+    s.num_free_west = OutPort ( buffer_nbits )
 
     s.xbar_sel1     = InPort  ( 2 )
     s.out1_msg      = OutPort ( netmsg_params.nbits )

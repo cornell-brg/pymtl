@@ -118,18 +118,30 @@ def basic_msgs():
 
   mk_msg = netmsg_params.mk_msg
 
-  def net_msg( dest, src, seq_num, payload ):
+  def mk_net_msg( src_, sink, dest, src, seq_num, payload ):
     msg = mk_msg( dest, src, seq_num, payload )
-    src_msgs[src].append( msg )
-    sink_msgs[dest].append( msg )
+    src_msgs[src_].append( msg )
+    sink_msgs[sink].append( msg )
 
-         # dest src seq_num, payload
-  net_msg( 0,   0,  0,       0xaaaaaaaa )
-  net_msg( 1,   2,  0,       0xbbbbbbbb )
-  net_msg( 2,   1,  0,       0xcccccccc )
-  net_msg( 0,   0,  1,       0xdddddddd )
-  net_msg( 1,   2,  1,       0xeeeeeeee )
-  net_msg( 2,   1,  1,       0xffffffff )
+  # constants
+
+  term = 0
+  west = 1
+  east = 2
+
+  #           src_  sink  dest src seq_num, payload
+  mk_net_msg( west, west, 0,   0,  0,       0xaaaaaaaa )
+  mk_net_msg( east, term, 1,   2,  0,       0xbbbbbbbb )
+  mk_net_msg( term, east, 2,   1,  0,       0xcccccccc )
+  mk_net_msg( west, west, 0,   0,  1,       0xdddddddd )
+  mk_net_msg( east, term, 1,   2,  1,       0xeeeeeeee )
+  mk_net_msg( term, east, 2,   1,  1,       0xffffffff )
+  mk_net_msg( west, east, 2,   0,  2,       0x00001111 )
+  mk_net_msg( term, east, 2,   1,  2,       0x00002222 )
+  mk_net_msg( east, east, 2,   2,  2,       0x00003333 )
+  mk_net_msg( east, west, 0,   7,  3,       0x11110000 )
+  mk_net_msg( term, west, 0,   1,  3,       0x22220000 )
+  mk_net_msg( east, west, 0,   6,  3,       0x33330000 )
 
   return [ src_msgs, sink_msgs ]
 
@@ -139,5 +151,29 @@ def basic_msgs():
 
 def test_router_basic_delay0x0( dump_vcd ):
   run_net_test( dump_vcd, "RouterBasic_delay0x0.vcd", 0, 0,
+                netmsg_params, basic_msgs(), 1, 2 )
+
+#-------------------------------------------------------------------------
+# Router basic unit test with delay = 5 x 0, id = 1
+#-------------------------------------------------------------------------
+
+def test_router_basic_delay5x0( dump_vcd ):
+  run_net_test( dump_vcd, "RouterBasic_delay5x0.vcd", 5, 0,
+                netmsg_params, basic_msgs(), 1, 2 )
+
+#-------------------------------------------------------------------------
+# Router basic unit test with delay = 0 x 5, id = 1
+#-------------------------------------------------------------------------
+
+def test_router_basic_delay0x5( dump_vcd ):
+  run_net_test( dump_vcd, "RouterBasic_delay0x5.vcd", 0, 5,
+                netmsg_params, basic_msgs(), 1, 2 )
+
+#-------------------------------------------------------------------------
+# Router basic unit test with delay = 3 x 8, id = 1
+#-------------------------------------------------------------------------
+
+def test_router_basic_delay3x8( dump_vcd ):
+  run_net_test( dump_vcd, "RouterBasic_delay3x8.vcd", 3, 8,
                 netmsg_params, basic_msgs(), 1, 2 )
 

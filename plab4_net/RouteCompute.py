@@ -32,8 +32,8 @@ class RouteCompute (Model):
 
     # Route Constants
 
-    s.west = 0
-    s.term = 1
+    s.term = 0
+    s.west = 1
     s.east = 2
 
   @combinational
