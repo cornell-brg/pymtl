@@ -5,7 +5,6 @@
 from   pymtl import *
 import pmlib
 
-import pmlib.mem_msgs   as mem_msgs
 import pmlib.valrdy     as valrdy
 import pmlib.net_msgs   as net_msgs
 
@@ -21,13 +20,14 @@ from pmlib.TestNetSink import TestNetSink
 class TestHarness (Model):
 
   def __init__( s, src_msgs, sink_msgs, src_delay, sink_delay,
-                router_id, netmsg_params, num_entries ):
+                router_id, num_routers, num_messages, payload_nbits, num_entries ):
 
     # Instantiate Models
 
     s.src    = [ TestSource  ( netmsg_params.nbits, src_msgs[x], src_delay   )
                  for x in xrange( 3 ) ]
-    s.router = Router      ( router_id, netmsg_params, num_entries           )
+    s.router = Router ( router_id, num_routers, num_messages,
+                        payload_nbits, num_entries )
     s.sink   = [ TestNetSink ( netmsg_params.nbits, sink_msgs[x], sink_delay )
                  for x in xrange( 3 ) ]
 
@@ -53,10 +53,10 @@ class TestHarness (Model):
     connect( s.router.out2_val, s.sink[2].in_val )
     connect( s.router.out2_rdy, s.sink[2].in_rdy )
 
-  def done( self ):
+  def done( s ):
     done_flag = 1
     for i in xrange( 3 ):
-      done_flag &= self.src[i].done.value.uint and self.sink[i].done.value.uint
+      done_flag &= s.src[i].done.value.uint and s.sink[i].done.value.uint
     return done_flag
 
 #-------------------------------------------------------------------------
@@ -64,7 +64,8 @@ class TestHarness (Model):
 #-------------------------------------------------------------------------
 
 def run_net_test( dump_vcd, vcd_file_name, src_delay, sink_delay,
-                  netmsg_params, test_msgs, router_id, num_entries ):
+                 test_msgs, router_id, num_routers, num_messages,
+                 payload_nbits, num_entries ):
 
   # src/sink msgs
 
@@ -74,7 +75,8 @@ def run_net_test( dump_vcd, vcd_file_name, src_delay, sink_delay,
   # Instantiate and elaborate the model
 
   model = TestHarness( src_msgs, sink_msgs, src_delay, sink_delay,
-                       router_id, netmsg_params, num_entries )
+                       router_id, num_routers, num_messages,
+                       payload_nbits, num_entries )
   model.elaborate()
 
   # Create a simulator using the simulation tool
@@ -151,7 +153,7 @@ def basic_msgs():
 
 def test_router_basic_delay0x0( dump_vcd ):
   run_net_test( dump_vcd, "RouterBasic_delay0x0.vcd", 0, 0,
-                netmsg_params, basic_msgs(), 1, 2 )
+                basic_msgs(), 1, num_routers, num_messages, payload_nbits, 2 )
 
 #-------------------------------------------------------------------------
 # Router basic unit test with delay = 5 x 0, id = 1
@@ -159,7 +161,7 @@ def test_router_basic_delay0x0( dump_vcd ):
 
 def test_router_basic_delay5x0( dump_vcd ):
   run_net_test( dump_vcd, "RouterBasic_delay5x0.vcd", 5, 0,
-                netmsg_params, basic_msgs(), 1, 2 )
+                basic_msgs(), 1, num_routers, num_messages, payload_nbits, 2 )
 
 #-------------------------------------------------------------------------
 # Router basic unit test with delay = 0 x 5, id = 1
@@ -167,7 +169,7 @@ def test_router_basic_delay5x0( dump_vcd ):
 
 def test_router_basic_delay0x5( dump_vcd ):
   run_net_test( dump_vcd, "RouterBasic_delay0x5.vcd", 0, 5,
-                netmsg_params, basic_msgs(), 1, 2 )
+                basic_msgs(), 1, num_routers, num_messages, payload_nbits, 2 )
 
 #-------------------------------------------------------------------------
 # Router basic unit test with delay = 3 x 8, id = 1
@@ -175,5 +177,4 @@ def test_router_basic_delay0x5( dump_vcd ):
 
 def test_router_basic_delay3x8( dump_vcd ):
   run_net_test( dump_vcd, "RouterBasic_delay3x8.vcd", 3, 8,
-                netmsg_params, basic_msgs(), 1, 2 )
-
+                basic_msgs(), 1, num_routers, num_messages, payload_nbits, 2 )

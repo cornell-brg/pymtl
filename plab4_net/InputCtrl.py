@@ -9,7 +9,7 @@ from RouteCompute import RouteCompute
 
 class InputCtrl (Model):
 
-  def __init__( s, router_id, netmsg_params ):
+  def __init__( s, router_id, num_routers, netmsg_params ):
 
     # Local Constants
 
@@ -27,7 +27,7 @@ class InputCtrl (Model):
 
     # route computation
 
-    s.routecomp     = RouteCompute( router_id, netmsg_params )
+    s.routecomp     = RouteCompute( router_id, num_routers, netmsg_params )
     connect( s.routecomp.dest,  s.dest  )
 
   @combinational

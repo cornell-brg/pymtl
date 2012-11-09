@@ -11,14 +11,14 @@ import pmlib
 
 class RouteCompute (Model):
 
-  def __init__( s, router_id, netmsg_params ):
+  def __init__( s, router_id, num_routers, netmsg_params ):
 
     # Local Constants
 
     s.router_id     = router_id
     s.netmsg_params = netmsg_params
 
-    s.end_node      = 2**netmsg_params.srcdest_nbits - 1
+    s.end_node      = num_routers - 1
 
     # Interface Ports
 

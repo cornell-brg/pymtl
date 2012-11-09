@@ -9,7 +9,7 @@ from RouteCompute import RouteCompute
 
 class InputTerminalCtrl (Model):
 
-  def __init__( s, router_id, buffer_nbits, netmsg_params ):
+  def __init__( s, router_id, num_routers, buffer_nbits, netmsg_params ):
 
     # Local Constants
 
@@ -32,7 +32,7 @@ class InputTerminalCtrl (Model):
     s.bubble_east   = Wire    ( 1 )
     s.bubble_west   = Wire    ( 1 )
 
-    s.routecomp     = RouteCompute( router_id, netmsg_params )
+    s.routecomp     = RouteCompute( router_id, num_routers, netmsg_params )
     connect( s.routecomp.dest,  s.dest  )
 
   @combinational
@@ -45,11 +45,11 @@ class InputTerminalCtrl (Model):
 
     # reqs calculations
 
-    if   s.deq_val.value and ( s.routecomp.route.value == 0 ) and s.bubble_west.value:
+    if   s.deq_val.value and ( s.routecomp.route.value == 0 ):
       s.reqs.value = 0b001
-    elif s.deq_val.value and ( s.routecomp.route.value == 1 ):
+    elif s.deq_val.value and ( s.routecomp.route.value == 1 ) and s.bubble_east.value:
       s.reqs.value = 0b010
-    elif s.deq_val.value and ( s.routecomp.route.value == 2 ) and s.bubble_east.value:
+    elif s.deq_val.value and ( s.routecomp.route.value == 2 ) and s.bubble_west.value:
       s.reqs.value = 0b100
     else:
       s.reqs.value = 0b000

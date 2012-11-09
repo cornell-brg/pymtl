@@ -7,6 +7,7 @@ import pmlib
 
 from math import ceil, log
 
+from pmlib.net_msgs    import NetMsgParams
 from pmlib.queues      import NormalQueue
 from InputTerminalCtrl import InputTerminalCtrl
 from InputCtrl         import InputCtrl
@@ -15,7 +16,7 @@ from Crossbar          import Crossbar
 
 class RouterCtrl (Model):
 
-  def __init__( s, router_id, netmsg_params, num_entries ):
+  def __init__( s, router_id, num_routers,  netmsg_params, num_entries ):
 
     # Local Parameters
 
@@ -80,7 +81,7 @@ class RouterCtrl (Model):
 
     # InputCtrl - Terminal
 
-    s.inctrl_term = m = InputTerminalCtrl( router_id, buffer_nbits,
+    s.inctrl_term = m = InputTerminalCtrl( router_id, num_routers, buffer_nbits,
                                            netmsg_params )
     connect({
       m.deq_val       : s.in0_deq_val,
@@ -92,7 +93,7 @@ class RouterCtrl (Model):
 
     # InputCtrl - West
 
-    s.inctrl_west = m = InputCtrl( router_id, netmsg_params )
+    s.inctrl_west = m = InputCtrl( router_id, num_routers, netmsg_params )
     connect({
       m.deq_val : s.in1_deq_val,
       m.dest    : s.dest1,
@@ -101,7 +102,7 @@ class RouterCtrl (Model):
 
     # InputCtrl - East
 
-    s.inctrl_east = m = InputCtrl( router_id, netmsg_params )
+    s.inctrl_east = m = InputCtrl( router_id, num_routers, netmsg_params )
     connect({
       m.deq_val : s.in2_deq_val,
       m.dest    : s.dest2,
@@ -226,8 +227,7 @@ class RouterDpath (Model):
       m.enq_val          : s.in0_enq_val,
       m.enq_rdy          : s.in0_enq_rdy,
       m.deq_val          : s.in0_deq_val,
-      m.deq_rdy          : s.in0_deq_rdy,
-      m.num_free_entries : s.num_free_west
+      m.deq_rdy          : s.in0_deq_rdy
     })
 
     connect( s.in0_queue.deq_bits[ netmsg_params.dest_slice ], s.in0_dest )
@@ -239,6 +239,7 @@ class RouterDpath (Model):
       m.enq_rdy          : s.in1_enq_rdy,
       m.deq_val          : s.in1_deq_val,
       m.deq_rdy          : s.in1_deq_rdy,
+      m.num_free_entries : s.num_free_west
     })
 
     connect( s.in1_queue.deq_bits[ netmsg_params.dest_slice ], s.in1_dest )
@@ -272,24 +273,24 @@ class RouterDpath (Model):
 
 class Router (Model):
 
-  def __init__( s, router_id, netmsg_params, num_entries ):
+  def __init__( s, router_id, num_routers, num_messages, payload_nbits, num_entries ):
 
     # Local Parameters
 
-    s.netmsg_params = netmsg_params
+    s.netmsg_params = NetMsgParams( num_routers, num_messages, payload_nbits )
     s.router_id     = router_id
 
     #---------------------------------------------------------------------
     # Interface Ports
     #---------------------------------------------------------------------
 
-    # Input Port 0 - West Side
+    # Input Port 0 - Terminal
 
     s.in0_msg  = InPort  ( s.netmsg_params.nbits )
     s.in0_val  = InPort  ( 1 )
     s.in0_rdy  = OutPort ( 1 )
 
-    # Input Port 1 - Terminal
+    # Input Port 1 - West Side
 
     s.in1_msg  = InPort  ( s.netmsg_params.nbits )
     s.in1_val  = InPort  ( 1 )
@@ -301,19 +302,19 @@ class Router (Model):
     s.in2_val  = InPort  ( 1 )
     s.in2_rdy  = OutPort ( 1 )
 
-    # Output Port 0 - West Side
+    # Output Port 0 - Terminal
 
     s.out0_msg = OutPort ( s.netmsg_params.nbits )
     s.out0_val = OutPort ( 1 )
     s.out0_rdy = InPort  ( 1 )
 
-    # Output Port 1 - Terminal
+    # Output Port 1 - West Side
 
     s.out1_msg = OutPort ( s.netmsg_params.nbits )
     s.out1_val = OutPort ( 1 )
     s.out1_rdy = InPort  ( 1 )
 
-    # Output Port 2 - Terminal
+    # Output Port 2 - East Side
 
     s.out2_msg = OutPort ( s.netmsg_params.nbits )
     s.out2_val = OutPort ( 1 )
@@ -323,7 +324,7 @@ class Router (Model):
     # Static elaboration
     #---------------------------------------------------------------------
 
-    s.ctrl  = RouterCtrl  ( s.router_id, s.netmsg_params, num_entries )
+    s.ctrl  = RouterCtrl  ( s.router_id, num_routers, s.netmsg_params, num_entries )
     s.dpath = RouterDpath ( s.netmsg_params, num_entries )
 
     # ctrl unit connections
@@ -363,9 +364,9 @@ class Router (Model):
 
     connect( s.ctrl.dest0,         s.dpath.in0_dest      )
     connect( s.ctrl.in0_deq_val,   s.dpath.in0_deq_val   )
-    connect( s.ctrl.num_free_west, s.dpath.num_free_west )
     connect( s.ctrl.dest1,         s.dpath.in1_dest      )
     connect( s.ctrl.in1_deq_val,   s.dpath.in1_deq_val   )
+    connect( s.ctrl.num_free_west, s.dpath.num_free_west )
     connect( s.ctrl.dest2,         s.dpath.in2_dest      )
     connect( s.ctrl.in2_deq_val,   s.dpath.in2_deq_val   )
     connect( s.ctrl.num_free_east, s.dpath.num_free_east )
