@@ -27,6 +27,8 @@ class InputTerminalCtrl (Model):
     s.deq_rdy       = OutPort ( 1 )
     s.reqs          = OutPort ( 3 )
 
+#--- gen-harness : begin  cut ---------------------------------------------
+
     # Temporary Wires
 
     s.bubble_east   = Wire    ( 1 )
@@ -56,3 +58,5 @@ class InputTerminalCtrl (Model):
 
     s.deq_rdy.value = \
      ( ( s.grants.value & s.reqs.value ) != 0 )
+
+#--- gen-harness : end cut ---------------------------------------------

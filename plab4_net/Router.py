@@ -75,6 +75,8 @@ class RouterCtrl (Model):
     s.outgrants1    = Wire ( 3 )
     s.outgrants2    = Wire ( 3 )
 
+#--- gen-harness : begin cut ---------------------------------------------
+
     #---------------------------------------------------------------------
     # Static elaboration
     #---------------------------------------------------------------------
@@ -162,6 +164,8 @@ class RouterCtrl (Model):
     connect( s.inctrl_east.grants[1], s.outctrl_west.grants[2] )
     connect( s.inctrl_east.grants[2], s.outctrl_east.grants[2] )
 
+#--- gen-harness : end cut ---------------------------------------------
+
 class RouterDpath (Model):
 
   def __init__( s, netmsg_params, num_entries ):
@@ -214,6 +218,8 @@ class RouterDpath (Model):
 
     s.xbar_sel2     = InPort  ( 2 )
     s.out2_msg      = OutPort ( netmsg_params.nbits )
+
+#--- gen-harness : begin cut ---------------------------------------------
 
     #---------------------------------------------------------------------
     # Static elaboration
@@ -271,6 +277,8 @@ class RouterDpath (Model):
       m.out[2] : s.out2_msg
     })
 
+#--- gen-harness : end cut ---------------------------------------------
+
 class Router (Model):
 
   def __init__( s, router_id, num_routers, num_messages, payload_nbits, num_entries ):
@@ -327,6 +335,8 @@ class Router (Model):
     s.ctrl  = RouterCtrl  ( s.router_id, num_routers, s.netmsg_params, num_entries )
     s.dpath = RouterDpath ( s.netmsg_params, num_entries )
 
+#--- gen-harness : begin  cut ---------------------------------------------
+
     # ctrl unit connections
 
     connect( s.ctrl.out0_val, s.out0_val )
@@ -370,3 +380,7 @@ class Router (Model):
     connect( s.ctrl.dest2,         s.dpath.in2_dest      )
     connect( s.ctrl.in2_deq_val,   s.dpath.in2_deq_val   )
     connect( s.ctrl.num_free_east, s.dpath.num_free_east )
+
+#--- gen-harness : end  cut ---------------------------------------------
+
+    # CONNECT CONTROL AND DATAPATH UNITS HERE

@@ -25,6 +25,8 @@ class RouteCompute (Model):
     s.dest          = InPort  ( netmsg_params.srcdest_nbits )
     s.route         = OutPort ( netmsg_params.srcdest_nbits )
 
+#--- gen-harness : begin cut ---------------------------------------------
+
     # Temporary Wires
 
     s.dist_east     = Wire    ( netmsg_params.srcdest_nbits )
@@ -59,3 +61,5 @@ class RouteCompute (Model):
       s.route.value = s.east
     else:
       s.route.value = s.west
+
+#--- gen-harness : end cut ---------------------------------------------

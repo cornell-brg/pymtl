@@ -15,6 +15,8 @@ class Ring (Model):
 
   def __init__( s, num_routers, num_messages, payload_nbits, num_entries ):
 
+#--- gen-harness : begin  cut ---------------------------------------------
+
     # Local Parameters
 
     netmsg_params = NetMsgParams( num_routers, num_messages, payload_nbits )
@@ -92,3 +94,5 @@ class Ring (Model):
       connect( s.routers[i].out2_msg, s.east_channels[i].enq_bits )
       connect( s.routers[i].out2_val, s.east_channels[i].enq_val  )
       connect( s.routers[i].out2_rdy, s.east_channels[i].enq_rdy  )
+
+#--- gen-harness : end cut ---------------------------------------------

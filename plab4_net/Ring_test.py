@@ -200,6 +200,7 @@ def deadlock_east_msgs():
   #           dest src seq_num, payload
   # ADD YOUR TEST CASES HERE
 
+#--- gen-harness : begin  cut ---------------------------------------------
   # Permutation Traffic - Sending East by 3
   #           dest src seq_num, payload
   mk_net_msg( 3,   0,  1,       0xaaaaaaaa )
@@ -250,6 +251,7 @@ def deadlock_east_msgs():
   mk_net_msg( 0,   5,  6,       0xffffffff )
   mk_net_msg( 1,   6,  6,       0x11111111 )
   mk_net_msg( 2,   7,  6,       0x22222222 )
+#--- gen-harness : end cut ---------------------------------------------
 
   return [ src_msgs, sink_msgs ]
 

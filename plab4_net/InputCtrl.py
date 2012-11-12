@@ -25,6 +25,8 @@ class InputCtrl (Model):
     s.deq_rdy       = OutPort ( 1 )
     s.reqs          = OutPort ( 3 )
 
+#--- gen-harness : begin  cut ---------------------------------------------
+
     # route computation
 
     s.routecomp     = RouteCompute( router_id, num_routers, netmsg_params )
@@ -46,3 +48,5 @@ class InputCtrl (Model):
 
     s.deq_rdy.value = \
      ( ( s.grants.value & s.reqs.value ) != 0 )
+
+#--- gen-harness : end cut ---------------------------------------------

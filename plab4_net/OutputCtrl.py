@@ -20,6 +20,8 @@ class OutputCtrl (Model):
     s.xbar_sel = OutPort ( 2 )
     s.out_val  = OutPort ( 1 )
 
+#--- gen-harness : begin cut ---------------------------------------------
+
     # Temp Wires / Model Instantiations
 
     s.arb      = RoundRobinArbiterEn( 3 )
@@ -42,3 +44,5 @@ class OutputCtrl (Model):
 
     s.out_val.value = \
       ( s.grants.value & s.reqs.value ) != 0
+
+#--- gen-harness : end cut ---------------------------------------------

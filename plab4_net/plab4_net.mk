@@ -23,3 +23,13 @@ plab4_net_prog_srcs = \
 #-------------------------------------------------------------------------
 # Rules to generate harness
 #-------------------------------------------------------------------------
+
+plab4-net-harness :
+	$(scripts_dir)/gen-harness --verbose \
+    ece4750-lab4-net \
+    $(src_dir) \
+    $(src_dir)/plab4_net/plab4-net-gen-harness-cfg
+
+.PHONY: plab4-net-harness
+
+plab4_net_junk += ece4750-lab4-net ece4750-lab4-net.tar.gz
