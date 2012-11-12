@@ -104,7 +104,7 @@ payload_nbits = 32
 
 netmsg_params = NetMsgParams( num_routers, num_messages, payload_nbits )
 
-def basic_msgs():
+def terminal_msgs():
 
   src_msgs  = [ [] for x in xrange( num_routers ) ]
   sink_msgs = [ [] for x in xrange( num_routers ) ]
@@ -118,7 +118,32 @@ def basic_msgs():
     src_msgs[src].append( msg )
     sink_msgs[dest].append( msg )
 
-  # Nearest Neighbor - Sending East
+  #           dest src seq_num, payload
+  mk_net_msg( 0,   0,  0,       0xaaaaaaaa )
+  mk_net_msg( 1,   1,  0,       0xbbbbbbbb )
+  mk_net_msg( 2,   2,  0,       0xcccccccc )
+  mk_net_msg( 3,   3,  0,       0xdddddddd )
+  mk_net_msg( 4,   4,  0,       0xeeeeeeee )
+  mk_net_msg( 5,   5,  0,       0xffffffff )
+  mk_net_msg( 6,   6,  0,       0x11111111 )
+  mk_net_msg( 7,   7,  0,       0x22222222 )
+
+  return [ src_msgs, sink_msgs ]
+
+def east_msgs():
+
+  src_msgs  = [ [] for x in xrange( num_routers ) ]
+  sink_msgs = [ [] for x in xrange( num_routers ) ]
+
+  # Syntax helpers
+
+  mk_msg = netmsg_params.mk_msg
+
+  def mk_net_msg( dest, src, seq_num, payload ):
+    msg = mk_msg( dest, src, seq_num, payload )
+    src_msgs[src].append( msg )
+    sink_msgs[dest].append( msg )
+
   #           dest src seq_num, payload
   mk_net_msg( 1,   0,  0,       0xaaaaaaaa )
   mk_net_msg( 2,   1,  0,       0xbbbbbbbb )
@@ -128,6 +153,52 @@ def basic_msgs():
   mk_net_msg( 6,   5,  0,       0xffffffff )
   mk_net_msg( 7,   6,  0,       0x11111111 )
   mk_net_msg( 0,   7,  0,       0x22222222 )
+
+  return [ src_msgs, sink_msgs ]
+
+def west_msgs():
+
+  src_msgs  = [ [] for x in xrange( num_routers ) ]
+  sink_msgs = [ [] for x in xrange( num_routers ) ]
+
+  # Syntax helpers
+
+  mk_msg = netmsg_params.mk_msg
+
+  def mk_net_msg( dest, src, seq_num, payload ):
+    msg = mk_msg( dest, src, seq_num, payload )
+    src_msgs[src].append( msg )
+    sink_msgs[dest].append( msg )
+
+  #           dest src seq_num, payload
+  mk_net_msg( 0,   1,  0,       0xaaaaaaaa )
+  mk_net_msg( 1,   2,  0,       0xbbbbbbbb )
+  mk_net_msg( 2,   3,  0,       0xcccccccc )
+  mk_net_msg( 3,   4,  0,       0xdddddddd )
+  mk_net_msg( 4,   5,  0,       0xeeeeeeee )
+  mk_net_msg( 5,   6,  0,       0xffffffff )
+  mk_net_msg( 6,   7,  0,       0x11111111 )
+  mk_net_msg( 7,   0,  0,       0x22222222 )
+
+  return [ src_msgs, sink_msgs ]
+
+
+def deadlock_east_msgs():
+
+  src_msgs  = [ [] for x in xrange( num_routers ) ]
+  sink_msgs = [ [] for x in xrange( num_routers ) ]
+
+  # Syntax helpers
+
+  mk_msg = netmsg_params.mk_msg
+
+  def mk_net_msg( dest, src, seq_num, payload ):
+    msg = mk_msg( dest, src, seq_num, payload )
+    src_msgs[src].append( msg )
+    sink_msgs[dest].append( msg )
+
+  #           dest src seq_num, payload
+  # ADD YOUR TEST CASES HERE
 
   # Permutation Traffic - Sending East by 3
   #           dest src seq_num, payload
@@ -182,34 +253,152 @@ def basic_msgs():
 
   return [ src_msgs, sink_msgs ]
 
+def deadlock_west_msgs():
+
+  src_msgs  = [ [] for x in xrange( num_routers ) ]
+  sink_msgs = [ [] for x in xrange( num_routers ) ]
+
+  # Syntax helpers
+
+  mk_msg = netmsg_params.mk_msg
+
+  def mk_net_msg( dest, src, seq_num, payload ):
+    msg = mk_msg( dest, src, seq_num, payload )
+    src_msgs[src].append( msg )
+    sink_msgs[dest].append( msg )
+
+  #           dest src seq_num, payload
+  # ADD YOUR TEST CASES HERE
+
+  return [ src_msgs, sink_msgs ]
+
+def adaptive_non_minimal_msgs():
+
+  src_msgs  = [ [] for x in xrange( num_routers ) ]
+  sink_msgs = [ [] for x in xrange( num_routers ) ]
+
+  # Syntax helpers
+
+  mk_msg = netmsg_params.mk_msg
+
+  def mk_net_msg( dest, src, seq_num, payload ):
+    msg = mk_msg( dest, src, seq_num, payload )
+    src_msgs[src].append( msg )
+    sink_msgs[dest].append( msg )
+
+  #           dest src seq_num, payload
+  # ADD YOUR TEST CASES HERE
+
+  return [ src_msgs, sink_msgs ]
+
 #-------------------------------------------------------------------------
-# Ring basic unit test with delay = 0 x 0
+# Ring unit tests with delay = 0 x 0
 #-------------------------------------------------------------------------
 
-def test_ring_basic_delay0x0( dump_vcd ):
-  run_net_test( dump_vcd, "RingBasic_delay0x0.vcd", 0, 0,
-                basic_msgs(), num_routers, num_messages, payload_nbits, 2 )
+def test_ring_terminal_delay0x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_terminal_delay0x0.vcd", 0, 0,
+                terminal_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_east_delay0x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_east_delay0x0.vcd", 0, 0,
+                east_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_west_delay0x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_west_delay0x0.vcd", 0, 0,
+                west_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_deadlock_east_delay0x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_deadlock_east_delay0x0.vcd", 0, 0,
+                deadlock_east_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_deadlock_west_delay0x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_deadlock_west_delay0x0.vcd", 0, 0,
+                deadlock_west_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_adaptive_delay0x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_adaptive_delay0x0.vcd", 0, 0,
+                adaptive_non_minimal_msgs(), num_routers, num_messages, payload_nbits, 2 )
 
 #-------------------------------------------------------------------------
-# Ring basic unit test with delay = 5 x 0
+# Ring unit tests with delay = 5 x 0
 #-------------------------------------------------------------------------
 
-def test_ring_basic_delay5x0( dump_vcd ):
-  run_net_test( dump_vcd, "RingBasic_delay5x0.vcd", 5, 0,
-                basic_msgs(), num_routers, num_messages, payload_nbits, 2 )
+def test_ring_terminal_delay5x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_terminal_delay5x0.vcd", 5, 0,
+                terminal_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_east_delay5x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_east_delay5x0.vcd", 5, 0,
+                east_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_west_delay5x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_west_delay5x0.vcd", 5, 0,
+                west_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_deadlock_east_delay5x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_deadlock_east_delay5x0.vcd", 5, 0,
+                deadlock_east_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_deadlock_west_delay5x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_deadlock_west_delay5x0.vcd", 5, 0,
+                deadlock_west_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_adaptive_delay5x0( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_adaptive_delay5x0.vcd", 5, 0,
+                adaptive_non_minimal_msgs(), num_routers, num_messages, payload_nbits, 2 )
 
 #-------------------------------------------------------------------------
-# Ring basic unit test with delay = 0 x 5
+# Ring unit tests with delay = 0 x 5
 #-------------------------------------------------------------------------
 
-def test_ring_basic_delay0x5( dump_vcd ):
-  run_net_test( dump_vcd, "RingBasic_delay0x5.vcd", 0, 5,
-                basic_msgs(), num_routers, num_messages, payload_nbits, 2 )
+def test_ring_terminal_delay0x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_terminal_delay0x5.vcd", 0, 5,
+                terminal_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_east_delay0x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_east_delay0x5.vcd", 0, 5,
+                east_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_west_delay0x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_west_delay0x5.vcd", 0, 5,
+                west_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_deadlock_east_delay0x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_deadlock_east_delay0x5.vcd", 0, 5,
+                deadlock_east_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_deadlock_west_delay0x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_deadlock_west_delay0x5.vcd", 0, 5,
+                deadlock_west_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_adaptive_delay0x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_adaptive_delay0x5.vcd", 0, 5,
+                adaptive_non_minimal_msgs(), num_routers, num_messages, payload_nbits, 2 )
 
 #-------------------------------------------------------------------------
-# Ring basic unit test with delay = 8 x 5
+# Ring unit tests with delay = 8 x 5
 #-------------------------------------------------------------------------
 
-def test_ring_basic_delay8x5( dump_vcd ):
-  run_net_test( dump_vcd, "RingBasic_delay8x5.vcd", 8, 5,
-                basic_msgs(), num_routers, num_messages, payload_nbits, 2 )
+def test_ring_terminal_delay8x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_terminal_delay8x5.vcd", 8, 5,
+                terminal_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_east_delay8x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_east_delay8x5.vcd", 8, 5,
+                east_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_west_delay8x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_west_delay8x5.vcd", 8, 5,
+                west_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_deadlock_east_delay8x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_deadlock_east_delay8x5.vcd", 8, 5,
+                deadlock_east_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_deadlock_west_delay8x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_deadlock_west_delay8x5.vcd", 8, 5,
+                deadlock_west_msgs(), num_routers, num_messages, payload_nbits, 2 )
+
+def test_ring_adaptive_delay8x5( dump_vcd ):
+  run_net_test( dump_vcd, "Ring_adaptive_delay8x5.vcd", 8, 5,
+                adaptive_non_minimal_msgs(), num_routers, num_messages, payload_nbits, 2 )
