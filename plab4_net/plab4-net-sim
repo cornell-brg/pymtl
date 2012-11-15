@@ -1,0 +1,124 @@
+#!/usr/bin/env pypy
+#=========================================================================
+# plab4-net-sim [options]
+#=========================================================================
+
+import argparse
+import sys
+import re
+
+import random
+from   random import randint
+
+from   pymtl import *
+import pmlib
+
+# Fix the random seed so results are reproducible
+random.seed(0xdeadbeef)
+
+from Ring import Ring
+from pmlib.net_msgs import NetMsgParams
+
+def simulate( injection_rate ):
+
+  # Local Constants
+
+  num_routers   = 8
+  num_messages  = 65536
+  payload_nbits = 16
+  num_entries   = 4
+
+  num_warmup_cycles   = 2048
+  num_measure_packets = 64
+  invalid_timestamp   = 0 
+
+  netmsg_params= NetMsgParams( num_routers, num_messages, payload_nbits )
+
+  # Syntax helpers
+
+  def mk_net_msg( dest, src, seq_num, payload ):
+    return netmsg_params.mk_msg( dest, src, seq_num, payload )
+
+  # Instantiate and elaborate a ring network 
+
+  model = Ring( num_routers, num_messages, payload_nbits, num_entries )
+  model.elaborate() 
+
+  src = [ [] for x in xrange( num_routers ) ]
+
+  # Create a simulator using the simulation tool
+
+  sim = SimulationTool( model )
+
+  # Reset the simulator
+
+  sim.reset()
+
+  # Run the simulation
+
+  packets_generated = 0
+  packets_received  = 0
+  total_latency     = 0
+
+  sim_done = False
+
+  for i in xrange( num_routers ):
+    model.out_rdy[i].value = 1
+
+  while not sim_done:
+    for i in xrange( num_routers ):
+
+      # Generate packet
+      if ( randint( 0, 100 ) < injection_rate ):
+ 
+        # traffic pattern based dest selection
+
+        dest = randint( 0, num_routers-1 )        
+
+        if (    ( sim.num_cycles  > num_warmup_cycles   )
+            and ( packets_generated < num_measure_packets ) ):
+        
+          src[i].append( mk_net_msg( dest, i, 
+                                     0, sim.num_cycles ) )
+          packets_generated += 1
+        
+        else:
+          src[i].append( mk_net_msg( dest, i, 
+                                     0, invalid_timestamp ) )
+      
+      # Inject from source queue
+      if ( len( src[i] ) > 0 ):
+        model.in_msg[i].value = src[i][0]
+        model.in_val[i].value = 1
+      else: 
+        model.in_val[i].value = 0
+
+      # Receive a packet
+      if ( model.out_val[i].value == 1 ):
+        timestamp = \
+          model.out_msg[i].value[ netmsg_params.payload_slice ]
+          
+        if ( timestamp != invalid_timestamp ):
+          total_latency += ( sim.num_cycles - timestamp.uint )
+          packets_received += 1
+
+      # Check if finished
+      if ( packets_received >= num_measure_packets ):
+        average_latency = total_latency / packets_received
+        sim_done = True
+
+      # Pop the source queue
+  
+      if ( model.in_rdy[i].value == 1 ) and ( len( src[i] ) > 0 ):
+        src[i].pop(0)
+
+      if len( src[i] ) > 128:
+        print "EXCEEDING CAPACITY"
+        return 0
+    sim.cycle()
+    #sim.print_line_trace() 
+    
+  return average_latency
+
+for i in xrange( 5, 100, 5 ):
+  print( simulate( i ) )
