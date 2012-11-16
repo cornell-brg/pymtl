@@ -491,7 +491,7 @@ def test_ring_nearest_neighbor_east_delay0x0( dump_vcd ):
 def test_ring_nearest_neighbor_west_delay0x0( dump_vcd ):
   run_net_test( dump_vcd, "Ring_nearest_neighbor_west_delay0x0.vcd", 0, 0,
                 nearest_neighbor_west_msgs(8), num_routers,
-                num_messages, payload_nbits, 2 )
+                num_messages, payload_nbits, num_entries )
 
 def test_ring_hotspot_delay0x0( dump_vcd ):
   run_net_test( dump_vcd, "Ring_hotspot_delay0x0.vcd", 0, 0,
@@ -555,7 +555,7 @@ def test_ring_nearest_neighbor_east_delay5x0( dump_vcd ):
 def test_ring_nearest_neighbor_west_delay5x0( dump_vcd ):
   run_net_test( dump_vcd, "Ring_nearest_neighbor_west_delay5x0.vcd", 5, 0,
                 nearest_neighbor_west_msgs(8), num_routers,
-                num_messages, payload_nbits, 2 )
+                num_messages, payload_nbits, num_entries )
 
 def test_ring_hotspot_delay5x0( dump_vcd ):
   run_net_test( dump_vcd, "Ring_hotspot_delay5x0.vcd", 5, 0,
@@ -619,7 +619,7 @@ def test_ring_nearest_neighbor_east_delay0x5( dump_vcd ):
 def test_ring_nearest_neighbor_west_delay0x5( dump_vcd ):
   run_net_test( dump_vcd, "Ring_nearest_neighbor_west_delay0x5.vcd", 0, 5,
                 nearest_neighbor_west_msgs(8), num_routers,
-                num_messages, payload_nbits, 2 )
+                num_messages, payload_nbits, num_entries )
 
 def test_ring_hotspot_delay0x5( dump_vcd ):
   run_net_test( dump_vcd, "Ring_hotspot_delay0x5.vcd", 0, 5,
@@ -683,7 +683,7 @@ def test_ring_nearest_neighbor_east_delay8x5( dump_vcd ):
 def test_ring_nearest_neighbor_west_delay8x5( dump_vcd ):
   run_net_test( dump_vcd, "Ring_nearest_neighbor_west_delay8x5.vcd", 8, 5,
                 nearest_neighbor_west_msgs(8), num_routers,
-                num_messages, payload_nbits, 2 )
+                num_messages, payload_nbits, num_entries )
 
 def test_ring_hotspot_delay8x5( dump_vcd ):
   run_net_test( dump_vcd, "Ring_hotspot_delay8x5.vcd", 8, 5,

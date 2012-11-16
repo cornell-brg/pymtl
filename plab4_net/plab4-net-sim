@@ -30,22 +30,22 @@ def simulate( injection_rate ):
 
   # Local Constants
 
-  NUM_ROUTERS         = 4
-  NUM_MESSAGES        = 128
+  NUM_ROUTERS         = 8
+  NUM_MESSAGES        = 32
   PAYLOAD_NBITS       = 16
   NUM_ENTRIES         = 4
 
-  NUM_WARMUP_CYCLES   = 2000
-  NUM_MEASURE_PACKETS = 32
+  NUM_WARMUP_CYCLES   = 1000
+  NUM_MEASURE_PACKETS = 10
   INVALID_TIMESTAMP   = 0 
 
   # Simulation Variables 
 
   average_latency     = 0
-  drain_cycles        = 0
   packets_generated   = 0
   packets_received    = 0
   total_latency       = 0
+  drain_cycles        = 0
   sim_done            = False
 
   # Network Parameters
@@ -88,11 +88,10 @@ def simulate( injection_rate ):
 
         # traffic pattern based dest selection
 
-        dest = randint( 0, NUM_ROUTERS-1 )
+        dest = ( i + 4 ) % 8
 
         if (    ( sim.num_cycles  > NUM_WARMUP_CYCLES   )
             and ( packets_generated < NUM_MEASURE_PACKETS ) ):
-        
           src[i].append( mk_net_msg( dest, i, 
                                      0, sim.num_cycles ) )
           packets_generated += 1
@@ -100,11 +99,6 @@ def simulate( injection_rate ):
           src[i].append( mk_net_msg( dest, i, 
                                      0, INVALID_TIMESTAMP ) )
       
-      if ( packets_generated >= NUM_MEASURE_PACKETS ):
-        #drain_cycles += 1
-        if ( packets_received >= 1 ):
-          average_latency = total_latency / float( packets_received )
-
       # Inject from source queue
 
       if ( len( src[i] ) > 0 ):
@@ -120,14 +114,13 @@ def simulate( injection_rate ):
           model.out_msg[i].value[ netmsg_params.payload_slice ]
           
         if ( timestamp != INVALID_TIMESTAMP ):
-          total_latency += ( sim.num_cycles - timestamp.uint )
+          total_latency    += ( sim.num_cycles - timestamp.uint )
           packets_received += 1
 
       # Check if finished
 
-      if ( average_latency >= 50 ):
-        if ( packets_received >= 1 ):
-          average_latency = total_latency / float( packets_received )
+      if ( packets_received == NUM_MEASURE_PACKETS ):
+        average_latency = total_latency / float( packets_received )
         sim_done = True
         break
 
@@ -139,7 +132,7 @@ def simulate( injection_rate ):
     sim.cycle()
     #sim.print_line_trace() 
    
-  return average_latency
+  return average_latency, packets_received, sim.num_cycles
 
-for i in xrange( 10, 90, 10 ):
-  print simulate( i )
+for i in xrange( 5, 70, 5 ):
+  print i,simulate( i )
