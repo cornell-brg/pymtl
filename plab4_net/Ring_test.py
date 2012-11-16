@@ -5,6 +5,7 @@
 from   pymtl import *
 import pmlib
 import random
+import pytest
 
 import pmlib.valrdy     as valrdy
 
@@ -473,11 +474,13 @@ def test_ring_deadlock_east_delay0x0( dump_vcd ):
                 deadlock_east_msgs(), num_routers, num_messages,
                 payload_nbits, num_entries )
 
+@pytest.mark.xfail
 def test_ring_deadlock_west_delay0x0( dump_vcd ):
   run_net_test( dump_vcd, "Ring_deadlock_west_delay0x0.vcd", 0, 0,
                 deadlock_west_msgs(), num_routers, num_messages,
                 payload_nbits, num_entries )
 
+@pytest.mark.xfail
 def test_ring_adaptive_delay0x0( dump_vcd ):
   run_net_test( dump_vcd, "Ring_adaptive_delay0x0.vcd", 0, 0,
                 adaptive_non_minimal_msgs(), num_routers, num_messages,
@@ -537,11 +540,13 @@ def test_ring_deadlock_east_delay5x0( dump_vcd ):
                 deadlock_east_msgs(), num_routers, num_messages,
                 payload_nbits, num_entries )
 
+@pytest.mark.xfail
 def test_ring_deadlock_west_delay5x0( dump_vcd ):
   run_net_test( dump_vcd, "Ring_deadlock_west_delay5x0.vcd", 5, 0,
                 deadlock_west_msgs(), num_routers, num_messages,
                 payload_nbits, num_entries )
 
+@pytest.mark.xfail
 def test_ring_adaptive_delay5x0( dump_vcd ):
   run_net_test( dump_vcd, "Ring_adaptive_delay5x0.vcd", 5, 0,
                 adaptive_non_minimal_msgs(), num_routers, num_messages,
@@ -601,11 +606,13 @@ def test_ring_deadlock_east_delay0x5( dump_vcd ):
                 deadlock_east_msgs(), num_routers, num_messages,
                 payload_nbits, num_entries )
 
+@pytest.mark.xfail
 def test_ring_deadlock_west_delay0x5( dump_vcd ):
   run_net_test( dump_vcd, "Ring_deadlock_west_delay0x5.vcd", 0, 5,
                 deadlock_west_msgs(), num_routers, num_messages,
                 payload_nbits, num_entries )
 
+@pytest.mark.xfail
 def test_ring_adaptive_delay0x5( dump_vcd ):
   run_net_test( dump_vcd, "Ring_adaptive_delay0x5.vcd", 0, 5,
                 adaptive_non_minimal_msgs(), num_routers, num_messages,
@@ -665,11 +672,13 @@ def test_ring_deadlock_east_delay8x5( dump_vcd ):
                 deadlock_east_msgs(), num_routers, num_messages,
                 payload_nbits, num_entries )
 
+@pytest.mark.xfail
 def test_ring_deadlock_west_delay8x5( dump_vcd ):
   run_net_test( dump_vcd, "Ring_deadlock_west_delay8x5.vcd", 8, 5,
                 deadlock_west_msgs(), num_routers, num_messages,
                 payload_nbits, num_entries )
 
+@pytest.mark.xfail
 def test_ring_adaptive_delay8x5( dump_vcd ):
   run_net_test( dump_vcd, "Ring_adaptive_delay8x5.vcd", 8, 5,
                 adaptive_non_minimal_msgs(), num_routers, num_messages,
