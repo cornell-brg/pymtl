@@ -285,6 +285,6 @@ def main():
       print >> os, "Injection Rate {} saturates the network".format( i )
       break
     else:
-      print >> os, "{:>2d}, {}".format( i, results[0] )
+      print >> os, "{:>2d} {}".format( i, results[0] )
 
 main()
