@@ -106,7 +106,7 @@ INVALID_TIMESTAMP   = 0
 # simulate
 #--------------------------------------------------------------------------
 
-def simulate( model, injection_rate, route_compute, drain_limit, 
+def simulate( ModelType, injection_rate, route_compute, drain_limit, 
               dump_vcd, verbose ):
 
   # Simulation Variables 
@@ -129,7 +129,7 @@ def simulate( model, injection_rate, route_compute, drain_limit,
 
   # Instantiate and elaborate a ring network 
 
-  model = Ring( NUM_ROUTERS, NUM_MESSAGES, PAYLOAD_NBITS, NUM_ENTRIES )
+  model = ModelType( NUM_ROUTERS, NUM_MESSAGES, PAYLOAD_NBITS, NUM_ENTRIES )
   model.elaborate() 
 
   # Source Queues - Modeled as Bypass Queues
@@ -281,10 +281,13 @@ def main():
                         opts.dump_vcd,                    # dump_vcd
                         opts.verbose )                    # verbose
 
-    if results[1] < NUM_MEASURE_PACKETS:
-      print >> os, "Injection Rate {} saturates the network".format( i )
-      break
-    else:
-      print >> os, "{:>2d} {}".format( i, results[0] )
+    # Handle stats if enabled
+
+    if opts.stats:
+      if results[1] < NUM_MEASURE_PACKETS:
+        print >> os, "Injection Rate {} saturates the network".format( i )
+        break
+      else:
+        print >> os, "{:>2d} {}".format( i, results[0] )
 
 main()
