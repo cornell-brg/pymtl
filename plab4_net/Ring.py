@@ -19,17 +19,18 @@ class Ring (Model):
 
     # Local Parameters
 
-    netmsg_params = NetMsgParams( num_routers, num_messages, payload_nbits )
+    s.num_routers = num_routers
+    s.netmsg_params = NetMsgParams( num_routers, num_messages, payload_nbits )
 
     #---------------------------------------------------------------------
     # Interface Ports
     #---------------------------------------------------------------------
 
-    s.in_msg  = [ InPort  ( netmsg_params.nbits ) for x in xrange( num_routers ) ]
+    s.in_msg  = [ InPort  ( s.netmsg_params.nbits ) for x in xrange( num_routers ) ]
     s.in_val  = [ InPort  ( 1 ) for x in xrange( num_routers ) ]
     s.in_rdy  = [ OutPort ( 1 ) for x in xrange( num_routers ) ]
 
-    s.out_msg = [ OutPort ( netmsg_params.nbits ) for x in xrange(num_routers ) ]
+    s.out_msg = [ OutPort ( s.netmsg_params.nbits ) for x in xrange(num_routers ) ]
     s.out_val = [ OutPort ( 1 ) for x in xrange( num_routers ) ]
     s.out_rdy = [ InPort  ( 1 ) for x in xrange( num_routers ) ]
 
@@ -45,10 +46,10 @@ class Ring (Model):
 
     # Instantiate Channel Queues
 
-    s.east_channels = [ NormalQueue( num_entries, netmsg_params.nbits )
+    s.east_channels = [ NormalQueue( num_entries, s.netmsg_params.nbits )
                         for x in xrange( num_routers ) ]
 
-    s.west_channels = [ NormalQueue( num_entries, netmsg_params.nbits )
+    s.west_channels = [ NormalQueue( num_entries, s.netmsg_params.nbits )
                         for x in xrange( num_routers ) ]
 
     # connect input/output terminals
@@ -96,3 +97,69 @@ class Ring (Model):
       connect( s.routers[i].out2_rdy, s.east_channels[i].enq_rdy  )
 
 #--- gen-harness : end cut ---------------------------------------------
+
+  def line_trace( s ):
+
+    in_str       = ""
+    east_in_str  = ""
+    west_in_str  = ""
+    out_str      = ""
+    east_out_str = ""
+    west_out_str = ""
+
+    for i in xrange( s.num_routers ):
+
+      in_msg = "{:^1x}{:^1x}{:^2x}".format(
+        s.routers[i].in0_msg.value[ s.netmsg_params.src_slice ].uint,
+        s.routers[i].in0_msg.value[ s.netmsg_params.dest_slice ].uint,
+        s.routers[i].in0_msg.value[ s.netmsg_params.seqnum_slice ].uint,
+      )
+
+      in_str += \
+        pmlib.valrdy.valrdy_to_str( in_msg, s.routers[i].in0_val.value,
+          s.routers[i].in0_rdy.value )
+
+      east_in_msg  = "{:^1x}{:^1x}{:^2x}".format(
+        s.routers[i].in1_msg.value[ s.netmsg_params.src_slice ].uint,
+        s.routers[i].in1_msg.value[ s.netmsg_params.dest_slice ].uint,
+        s.routers[i].in1_msg.value[ s.netmsg_params.seqnum_slice ].uint )
+      east_in_str += \
+        pmlib.valrdy.valrdy_to_str( east_in_msg, s.routers[i].in1_val.value,
+          s.routers[i].in1_rdy.value )
+
+      west_in_msg  = "{:^1x}{:^1x}{:^2x}".format(
+        s.routers[i].in2_msg.value[ s.netmsg_params.src_slice ].uint,
+        s.routers[i].in2_msg.value[ s.netmsg_params.dest_slice ].uint,
+        s.routers[i].in2_msg.value[ s.netmsg_params.seqnum_slice ].uint )
+      west_in_str += \
+        pmlib.valrdy.valrdy_to_str( west_in_msg, s.routers[i].in2_val.value,
+          s.routers[i].in2_rdy.value )
+
+      east_out_msg  = "{:^1x}{:^1x}{:^2x}".format(
+        s.routers[i].out2_msg.value[ s.netmsg_params.src_slice ].uint,
+        s.routers[i].out2_msg.value[ s.netmsg_params.dest_slice ].uint,
+        s.routers[i].out2_msg.value[ s.netmsg_params.seqnum_slice ].uint )
+      east_out_str += \
+        pmlib.valrdy.valrdy_to_str( east_out_msg, s.routers[i].out2_val.value,
+          s.routers[i].out2_rdy.value )
+
+      west_out_msg  = "{:^1x}{:^1x}{:^2x}".format(
+        s.routers[i].out1_msg.value[ s.netmsg_params.src_slice ].uint,
+        s.routers[i].out1_msg.value[ s.netmsg_params.dest_slice ].uint,
+        s.routers[i].out1_msg.value[ s.netmsg_params.seqnum_slice ].uint )
+      west_out_str += \
+        pmlib.valrdy.valrdy_to_str( west_out_msg, s.routers[i].out1_val.value,
+          s.routers[i].out1_rdy.value )
+
+      out_msg  = "{:^1x}{:^1x}{:^2x}".format(
+        s.routers[i].out0_msg.value[ s.netmsg_params.src_slice ].uint,
+        s.routers[i].out0_msg.value[ s.netmsg_params.dest_slice ].uint,
+        s.routers[i].out0_msg.value[ s.netmsg_params.seqnum_slice ].uint )
+      out_str += \
+        pmlib.valrdy.valrdy_to_str( out_msg, s.routers[i].out0_val.value,
+          s.routers[i].out0_rdy.value )
+
+    ringtrace_str = "|{}||{}|{}|{}|".format( in_str,
+      east_out_str, west_out_str, out_str )
+
+    return ringtrace_str
