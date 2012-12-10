@@ -12,6 +12,10 @@ from pymtl import *
 import pmlib
 
 from IntMulIterVarLat import IntMulIterVarLat
+import pymtl.verilator_sim
+verilator_sim.translate_class( IntMulIterVarLat )
+import v2pymtl
+v2pymtl.v2pymtl.verilog_to_pymtl( IntMulIterVarLat, 'IntMulIterVarLat.v' )
 
 # We can use the same test harness from the behavioral-level model
 
