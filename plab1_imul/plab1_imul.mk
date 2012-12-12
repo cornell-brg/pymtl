@@ -16,6 +16,7 @@ plab1_imul_test_srcs = \
   IntMulBL_test.py \
   IntMulIterFixedLat_test.py \
   IntMulIterVarLat_test.py \
+  IntMulIterVarLat_v_test.py \
   IntDivBL_test.py \
   IntDivIterCL_test.py \
   IntMulDivCL_test.py \

@@ -13,12 +13,6 @@ import pmlib
 
 from IntMulIterVarLat import IntMulIterVarLat
 
-# Verilate and simulate the verilated model
-verilator_sim.verilate( IntMulIterVarLat, 'IntMulIterVarLat.v' )
-import sys
-sys.path.append('../build')
-from WIntMulIterVarLat import IntMulIterVarLat
-
 # We can use the same test harness from the behavioral-level model
 
 from IntMulBL_test import run_imul_test
