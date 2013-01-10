@@ -9,6 +9,7 @@ from   pmlib.arbiters import RoundRobinArbiterEn
 
 class OutputCtrl (Model):
 
+  @capture_args
   def __init__( s, netmsg_params ):
 
     # Interface Ports
