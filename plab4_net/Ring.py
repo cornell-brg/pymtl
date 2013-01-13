@@ -13,6 +13,7 @@ from Router import Router
 
 class Ring (Model):
 
+  @capture_args
   def __init__( s, num_routers, num_messages, payload_nbits, num_entries ):
 
 #--- gen-harness : begin  cut ---------------------------------------------

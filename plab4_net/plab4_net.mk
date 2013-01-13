@@ -18,6 +18,11 @@ plab4_net_test_srcs = \
   Router_test.py \
   Ring_test.py \
 
+plab4_net_vtest_srcs = \
+  Crossbar_v_test.py \
+  Router_v_test.py \
+  Ring_v_test.py \
+
 plab4_net_prog_srcs = \
 
 #-------------------------------------------------------------------------
