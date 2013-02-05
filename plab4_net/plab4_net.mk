@@ -24,6 +24,8 @@ plab4_net_vtest_srcs = \
   Ring_v_test.py \
 
 plab4_net_prog_srcs = \
+  plab4-net-sim \
+  plab4-bmark-sim \
 
 #-------------------------------------------------------------------------
 # Rules to generate harness
