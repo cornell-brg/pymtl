@@ -6,7 +6,7 @@ from model      import *
 from simulate   import *
 from translate  import *
 
-from PortBundle import PortBundle
+from PortBundle import PortBundle, create_PortBundles
 
 import pmlib
 
@@ -17,15 +17,12 @@ import os
 #-------------------------------------------------------------------------
 
 class ValRdyBundle( PortBundle ):
+  def __init__( self, nbits ):
+    self.msg = InPort  ( nbits )
+    self.val = InPort  ( 1 )
+    self.rdy = OutPort ( 1 )
 
-  def __init__( self, nbits, dir='out' ):
-
-    self.msg = OutPort ( nbits )
-    self.val = OutPort ( 1 )
-    self.rdy = InPort  ( 1 )
-
-    if dir=='in':
-      self.reverse()
+InValRdyBundle, OutValRdyBundle = create_PortBundles( ValRdyBundle )
 
 #-------------------------------------------------------------------------
 # Example Module using PortBundle
@@ -35,8 +32,8 @@ class PortBundleQueue(Model):
 
   def __init__( self, nbits ):
 
-    self.enq   = ValRdyBundle( nbits, dir='in'  )
-    self.deq   = ValRdyBundle( nbits, dir='out' )
+    self.enq   = InValRdyBundle( nbits )
+    self.deq   = OutValRdyBundle( nbits )
 
     self.full  = Wire( 1 )
     self.wen   = Wire( 1 )

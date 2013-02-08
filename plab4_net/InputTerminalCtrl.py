@@ -9,6 +9,7 @@ from RouteCompute import RouteCompute
 
 class InputTerminalCtrl (Model):
 
+  @capture_args
   def __init__( s, router_id, num_routers, buffer_nbits, netmsg_params ):
 
     # Local Constants

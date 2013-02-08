@@ -1,4 +1,4 @@
-#!/usr/bin/env pypy
+#!/usr/bin/env python
 #=========================================================================
 # plab4-net-sim [options]
 #=========================================================================
@@ -27,7 +27,7 @@
 # Ring Network Simulation Driver. Choose a traffic pattern and injection
 # rate step size to generate latency-bandwidth plots.
 #
-# Author : Shreesha Srinath 
+# Author : Shreesha Srinath
 # Date   : November 16, 2012
 
 import argparse
@@ -43,7 +43,7 @@ import pmlib
 from pmlib.net_msgs import NetMsgParams
 
 from Ring         import Ring
-from AdaptiveRing import AdaptiveRing
+#from AdaptiveRing import AdaptiveRing
 
 # Fix the random seed so results are reproducible
 random.seed(0xdeadbeef)
@@ -71,7 +71,7 @@ def parse_cmdline():
 
   # Additional command line arguments for the simulator
 
-  p.add_argument( "--impl",
+  p.add_argument( "--impl", default="greedy",
     choices=["greedy","adaptive"] )
 
   p.add_argument( "--pattern", default="tornado",
@@ -100,16 +100,16 @@ NUM_ENTRIES         = 4
 
 NUM_WARMUP_CYCLES   = 2000
 NUM_MEASURE_PACKETS = 32
-INVALID_TIMESTAMP   = 0 
+INVALID_TIMESTAMP   = 0
 
 #--------------------------------------------------------------------------
 # simulate
 #--------------------------------------------------------------------------
 
-def simulate( ModelType, injection_rate, route_compute, drain_limit, 
+def simulate( ModelType, injection_rate, route_compute, drain_limit,
               dump_vcd, verbose ):
 
-  # Simulation Variables 
+  # Simulation Variables
 
   average_latency     = 0
   packets_generated   = 0
@@ -127,10 +127,10 @@ def simulate( ModelType, injection_rate, route_compute, drain_limit,
   def mk_net_msg( dest, src, seq_num, payload ):
     return netmsg_params.mk_msg( dest, src, seq_num, payload )
 
-  # Instantiate and elaborate a ring network 
+  # Instantiate and elaborate a ring network
 
   model = ModelType( NUM_ROUTERS, NUM_MESSAGES, PAYLOAD_NBITS, NUM_ENTRIES )
-  model.elaborate() 
+  model.elaborate()
 
   # Source Queues - Modeled as Bypass Queues
 
@@ -164,27 +164,27 @@ def simulate( ModelType, injection_rate, route_compute, drain_limit,
         # traffic pattern based dest selection
 
         dest = route_compute( i )
-     
+
         # inject packet past the warmup period
-    
+
         if (    ( sim.num_cycles  > NUM_WARMUP_CYCLES   )
             and ( packets_generated < NUM_MEASURE_PACKETS ) ):
-          src[i].append( mk_net_msg( dest, i, 
+          src[i].append( mk_net_msg( dest, i,
                                      0, sim.num_cycles ) )
           packets_generated += 1
-    
+
         # packet injection during warmup or drain phases
-    
+
         else:
-          src[i].append( mk_net_msg( dest, i, 
+          src[i].append( mk_net_msg( dest, i,
                                      0, INVALID_TIMESTAMP ) )
-      
+
       # Inject from source queue
 
       if ( len( src[i] ) > 0 ):
         model.in_msg[i].value = src[i][0]
         model.in_val[i].value = 1
-      else: 
+      else:
         model.in_val[i].value = 0
 
       # Receive a packet
@@ -192,9 +192,9 @@ def simulate( ModelType, injection_rate, route_compute, drain_limit,
       if ( model.out_val[i].value == 1 ):
         timestamp = \
           model.out_msg[i].value[ netmsg_params.payload_slice ]
-   
+
         # collect data for measurement packets
-       
+
         if ( timestamp != INVALID_TIMESTAMP ):
           total_latency    += ( sim.num_cycles - timestamp.uint )
           packets_received += 1
@@ -202,14 +202,14 @@ def simulate( ModelType, injection_rate, route_compute, drain_limit,
 
       # Check if finished - drain phase
 
-      if (   ( average_latency > drain_limit ) 
+      if (   ( average_latency > drain_limit )
           or ( packets_received == NUM_MEASURE_PACKETS ) ):
         average_latency = total_latency / float( packets_received )
         sim_done = True
         break
 
       # Pop the source queue
-  
+
       if ( model.in_rdy[i].value == 1 ) and ( len( src[i] ) > 0 ):
         src[i].pop(0)
 
@@ -222,7 +222,7 @@ def simulate( ModelType, injection_rate, route_compute, drain_limit,
     if verbose:
       sim.print_line_trace()
 
-  # return the calculated average_latency and count of packets received   
+  # return the calculated average_latency and count of packets received
 
   return [average_latency, packets_received]
 
@@ -233,7 +233,7 @@ def simulate( ModelType, injection_rate, route_compute, drain_limit,
 def tornado( node ):
   return ( node + 4 ) % 8
 
-def urandom( node ): 
+def urandom( node ):
   return randint( 0, 7 )
 
 def main():
@@ -243,7 +243,7 @@ def main():
 
   impl_dict = {
     'greedy'   : Ring,
-    'adaptive' : AdaptiveRing,
+    #'adaptive' : AdaptiveRing,
   }
 
   # Determine which pattern to use and create the pattern
@@ -253,7 +253,7 @@ def main():
     'urandom'     : urandom,
   }
 
-  # Determine drain_limit based on the selected pattern 
+  # Determine drain_limit based on the selected pattern
 
   drain_limit_dict = {
     'tornado'     : 9*10,

@@ -20,6 +20,8 @@ plab1_imul_test_srcs = \
   IntDivIterCL_test.py \
   IntMulDivCL_test.py \
 
+plab1_imul_vtest_srcs = \
+  IntMulIterVarLat_v_test.py
 
 plab1_imul_prog_srcs = \
   plab1-imul-sim \
