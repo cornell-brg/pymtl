@@ -331,6 +331,9 @@ def main():
     print >>os, "num_cycles          =", sim.num_cycles
     print >>os, "avg_cycles_per_mult =", (sim.num_cycles/float(len(src_msgs)))
 
+    print >>os
+    print >>os, sim.dump_pstats()
+
   # Add a couple extra ticks so that the VCD dump is nicer
 
   sim.cycle()

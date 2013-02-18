@@ -547,6 +547,9 @@ def main():
       ( model.num_cycles.value.uint /
         float( model.num_requests.value.uint ) )
 
+    print >>os
+    print >>os, sim.dump_pstats()
+
   # Add a couple extra ticks so that the VCD dump is nicer
 
   sim.cycle()
