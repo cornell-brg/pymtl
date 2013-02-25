@@ -219,7 +219,7 @@ def simulate( ModelType, injection_rate, route_compute, drain_limit,
 
   # return the calculated average_latency and count of packets received
 
-  return [average_latency, packets_received, sim.num_cycles]
+  return [average_latency, packets_received, sim]
 
 #-------------------------------------------------------------------------------
 # Main
@@ -264,20 +264,23 @@ def main():
 
   # Network Simulation Sweeps
 
-  results = simulate( impl_dict[ opts.impl ],           # model type
-                      opts.inject,                      # injection rate
-                      pattern_dict[ opts.pattern ],     # traffic pattern
-                      drain_limit_dict[ opts.pattern ], # drain limit
-                      opts.dump_vcd,                    # dump_vcd
-                      opts.verbose )                    # verbose
+  lat, pkts, sim = simulate( impl_dict[ opts.impl ],           # model type
+                             opts.inject,                      # injection rate
+                             pattern_dict[ opts.pattern ],     # traffic pattern
+                             drain_limit_dict[ opts.pattern ], # drain limit
+                             opts.dump_vcd,                    # dump_vcd
+                             opts.verbose )                    # verbose
 
   # Handle stats if enabled
 
   if opts.stats:
-    if results[1] < NUM_MEASURE_PACKETS:
+    if pkts < NUM_MEASURE_PACKETS:
       print >> os, "Injection Rate {} saturates the network".format( opts.inject )
     else:
-      print >> os, "{:>2d} {}".format( opts.inject, results[0] )
-    print >> os, "num_cycles = {}".format( results[2] )
+      print >> os, "{:>2d} {}".format( opts.inject, lat )
+    print >> os, "num_cycles = {}".format( sim.num_cycles )
+
+    print >>os
+    print >>os, sim.dump_pstats()
 
 main()
