@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 #=========================================================================
-# value_chain.py [options] nbits nlinks nassigns
+# struct_chain.py [options] nbits nlinks nassigns
 #=========================================================================
 #
 #  -h --help           Display this message
@@ -17,9 +17,8 @@
 #  --no_verify         Don't verify the results of the simulation.
 #
 # Benchmark testing the efficiency of entirely structural designs. Wires
-# many PassThrough modules together in series.
+# many structural PassThrough modules together in series.
 #
-# Other ideas: parallel, parallel passthrough, statistical passthrough.
 
 import argparse
 import sys
@@ -70,11 +69,11 @@ def main():
 
   # Import proper model
   if   opts.kernel == "v0":
-    from value_chain_v0 import ValueChain     as model_class
-    from value_chain_v0 import SimulationTool as sim_class
+    from struct_chain_v0 import ValueChain     as model_class
+    from struct_chain_v0 import SimulationTool as sim_class
   elif opts.kernel == "v1":
-    from value_chain_v1 import ValueChain     as model_class
-    from value_chain_v1 import SimulationTool as sim_class
+    from struct_chain_v1 import ValueChain     as model_class
+    from struct_chain_v1 import SimulationTool as sim_class
 
   # Run the test, profile if necessary
   if opts.profile:
