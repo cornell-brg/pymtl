@@ -69,11 +69,11 @@ def main():
 
   # Import proper model
   if   opts.kernel == "v0":
-    from struct_chain_v0 import ValueChain     as model_class
-    from struct_chain_v0 import SimulationTool as sim_class
+    from struct_vchain_v0 import ValueChain     as model_class
+    from struct_vchain_v0 import SimulationTool as sim_class
   elif opts.kernel == "v1":
-    from struct_chain_v1 import ValueChain     as model_class
-    from struct_chain_v1 import SimulationTool as sim_class
+    from struct_vchain_v1 import ValueChain     as model_class
+    from struct_vchain_v1 import SimulationTool as sim_class
 
   # Run the test, profile if necessary
   if opts.profile:
