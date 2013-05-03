@@ -97,10 +97,10 @@ def test_func( model_class, sim_class, opts ):
   print "Simulator Creation done..."
 
   if opts.no_verify:
-    for i in range( 100000 ):
+    for i in range( opts.nassigns ):
       model.in_.value = i
   else:
-    for i in range( 100000 ):
+    for i in range( opts.nassigns ):
       model.in_.value = i
       assert model.out.value == i
 
