@@ -78,7 +78,7 @@ def main():
   # Run the test, profile if necessary
   if opts.profile:
     import cProfile
-    filename = ("value_chain-{kernel}-{nbits}-{nlinks}-{nassigns}-"
+    filename = ("struct_chain-{kernel}-{nbits}-{nlinks}-{nassigns}-"
                 "e{elaborate_only}.prof".format( **vars( opts ) ))
     cProfile.run('test_func()',  filename=filename)
   else:
