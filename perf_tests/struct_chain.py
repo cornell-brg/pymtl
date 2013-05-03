@@ -99,10 +99,10 @@ def test_func( model_class, sim_class, opts ):
   if opts.no_verify:
     for i in range( 100000 ):
       model.in_.value = i
-      assert model.out.value == i
   else:
     for i in range( 100000 ):
       model.in_.value = i
+      assert model.out.value == i
 
   print "Simulation done!"
 
