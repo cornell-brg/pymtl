@@ -1,0 +1,110 @@
+#!/usr/bin/env python
+#=========================================================================
+# value_chain.py [options] nbits nlinks nassigns
+#=========================================================================
+#
+#  -h --help           Display this message
+#  -v --verbose        Verbose mode
+#
+#  --kernel            Choose pymtl implementation (default v1)
+#                       v0 : pymtl v0
+#                       v1 : pymtl v1
+#
+#  --elaborate_only    Only perform elaboration.
+#
+#  --profile           Use cProfile on the simulation.
+#
+#  --no_verify         Don't verify the results of the simulation.
+#
+# Benchmark testing the efficiency of entirely structural designs. Wires
+# many PassThrough modules together in series.
+#
+# Other ideas: parallel, parallel passthrough, statistical passthrough.
+
+import argparse
+import sys
+import random
+
+#-------------------------------------------------------------------------
+# Command line processing
+#-------------------------------------------------------------------------
+
+class ArgumentParserWithCustomError(argparse.ArgumentParser):
+  def error( self, msg = "" ):
+    if ( msg ): print("\n ERROR: %s" % msg)
+    print("")
+    file = open( sys.argv[0] )
+    for ( lineno, line ) in enumerate( file ):
+      if ( line[0] != '#' ): sys.exit(msg != "")
+      if ( (lineno == 2) or (lineno >= 4) ): print( line[1:].rstrip("\n") )
+
+def parse_cmdline():
+  p = ArgumentParserWithCustomError( add_help=False )
+
+  p.add_argument( "-v", "--verbose",  action="store_true" )
+  p.add_argument( "-h", "--help",     action="store_true" )
+
+  p.add_argument( "--elaborate_only", action="store_true" )
+  p.add_argument( "--profile",        action="store_true" )
+  p.add_argument( "--no_verify",      action="store_true" )
+
+  p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
+
+  p.add_argument( "nbits",    type=int )
+  p.add_argument( "nlinks",   type=int )
+  p.add_argument( "nassigns", type=int )
+
+  opts = p.parse_args()
+  if opts.help: p.error()
+  return opts
+
+#-------------------------------------------------------------------------
+# main
+#-------------------------------------------------------------------------
+
+def main():
+
+  # Parse commandline, set seed for reproducible results
+  opts = parse_cmdline()
+  random.seed( 0x4750 )
+
+  # Import proper model
+  if   opts.kernel == "v0":
+    from value_chain_v0 import ValueChain     as model_class
+    from value_chain_v0 import SimulationTool as sim_class
+  elif opts.kernel == "v1":
+    from value_chain_v1 import ValueChain     as model_class
+    from value_chain_v1 import SimulationTool as sim_class
+
+  # Run the test, profile if necessary
+  if opts.profile:
+    import cProfile
+    filename = ("value_chain-{kernel}-{nbits}-{nlinks}-{nassigns}-"
+                "e{elaborate_only}.prof".format( **vars( opts ) ))
+    cProfile.run('test_func()',  filename=filename)
+  else:
+    test_func( model_class, sim_class, opts )
+
+def test_func( model_class, sim_class, opts ):
+
+  model = model_class( opts.nbits, opts.nlinks )
+  print "Instantiation done..."
+
+  model.elaborate()
+  print "Elaboration done..."
+  if opts.elaborate_only: return
+
+  sim = sim_class( model )
+  print "Simulator Creation done..."
+
+  if opts.no_verify:
+    for i in range( 100000 ):
+      model.in_.value = i
+      assert model.out.value == i
+  else:
+    for i in range( 100000 ):
+      model.in_.value = i
+
+  print "Simulation done!"
+
+main()
