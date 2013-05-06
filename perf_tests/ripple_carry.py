@@ -116,7 +116,8 @@ def main():
     import cProfile
     filename = ("rca_rtl-{kernel}-{impl}-{nbits}-{nadds}-"
                 "e{elaborate_only}.prof".format( **vars( opts ) ))
-    cProfile.run('test_func()',  filename=filename)
+    cProfile.runctx('test_func( model_class, sim_class, opts, test_vectors )',
+                    globals(), locals(), filename=filename )
   else:
     test_func( model_class, sim_class, opts, test_vectors )
 
