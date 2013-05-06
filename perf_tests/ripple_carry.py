@@ -52,7 +52,7 @@ def parse_cmdline():
 
   p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
 
-#  p.add_argument( "--impl", default="rtl", choices=["gl","rtl"] )
+  p.add_argument( "--impl", default="rtl", choices=["cl","rtl"] )
 
   p.add_argument( "nbits",    type=int )
   p.add_argument( "nadds",    type=int )
@@ -95,20 +95,26 @@ def main():
 
   # Import proper model
   if   opts.kernel == "v0":
-    from ripple_carry_v0 import RippleCarryAdder as model_class
     from ripple_carry_v0 import SimulationTool   as sim_class
     from ripple_carry_v0 import Bits             as Bits
+    if   opts.impl == "rtl":
+      from ripple_carry_v0 import RippleCarryRTL as model_class
+    elif opts.impl == "cl":
+      from ripple_carry_v0 import RippleCarryCL  as model_class
   elif opts.kernel == "v1":
-    from ripple_carry_v1 import RippleCarryAdder as model_class
     from ripple_carry_v1 import SimulationTool   as sim_class
     from ripple_carry_v1 import Bits             as Bits
+    if   opts.impl == "rtl":
+      from ripple_carry_v1 import RippleCarryRTL as model_class
+    elif opts.impl == "cl":
+      from ripple_carry_v1 import RippleCarryCL  as model_class
 
   test_vectors = gen_rand_test( Bits, opts.nbits, opts.nadds )
 
   # Run the test, profile if necessary
   if opts.profile:
     import cProfile
-    filename = ("rca_rtl-{kernel}-{nbits}-{nadds}-"
+    filename = ("rca_rtl-{kernel}-{impl}-{nbits}-{nadds}-"
                 "e{elaborate_only}.prof".format( **vars( opts ) ))
     cProfile.run('test_func()',  filename=filename)
   else:
@@ -136,7 +142,6 @@ def test_func( model_class, sim_class, opts, test_vectors ):
       model.in0.value = test_vectors[i][0]
       model.in1.value = test_vectors[i][1]
       sim.cycle()
-      print model.sum.value
       assert model.sum.value == test_vectors[i][2]
 
   print "Simulation done!"

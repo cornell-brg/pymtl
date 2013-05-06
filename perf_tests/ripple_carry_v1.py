@@ -17,7 +17,8 @@ class FullAdder( Model ):
       s.sum.value  = (a ^ b) ^ c
       s.cout.value = (a & b) | (a & c) | (b & c)
 
-class RippleCarryAdder( Model ):
+
+class RippleCarryRTL( Model ):
   def __init__( s, nbits ):
     s.nbits = nbits
     s.in0 = InPort ( nbits )
@@ -33,3 +34,14 @@ class RippleCarryAdder( Model ):
     for i in xrange( s.nbits - 1 ):
       s.connect( s.adders[i+1].cin, s.adders[i].cout )
     s.connect( s.adders[0].cin, 0 )
+
+
+class RippleCarryCL( Model ):
+  def __init__( s, nbits ):
+    s.in0 = InPort ( nbits )
+    s.in1 = InPort ( nbits )
+    s.sum = OutPort( nbits )
+  def elaborate_logic( s ):
+    @s.tick
+    def seq_logic():
+      s.sum.next = s.in0 + s.in1
