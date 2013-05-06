@@ -1,0 +1,144 @@
+#!/usr/bin/env python
+#=========================================================================
+# ripple_carry.py [options] nbits nadds
+#=========================================================================
+#
+#  -h --help           Display this message
+#  -v --verbose        Verbose mode
+#
+#  --kernel            Choose pymtl implementation (default v1)
+#                       v0 : pymtl v0
+#                       v1 : pymtl v1
+#
+#  --impl              Choose model implementation (default cl)
+#                       cl  : cycle level
+#                       rtl : register-transfer level
+#
+#  --elaborate_only    Only perform elaboration.
+#
+#  --profile           Use cProfile on the simulation.
+#
+#  --no_verify         Don't verify the results of the simulation.
+#
+# Benchmark testing of a ripple carry adder.
+#
+
+import argparse
+import sys
+import random
+
+#-------------------------------------------------------------------------
+# Command line processing
+#-------------------------------------------------------------------------
+
+class ArgumentParserWithCustomError(argparse.ArgumentParser):
+  def error( self, msg = "" ):
+    if ( msg ): print("\n ERROR: %s" % msg)
+    print("")
+    file = open( sys.argv[0] )
+    for ( lineno, line ) in enumerate( file ):
+      if ( line[0] != '#' ): sys.exit(msg != "")
+      if ( (lineno == 2) or (lineno >= 4) ): print( line[1:].rstrip("\n") )
+
+def parse_cmdline():
+  p = ArgumentParserWithCustomError( add_help=False )
+
+  p.add_argument( "-v", "--verbose",  action="store_true" )
+  p.add_argument( "-h", "--help",     action="store_true" )
+
+  p.add_argument( "--elaborate_only", action="store_true" )
+  p.add_argument( "--profile",        action="store_true" )
+  p.add_argument( "--no_verify",      action="store_true" )
+
+  p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
+
+#  p.add_argument( "--impl", default="rtl", choices=["gl","rtl"] )
+
+  p.add_argument( "nbits",    type=int )
+  p.add_argument( "nadds",    type=int )
+
+  opts = p.parse_args()
+  if opts.help: p.error()
+  return opts
+
+#-------------------------------------------------------------------------
+# create random add values
+#-------------------------------------------------------------------------
+
+def gen_rand_test( Bits, nbits, nvalues ):
+  test_vectors = []
+  for i in xrange( nvalues ):
+
+    # Create two random numbers
+
+    a = random.randint(0,2**nbits-1)
+    b = random.randint(0,2**nbits-1)
+    result = Bits( nbits, a + b, trunc=True )
+    a = Bits( nbits, a )
+    b = Bits( nbits, b )
+
+    # Add this to our test messages
+
+    test_vectors.append( [a, b, result] )
+
+  return test_vectors
+
+#-------------------------------------------------------------------------
+# main
+#-------------------------------------------------------------------------
+
+def main():
+
+  # Parse commandline, set seed for reproducible results
+  opts = parse_cmdline()
+  random.seed( 0x4750 )
+
+  # Import proper model
+  if   opts.kernel == "v0":
+    from ripple_carry_v0 import RippleCarryAdder as model_class
+    from ripple_carry_v0 import SimulationTool   as sim_class
+    from ripple_carry_v0 import Bits             as Bits
+  elif opts.kernel == "v1":
+    from ripple_carry_v1 import RippleCarryAdder as model_class
+    from ripple_carry_v1 import SimulationTool   as sim_class
+    from ripple_carry_v1 import Bits             as Bits
+
+  test_vectors = gen_rand_test( Bits, opts.nbits, opts.nadds )
+
+  # Run the test, profile if necessary
+  if opts.profile:
+    import cProfile
+    filename = ("rca_rtl-{kernel}-{nbits}-{nadds}-"
+                "e{elaborate_only}.prof".format( **vars( opts ) ))
+    cProfile.run('test_func()',  filename=filename)
+  else:
+    test_func( model_class, sim_class, opts, test_vectors )
+
+def test_func( model_class, sim_class, opts, test_vectors ):
+
+  model = model_class( opts.nbits )
+  print "Instantiation done..."
+
+  model.elaborate()
+  print "Elaboration done..."
+  if opts.elaborate_only: return
+
+  sim = sim_class( model )
+  print "Simulator Creation done..."
+
+  if opts.no_verify:
+    for i in range( opts.nadds ):
+      model.in0.value = test_vectors[i][0]
+      model.in1.value = test_vectors[i][1]
+      sim.cycle()
+  else:
+    for i in range( opts.nadds ):
+      model.in0.value = test_vectors[i][0]
+      model.in1.value = test_vectors[i][1]
+      sim.cycle()
+      print model.sum.value
+      assert model.sum.value == test_vectors[i][2]
+
+  print "Simulation done!"
+
+main()
