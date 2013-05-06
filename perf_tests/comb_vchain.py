@@ -58,6 +58,15 @@ def parse_cmdline():
   return opts
 
 #-------------------------------------------------------------------------
+# get current filename
+#-------------------------------------------------------------------------
+
+def get_filename():
+  from os.path import basename
+  from os.path import splitext
+  return splitext( basename( __file__ ) )[0]
+
+#-------------------------------------------------------------------------
 # main
 #-------------------------------------------------------------------------
 
@@ -78,8 +87,8 @@ def main():
   # Run the test, profile if necessary
   if opts.profile:
     import cProfile
-    filename = ("comb_chain-{kernel}-{nbits}-{nlinks}-{nassigns}-"
-                "e{elaborate_only}.prof".format( **vars( opts ) ))
+    filename = ("{pfx}-{kernel}-{nbits}-{nlinks}-{nassigns}-e{elaborate_only}.prof"
+                .format( pfx = get_filename(), **vars( opts ) ) )
     cProfile.runctx('test_func( model_class, sim_class, opts )',
                     globals(), locals(), filename=filename )
   else:

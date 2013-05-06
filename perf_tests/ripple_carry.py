@@ -62,6 +62,15 @@ def parse_cmdline():
   return opts
 
 #-------------------------------------------------------------------------
+# get current filename
+#-------------------------------------------------------------------------
+
+def get_filename():
+  from os.path import basename
+  from os.path import splitext
+  return splitext( basename( __file__ ) )[0]
+
+#-------------------------------------------------------------------------
 # create random add values
 #-------------------------------------------------------------------------
 
@@ -114,8 +123,8 @@ def main():
   # Run the test, profile if necessary
   if opts.profile:
     import cProfile
-    filename = ("rca_rtl-{kernel}-{impl}-{nbits}-{nadds}-"
-                "e{elaborate_only}.prof".format( **vars( opts ) ))
+    filename = ("{pfx}-{kernel}-{impl}-{nbits}-{nadds}-e{elaborate_only}.prof"
+                .format( pfx = get_filename(), **vars( opts ) ) )
     cProfile.runctx('test_func( model_class, sim_class, opts, test_vectors )',
                     globals(), locals(), filename=filename )
   else:
