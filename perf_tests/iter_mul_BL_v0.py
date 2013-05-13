@@ -1,7 +1,6 @@
 from pymtl import *
-import pmlib
 
-class IterMulBL (Model):
+class IterMul( Model ):
 
   #-----------------------------------------------------------------------
   # Constructor
@@ -64,22 +63,4 @@ class IterMulBL (Model):
     # The output message if valid if the buffer is full
 
     self.out_val.next = self.buf_full
-
-  #-----------------------------------------------------------------------
-  # Line tracing
-  #-----------------------------------------------------------------------
-
-  def line_trace( self ):
-
-    in_str = \
-      pmlib.valrdy.valrdy_to_str( self.in_msg.value,
-        self.in_val.value, self.in_rdy.value )
-
-    out_str = \
-      pmlib.valrdy.valrdy_to_str( self.out_msg.value,
-        self.out_val.value, self.out_rdy.value )
-
-    return "{} ({} {}) {}" \
-        .format( in_str, Bits(32,self.buf_a,trunc=True),
-                 Bits(32,self.buf_b,trunc=True), out_str )
 
