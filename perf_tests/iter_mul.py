@@ -19,8 +19,6 @@
 #
 #  --profile           Use cProfile on the simulation.
 #
-#  --no_verify         Don't verify the results of the simulation.
-#
 # Benchmark testing of a variable latency iterative multiplier.
 #
 
@@ -49,7 +47,6 @@ def parse_cmdline():
 
   p.add_argument( "--elaborate_only", action="store_true" )
   p.add_argument( "--profile",        action="store_true" )
-  p.add_argument( "--no_verify",      action="store_true" )
 
   p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
 
@@ -148,23 +145,14 @@ def test_func( model_class, sim_class, opts, test_vectors ):
   model.out_rdy.value = 1
 
   i = 0
-  if opts.no_verify:
-    while i < opts.nmults or not model.out_val.value:
-      if model.in_rdy.value:
-        model.in0.value = test_vectors[i][0]
-        model.in1.value = test_vectors[i][1]
-      sim.cycle()
-      if model.out_val.value:
-        i += 1
-  else:
-    while i < opts.nmults or not model.out_val.value:
-      if model.in_rdy.value:
-        model.in0.value = test_vectors[i][0]
-        model.in1.value = test_vectors[i][1]
-      sim.cycle()
-      if model.out_val.value:
-        assert model.out_msg.value == test_vectors[i][2]
-        i += 1
+  while i < opts.nmults or not model.out_val.value:
+    if model.in_rdy.value:
+      model.in0.value = test_vectors[i][0]
+      model.in1.value = test_vectors[i][1]
+    sim.cycle()
+    if model.out_val.value:
+      assert model.out_msg.value == test_vectors[i][2]
+      i += 1
 
   print "Simulation done!"
 

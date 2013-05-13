@@ -14,8 +14,6 @@
 #
 #  --profile           Use cProfile on the simulation.
 #
-#  --no_verify         Don't verify the results of the simulation.
-#
 # Benchmark testing the efficiency of purely combinational design. Wires
 # many combinational PassThrough modules together in series.
 #
@@ -45,7 +43,6 @@ def parse_cmdline():
 
   p.add_argument( "--elaborate_only", action="store_true" )
   p.add_argument( "--profile",        action="store_true" )
-  p.add_argument( "--no_verify",      action="store_true" )
 
   p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
 
@@ -106,15 +103,10 @@ def test_func( model_class, sim_class, opts ):
   sim = sim_class( model )
   print "Simulator Creation done..."
 
-  if opts.no_verify:
-    for i in range( opts.nassigns ):
-      model.in_.value = i
-      sim.eval_combinational()
-  else:
-    for i in range( opts.nassigns ):
-      model.in_.value = i
-      sim.eval_combinational()
-      assert model.out.value == i
+  for i in range( opts.nassigns ):
+    model.in_.value = i
+    sim.eval_combinational()
+    assert model.out.value == i
 
   print "Simulation done!"
 

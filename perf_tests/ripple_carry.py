@@ -18,8 +18,6 @@
 #
 #  --profile           Use cProfile on the simulation.
 #
-#  --no_verify         Don't verify the results of the simulation.
-#
 # Benchmark testing of a ripple carry adder.
 #
 
@@ -48,7 +46,6 @@ def parse_cmdline():
 
   p.add_argument( "--elaborate_only", action="store_true" )
   p.add_argument( "--profile",        action="store_true" )
-  p.add_argument( "--no_verify",      action="store_true" )
 
   p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
 
@@ -142,17 +139,11 @@ def test_func( model_class, sim_class, opts, test_vectors ):
   sim = sim_class( model )
   print "Simulator Creation done..."
 
-  if opts.no_verify:
-    for i in range( opts.nadds ):
-      model.in0.value = test_vectors[i][0]
-      model.in1.value = test_vectors[i][1]
-      sim.cycle()
-  else:
-    for i in range( opts.nadds ):
-      model.in0.value = test_vectors[i][0]
-      model.in1.value = test_vectors[i][1]
-      sim.cycle()
-      assert model.sum.value == test_vectors[i][2]
+  for i in range( opts.nadds ):
+    model.in0.value = test_vectors[i][0]
+    model.in1.value = test_vectors[i][1]
+    sim.cycle()
+    assert model.sum.value == test_vectors[i][2]
 
   print "Simulation done!"
 
