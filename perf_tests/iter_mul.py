@@ -112,10 +112,10 @@ def main():
     from iter_mul_BL_v1  import SimulationTool   as sim_class
     from iter_mul_BL_v1  import Bits             as Bits
     from iter_mul_BL_v1  import IterMul          as model_class
-  #elif opts.kernel == "v1" and opts.impl == "rtl":
-  #  from iter_mul_RTL_v1 import SimulationTool   as sim_class
-  #  from iter_mul_RTL_v1 import Bits             as Bits
-  #  from iter_mul_RTL_v1 import IterMul          as model_class
+  elif opts.kernel == "v1" and opts.impl == "rtl":
+    from iter_mul_RTL_v1 import SimulationTool   as sim_class
+    from iter_mul_RTL_v1 import Bits             as Bits
+    from iter_mul_RTL_v1 import IterMul          as model_class
 
   test_vectors = gen_rand_test( Bits, 32, opts.nmults )
 

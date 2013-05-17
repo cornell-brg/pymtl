@@ -665,27 +665,6 @@ class Mux2( Model ):
       self.out.value = self.in_[1].value
 
 #-------------------------------------------------------------------------
-# Mux3
-#-------------------------------------------------------------------------
-class Mux3( Model ):
-
-  def __init__( self, nbits = 1 ):
-    self.in_ = [ InPort( nbits ) for x in xrange(3) ]
-    self.sel = InPort  ( 2     )
-    self.out = OutPort ( nbits )
-
-  @combinational
-  def comb_logic( self ):
-    assert self.sel.value < 3
-
-    if self.sel.value == 0:
-      self.out.value = self.in_[0].value
-    elif self.sel.value == 1:
-      self.out.value = self.in_[1].value
-    else:
-      self.out.value = self.in_[2].value
-
-#-------------------------------------------------------------------------
 # Greater-Than Comparator
 #-------------------------------------------------------------------------
 class GtComparator( Model ):
