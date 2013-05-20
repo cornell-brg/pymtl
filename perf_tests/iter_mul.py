@@ -104,6 +104,10 @@ def main():
     from iter_mul_BL_v0  import SimulationTool   as sim_class
     from iter_mul_BL_v0  import Bits             as Bits
     from iter_mul_BL_v0  import IterMul          as model_class
+  elif opts.kernel == "v0" and opts.impl == "cl":
+    from iter_mul_CL_v0  import SimulationTool   as sim_class
+    from iter_mul_CL_v0  import Bits             as Bits
+    from iter_mul_CL_v0  import IterMul          as model_class
   elif opts.kernel == "v0" and opts.impl == "rtl":
     from iter_mul_RTL_v0 import SimulationTool   as sim_class
     from iter_mul_RTL_v0 import Bits             as Bits
@@ -156,7 +160,7 @@ def test_func( model_class, sim_class, opts, test_vectors ):
       model.in0.value = test_vectors[i][0]
       model.in1.value = test_vectors[i][1]
     sim.cycle()
-    sim.print_line_trace()
+    #sim.print_line_trace()
     if model.out_val.value:
       assert model.out_msg.value == test_vectors[i][2]
       i += 1
