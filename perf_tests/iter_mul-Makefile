@@ -1,0 +1,81 @@
+#=======================================================================
+# Verilog Variable Latency RTL: iverilog
+#-----------------------------------------------------------------------
+
+default : all
+
+srcdir = ../perf_tests
+
+clock_period = 1
+vcs_clock_period = 0$(shell echo "scale=4; ${clock_period}*0.5" | bc)
+
+#--------------------------------------------------------------------
+# Sources
+#--------------------------------------------------------------------
+
+# Verilog sources
+target_module = $(srcdir)/iter_mul-MulVar.v
+run_harness   = $(srcdir)/iter_mul-var-sim.v
+
+vsrcs_run = \
+	$(target_module) \
+	$(run_harness) \
+
+#--------------------------------------------------------------------
+# Build rules
+#--------------------------------------------------------------------
+
+IV        = iverilog
+IV_OPTS   = -g2005 -Wall -Wno-sensitivity-entire-vector -Wno-sensitivity-entire-array
+
+VCS       = vcs -full64
+VCS_OPTS  = -notice -PP -line +lint=all,noVCDE +v2k -timescale=1ns/10ps
+
+#--------------------------------------------------------------------
+# Build and run the iverilog simulator
+#--------------------------------------------------------------------
+
+iv_sim = imul-iverilog
+$(iv_sim) : $(vsrcs_run)
+	$(IV) $(IV_OPTS) -o $(iv_sim) $(vsrcs_run)
+
+#+define+CLOCK_PERIOD=$(vcs_clock_period)
+
+iv-vcd = imul-iverilog.vcd
+$(iv-vcd): $(iv_sim)
+	./$(iv_sim) +verbose=2 +a=4 +b=2
+
+iv-run: $(iv-vcd)
+
+#--------------------------------------------------------------------
+# Build and run the VCS simulator
+#--------------------------------------------------------------------
+
+vcs_sim = imul-vcs
+$(vcs_sim): $(vsrcs_run)
+	$(VCS) $(VCS_OPTS) +incdir+$(srcdir) -o $(vcs_sim_run) \
+	       +define+CLOCK_PERIOD=$(vcs_clock_period) \
+	       +incdir+$(vclibdir) $(vsrcs_run)
+
+vcs-vcd = imul-vcs.vcd
+$(vcs-vcd): $(vcs_sim)
+	./$(vcs_sim) +verbose=2 +a=4 +b=2
+
+vcs-run: $(vcs-vcd)
+
+#--------------------------------------------------------------------
+# Default make target
+#--------------------------------------------------------------------
+
+#.PHONY: run
+
+run: $(iv-vcd) $(vcs-vcd)
+
+#--------------------------------------------------------------------
+# Clean up
+#--------------------------------------------------------------------
+
+junk += imul* csrc *.vpd *.vcd *.key DVE* .vcs*
+
+clean :
+	rm -rf $(junk) *~
