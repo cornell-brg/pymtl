@@ -53,7 +53,7 @@ iv-run: $(iv-vcd)
 
 vcs_sim = imul-vcs
 $(vcs_sim): $(vsrcs_run)
-	$(VCS) $(VCS_OPTS) +incdir+$(srcdir) -o $(vcs_sim_run) \
+	$(VCS) $(VCS_OPTS) +incdir+$(srcdir) -o $(vcs_sim) \
 	       +define+CLOCK_PERIOD=$(vcs_clock_period) \
 	       +incdir+$(vclibdir) $(vsrcs_run)
 
