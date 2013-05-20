@@ -90,6 +90,42 @@ def gen_rand_test( Bits, nbits, nvalues ):
   return test_vectors
 
 #-------------------------------------------------------------------------
+# test_func
+#-------------------------------------------------------------------------
+
+def test_func( model_class, sim_class, opts, test_vectors ):
+
+  model = model_class()
+  print "Instantiation done..."
+
+  model.elaborate()
+  print "Elaboration done..."
+  if opts.elaborate_only: return
+
+  sim = sim_class( model )
+  print "Simulator Creation done..."
+
+  sim.reset()
+
+  model.in_val.value  = 1
+  model.out_rdy.value = 1
+
+  i = 0
+  sim_ncycles = 2
+  while i < opts.nmults or not model.out_val.value:
+    if model.in_rdy.value:
+      model.in0.value = test_vectors[i][0]
+      model.in1.value = test_vectors[i][1]
+    sim.cycle()
+    #sim.print_line_trace()
+    if model.out_val.value:
+      assert model.out_msg.value == test_vectors[i][2]
+      i += 1
+    sim_ncycles += 1
+
+  print "Simulation done! Executed: {} cycles".format( sim_ncycles )
+
+#-------------------------------------------------------------------------
 # main
 #-------------------------------------------------------------------------
 
@@ -136,35 +172,5 @@ def main():
                     globals(), locals(), filename=filename )
   else:
     test_func( model_class, sim_class, opts, test_vectors )
-
-def test_func( model_class, sim_class, opts, test_vectors ):
-
-  model = model_class()
-  print "Instantiation done..."
-
-  model.elaborate()
-  print "Elaboration done..."
-  if opts.elaborate_only: return
-
-  sim = sim_class( model )
-  print "Simulator Creation done..."
-
-  sim.reset()
-
-  model.in_val.value  = 1
-  model.out_rdy.value = 1
-
-  i = 0
-  while i < opts.nmults or not model.out_val.value:
-    if model.in_rdy.value:
-      model.in0.value = test_vectors[i][0]
-      model.in1.value = test_vectors[i][1]
-    sim.cycle()
-    #sim.print_line_trace()
-    if model.out_val.value:
-      assert model.out_msg.value == test_vectors[i][2]
-      i += 1
-
-  print "Simulation done!"
 
 main()

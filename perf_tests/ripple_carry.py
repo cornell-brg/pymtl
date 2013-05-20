@@ -90,42 +90,8 @@ def gen_rand_test( Bits, nbits, nvalues ):
   return test_vectors
 
 #-------------------------------------------------------------------------
-# main
+# test_func
 #-------------------------------------------------------------------------
-
-def main():
-
-  # Parse commandline, set seed for reproducible results
-  opts = parse_cmdline()
-  random.seed( 0x4750 )
-
-  # Import proper model
-  if   opts.kernel == "v0":
-    from ripple_carry_v0 import SimulationTool   as sim_class
-    from ripple_carry_v0 import Bits             as Bits
-    if   opts.impl == "rtl":
-      from ripple_carry_v0 import RippleCarryRTL as model_class
-    elif opts.impl == "cl":
-      from ripple_carry_v0 import RippleCarryCL  as model_class
-  elif opts.kernel == "v1":
-    from ripple_carry_v1 import SimulationTool   as sim_class
-    from ripple_carry_v1 import Bits             as Bits
-    if   opts.impl == "rtl":
-      from ripple_carry_v1 import RippleCarryRTL as model_class
-    elif opts.impl == "cl":
-      from ripple_carry_v1 import RippleCarryCL  as model_class
-
-  test_vectors = gen_rand_test( Bits, opts.nbits, opts.nadds )
-
-  # Run the test, profile if necessary
-  if opts.profile:
-    import cProfile
-    filename = ("{pfx}-{kernel}-{impl}-{nbits}-{nadds}-e{elaborate_only}.prof"
-                .format( pfx = get_filename(), **vars( opts ) ) )
-    cProfile.runctx('test_func( model_class, sim_class, opts, test_vectors )',
-                    globals(), locals(), filename=filename )
-  else:
-    test_func( model_class, sim_class, opts, test_vectors )
 
 def test_func( model_class, sim_class, opts, test_vectors ):
 
@@ -139,12 +105,55 @@ def test_func( model_class, sim_class, opts, test_vectors ):
   sim = sim_class( model )
   print "Simulator Creation done..."
 
+  sim_ncycles = 0
   for i in range( opts.nadds ):
     model.in0.value = test_vectors[i][0]
     model.in1.value = test_vectors[i][1]
     sim.cycle()
     assert model.sum.value == test_vectors[i][2]
+    sim_ncycles += 1
 
-  print "Simulation done!"
+  print "Simulation done! Executed: {} cycles".format( sim_ncycles )
+
+#-------------------------------------------------------------------------
+# main
+#-------------------------------------------------------------------------
+
+def main():
+
+  # Parse commandline, set seed for reproducible results
+  opts = parse_cmdline()
+  random.seed( 0x4750 )
+
+  # Import proper model
+  if   opts.kernel == "v0" and opts.impl == "rtl":
+    from ripple_carry_v0 import SimulationTool as sim_class
+    from ripple_carry_v0 import Bits           as Bits
+    from ripple_carry_v0 import RippleCarryRTL as model_class
+  if   opts.kernel == "v0" and opts.impl == "cl":
+    from ripple_carry_v0 import SimulationTool as sim_class
+    from ripple_carry_v0 import Bits           as Bits
+    from ripple_carry_v0 import RippleCarryCL  as model_class
+  elif opts.kernel == "v1" and opts.impl == "rtl":
+    from ripple_carry_v1 import SimulationTool as sim_class
+    from ripple_carry_v1 import Bits           as Bits
+    from ripple_carry_v1 import RippleCarryRTL as model_class
+  elif opts.kernel == "v1" and opts.impl == "cl":
+    from ripple_carry_v1 import SimulationTool as sim_class
+    from ripple_carry_v1 import Bits           as Bits
+    from ripple_carry_v1 import RippleCarryCL  as model_class
+
+  test_vectors = gen_rand_test( Bits, opts.nbits, opts.nadds )
+
+  # Run the test, profile if necessary
+  if opts.profile:
+    import cProfile
+    filename = ("{pfx}-{kernel}-{impl}-{nbits}-{nadds}-e{elaborate_only}.prof"
+                .format( pfx = get_filename(), **vars( opts ) ) )
+    cProfile.runctx('test_func( model_class, sim_class, opts, test_vectors )',
+                    globals(), locals(), filename=filename )
+  else:
+    test_func( model_class, sim_class, opts, test_vectors )
+
 
 main()

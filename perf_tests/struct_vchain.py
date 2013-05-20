@@ -66,6 +66,28 @@ def get_filename():
 # main
 #-------------------------------------------------------------------------
 
+def test_func( model_class, sim_class, opts ):
+
+  model = model_class( opts.nbits, opts.nlinks )
+  print "Instantiation done..."
+
+  model.elaborate()
+  print "Elaboration done..."
+  if opts.elaborate_only: return
+
+  sim = sim_class( model )
+  print "Simulator Creation done..."
+
+  for i in range( opts.nassigns ):
+    model.in_.value = i
+    assert model.out.value == i
+
+  print "Simulation done! Executed: {} assigns".format( opts.nassigns )
+
+#-------------------------------------------------------------------------
+# main
+#-------------------------------------------------------------------------
+
 def main():
 
   # Parse commandline, set seed for reproducible results
@@ -89,23 +111,5 @@ def main():
                     globals(), locals(), filename=filename )
   else:
     test_func( model_class, sim_class, opts )
-
-def test_func( model_class, sim_class, opts ):
-
-  model = model_class( opts.nbits, opts.nlinks )
-  print "Instantiation done..."
-
-  model.elaborate()
-  print "Elaboration done..."
-  if opts.elaborate_only: return
-
-  sim = sim_class( model )
-  print "Simulator Creation done..."
-
-  for i in range( opts.nassigns ):
-    model.in_.value = i
-    assert model.out.value == i
-
-  print "Simulation done!"
 
 main()
