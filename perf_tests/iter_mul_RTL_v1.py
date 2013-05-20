@@ -498,8 +498,8 @@ class IterMul( Model ):
 
   def line_trace( s ):
 
-    in_msg = "{} {}".format( s.in0, s.in1 )
-    in_str =  valrdy_to_str( in_msg,    s.in_val,  s.in_rdy )
+    in_msg  = "{} {}".format( s.in0, s.in1 )
+    in_str  = valrdy_to_str( in_msg,    s.in_val,  s.in_rdy )
     out_str = valrdy_to_str( s.out_msg, s.out_val, s.out_rdy )
 
     # If you would like poke into your design and add extra line trace
@@ -752,23 +752,6 @@ class RegRst( Model ):
         self.out.next = self.in_
 
 #-------------------------------------------------------------------------
-# Utility linetracing function
-#-------------------------------------------------------------------------
-def valrdy_to_str( msg, val, rdy ):
-
-  str = "{}".format( msg )
-  num_chars = len(str)
-
-  if val and not rdy:
-    str = "#".ljust(num_chars)
-  elif not val and rdy:
-    str = " ".ljust(num_chars)
-  elif not val and not rdy:
-    str = ".".ljust(num_chars)
-
-  return str
-
-#-------------------------------------------------------------------------
 # Mux
 #-------------------------------------------------------------------------
 # Multiplexor parameterizable by ports and bitwidth.
@@ -924,3 +907,20 @@ class RightLogicalShifter( Model ):
     @s.combinational
     def comb_logic():
       s.out.value = s.in_.value >> s.shamt.value
+
+#-------------------------------------------------------------------------
+# Utility linetracing function
+#-------------------------------------------------------------------------
+def valrdy_to_str( msg, val, rdy ):
+
+  str = "{}".format( msg )
+  num_chars = len(str)
+
+  if val and not rdy:
+    str = "#".ljust(num_chars)
+  elif not val and rdy:
+    str = " ".ljust(num_chars)
+  elif not val and not rdy:
+    str = ".".ljust(num_chars)
+
+  return str

@@ -69,3 +69,33 @@ class IterMul( Model ):
 
       s.out_val.next = s.buf_full
 
+  #-----------------------------------------------------------------------
+  # Line Trace
+  #-----------------------------------------------------------------------
+
+  def line_trace( s ):
+
+    in_msg  = "{} {}".format( s.in0, s.in1 )
+    in_str  = valrdy_to_str( in_msg,    s.in_val,  s.in_rdy )
+    out_str = valrdy_to_str( s.out_msg, s.out_val, s.out_rdy )
+
+    line_trace_str = "{}".format( 'B' if s.buf_full else ' ' )
+
+    return "{} ({}) {}".format( in_str, line_trace_str, out_str )
+
+#-------------------------------------------------------------------------
+# Utility linetracing function
+#-------------------------------------------------------------------------
+def valrdy_to_str( msg, val, rdy ):
+
+  str = "{}".format( msg )
+  num_chars = len(str)
+
+  if val and not rdy:
+    str = "#".ljust(num_chars)
+  elif not val and rdy:
+    str = " ".ljust(num_chars)
+  elif not val and not rdy:
+    str = ".".ljust(num_chars)
+
+  return str

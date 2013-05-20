@@ -12,7 +12,7 @@
 #
 #  --impl              Choose model implementation (default bl)
 #                       bl  : behavioral level
-#                       cl  : cycle level (TODO?)
+#                       cl  : cycle level
 #                       rtl : register-transfer level
 #
 #  --elaborate_only    Only perform elaboration.
@@ -50,7 +50,7 @@ def parse_cmdline():
 
   p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
 
-  p.add_argument( "--impl", default="rtl", choices=["bl","rtl"] )
+  p.add_argument( "--impl", default="rtl", choices=["bl","cl","rtl"] )
 
   p.add_argument( "nmults", type=int )
 
@@ -112,6 +112,10 @@ def main():
     from iter_mul_BL_v1  import SimulationTool   as sim_class
     from iter_mul_BL_v1  import Bits             as Bits
     from iter_mul_BL_v1  import IterMul          as model_class
+  elif opts.kernel == "v1" and opts.impl == "cl":
+    from iter_mul_CL_v1  import SimulationTool   as sim_class
+    from iter_mul_CL_v1  import Bits             as Bits
+    from iter_mul_CL_v1  import IterMul          as model_class
   elif opts.kernel == "v1" and opts.impl == "rtl":
     from iter_mul_RTL_v1 import SimulationTool   as sim_class
     from iter_mul_RTL_v1 import Bits             as Bits
@@ -152,7 +156,7 @@ def test_func( model_class, sim_class, opts, test_vectors ):
       model.in0.value = test_vectors[i][0]
       model.in1.value = test_vectors[i][1]
     sim.cycle()
-    #sim.print_line_trace()
+    sim.print_line_trace()
     if model.out_val.value:
       assert model.out_msg.value == test_vectors[i][2]
       i += 1
