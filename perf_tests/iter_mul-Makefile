@@ -43,7 +43,7 @@ $(iv_sim) : $(vsrcs_run)
 
 iv-vcd = imul-iverilog.vcd
 $(iv-vcd): $(iv_sim)
-	./$(iv_sim) +verbose=2 +a=4 +b=2
+	./$(iv_sim) +verbose=2 +nmults=5
 
 iv-run: $(iv-vcd)
 
@@ -59,7 +59,7 @@ $(vcs_sim): $(vsrcs_run)
 
 vcs-vcd = imul-vcs.vcd
 $(vcs-vcd): $(vcs_sim)
-	./$(vcs_sim) +verbose=2 +a=4 +b=2
+	./$(vcs_sim) +verbose=2 +nmults=5
 
 vcs-run: $(vcs-vcd)
 

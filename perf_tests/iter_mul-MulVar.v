@@ -15,7 +15,8 @@ module imuldiv_IntMulVariable
   input         mulreq_val,
   output        mulreq_rdy,
 
-  output [63:0] mulresp_msg_result,
+  //output [63:0] mulresp_msg_result,
+  output [31:0] mulresp_msg_result,
   output        mulresp_val,
   input         mulresp_rdy
 );
@@ -31,13 +32,17 @@ module imuldiv_IntMulVariable
   wire          add_mux_sel;
   wire          sign_mux_sel;
 
+  wire   [63:0] dpath_out;
+  assign mulresp_msg_result = dpath_out[31:0];
+
   imuldiv_IntMulVariableDpath dpath
   (
     .clk                (clk),
     .reset              (reset),
     .mulreq_msg_a       (mulreq_msg_a),
     .mulreq_msg_b       (mulreq_msg_b),
-    .mulresp_msg_result (mulresp_msg_result),
+    //.mulresp_msg_result (mulresp_msg_result),
+    .mulresp_msg_result (dpath_out),
     .sign               (sign),
     .b_data             (b_data),
     .sign_en            (sign_en),
