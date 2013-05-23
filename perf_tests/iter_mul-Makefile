@@ -31,6 +31,9 @@ IV_OPTS   = -g2005 -Wall -Wno-sensitivity-entire-vector -Wno-sensitivity-entire-
 VCS       = vcs -full64
 VCS_OPTS  = -notice -PP -line +lint=all,noVCDE +v2k -timescale=1ns/10ps
 
+NMULTS ?= 10
+V      ?= 2
+
 #--------------------------------------------------------------------
 # Build and run the iverilog simulator
 #--------------------------------------------------------------------
@@ -43,8 +46,10 @@ $(iv_sim) : $(vsrcs_run)
 
 iv-vcd = imul-iverilog.vcd
 $(iv-vcd): $(iv_sim)
-	./$(iv_sim) +verbose=2 +nmults=10
+	./$(iv_sim) +verbose=$(V) +nmults=$(NMULTS)
 
+
+iv-sim: $(iv_sim)
 iv-run: $(iv-vcd)
 
 #--------------------------------------------------------------------
@@ -59,8 +64,10 @@ $(vcs_sim): $(vsrcs_run)
 
 vcs-vcd = imul-vcs.vcd
 $(vcs-vcd): $(vcs_sim)
-	./$(vcs_sim) +verbose=2 +nmults=10
+	./$(vcs_sim) +verbose=$(V) +nmults=$(NMULTS)
 
+
+vcs-sim: $(vcs_sim)
 vcs-run: $(vcs-vcd)
 
 #--------------------------------------------------------------------
