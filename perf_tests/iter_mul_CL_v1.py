@@ -24,11 +24,12 @@ class IterMul( Model ):
   def elaborate_logic( s ):
     # Buffer to hold message
 
-    s.buf_a     = Bits( 32, 0 )
+    s.buf_a     = Bits( 64, 0 )
     s.buf_b     = Bits( 32, 0 )
     s.buf_full  = False
 
     s.result    = Bits( 64, 0 )
+    s.signed    = 0
 
     #-----------------------------------------------------------------------
     # Tick
@@ -60,34 +61,29 @@ class IterMul( Model ):
         s.result      = Bits( 64, 0 )
         s.buf_full    = True
         s.b_is_zero   = False
+        s.signed      = s.in0[31] ^ s.in1[31]
 
-        # Optimization: swap A and B if there's more bits in B than A
+        # Unsign negative inputs
 
-        bits_a  = pop_count( s.in0 ^ ( s.in0 >> 1 ) )
-        bits_b  = pop_count( s.in1 ^ ( s.in1 >> 1 ) )
-        if bits_b > bits_a:
-          s.buf_a       = zext( s.in1, 64 )
-          s.buf_b       = s.in0
-        else:
-          s.buf_a       = zext( s.in0, 64 )
-          s.buf_b       = s.in1
+        if s.in0[31]: s.buf_a = zext( ~s.in0 + 1, 64 )
+        else:         s.buf_a = zext(  s.in0    , 64 )
+
+        if s.in1[31]: s.buf_b = ~s.in1 + 1
+        else:         s.buf_b =  s.in1
 
       # Else condition unnecessary, but forces a stall cycle in order to
       # make the CL ncycles match the RTL ncycles!
 
       else:
 
-        # Determine shift amount based on trailing 0s (or 1s) in buf_b
+        # Determine shift amount based on trailing 0s in buf_b
 
-        trail_0 = trailing_zeros( s.buf_b )
-        trail_1 = trailing_ones ( s.buf_b )
-        shamt = trail_0 if trail_0 else trail_1
+        shamt = reverse_priority_encoder( s.buf_b >> 1 ) + 1
 
         # Calculate result for this iteration if LSB of b is set
 
         if s.buf_b[0]:
-          a_shift  = s.buf_a << shamt
-          s.result = s.result + ( a_shift - s.buf_a )
+          s.result = s.result + s.buf_a
 
         # Update a and b buffers, test for termination
 
@@ -95,10 +91,13 @@ class IterMul( Model ):
         s.buf_b     = s.buf_b >> shamt
         s.b_is_zero = ( s.buf_b == 0 )
 
-      # The output message is always the multiplication of the operands
-      # stored in the buffer
+      # If either of the inputs were signed, make sure the output is
+      # signed too
 
-      s.out_msg.next = s.result[0:32]
+      if not s.signed:
+        s.out_msg.next =  s.result[0:32]
+      else:
+        s.out_msg.next = ~s.result[0:32] + 1
 
       # The output message if valid if the buffer is full
 
@@ -133,25 +132,13 @@ def valrdy_to_str( msg, val, rdy ):
   return str
 
 #-------------------------------------------------------------------------
-# pop_count utility function
+# reverse_priority_encoder utility function
 #-------------------------------------------------------------------------
-# Takes a Bits object and hackily counts the number of ones.
-def pop_count( bits ):
-  bit_str = bin( bits.uint() )
-  return bit_str.count('1')
+# Takes a Bits object and returns the position of the lowest set bit.
+def reverse_priority_encoder( bits ):
+  uint = bits.uint()
+  lsb  = (uint & -uint).bit_length() - 1
 
-#-------------------------------------------------------------------------
-# trailing_zeros utility function
-#-------------------------------------------------------------------------
-# Takes a Bits object and hackily counts the trailing zeros.
-def trailing_zeros( bits ):
-  bit_str = bin( bits.uint() )
-  return len( bit_str ) - len( bit_str.rstrip('0') )
+  # If uint == 0, then lsb == -1, just return 0 in this case
+  return lsb if lsb >= 0 else 0
 
-#-------------------------------------------------------------------------
-# trailing_ones utility function
-#-------------------------------------------------------------------------
-# Takes a Bits object and hackily counts the trailing ones.
-def trailing_ones( bits ):
-  bit_str = bin( bits.uint() )
-  return len( bit_str ) - len( bit_str.rstrip('1') )

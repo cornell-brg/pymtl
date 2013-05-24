@@ -1117,7 +1117,7 @@ module sim;
 
 
   reg        busy = 1'b0;
-  reg [31:0] cycle_count = 32'b0;
+  reg [31:0] cycle_count = 32'd0;
 
   always @ ( * ) begin
     src_msg_a <= in0[ idx % 1000 ];
@@ -1127,6 +1127,13 @@ module sim;
   //
 
   always @ ( posedge clk ) begin
+
+    // Line Trace
+
+    //$display( "%d ( %h %h | %h )",
+    //              cycle_count,
+    //              imul.dpath.a_reg, imul.dpath.b_reg,
+    //              imul.dpath.result_reg[31:0] );
 
     // Computation has started
 

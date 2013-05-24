@@ -1127,14 +1127,15 @@ def test_func( model_class, sim_class, opts, test_vectors ):
     if model.in_rdy.value:
       model.in0.value = test_vectors[idx][0]
       model.in1.value = test_vectors[idx][1]
-    sim.cycle()
     #sim.print_line_trace()
+    sim.cycle()
     if model.out_val.value:
       assert model.out_msg.value == test_vectors[idx][2]
       i += 1
       idx = i % 1000
     sim_ncycles += 1
 
+  #sim.print_line_trace()
   print "Simulation done! Executed: {} cycles".format( sim_ncycles )
 
 #-------------------------------------------------------------------------
