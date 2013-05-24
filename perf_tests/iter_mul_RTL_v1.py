@@ -1,36 +1,32 @@
-#=========================================================================
-# Lab 1 - Iterative Variable Latency Integer Multiplier Unit
-#=========================================================================
-
 from new_pymtl  import *
 
 # Define datapath and control unit models here
 
 # Constants
 
-IN_SWAP_MUX_SEL_NBITS  = 1
-IN_MUX_SEL_DONT_SWAP   = 0
-IN_MUX_SEL_SWAP        = 1
+SIGN_MUX_SEL_NBITS      = 1
+SIGN_MUX_SEL_NOT_SIGNED = 0
+SIGN_MUX_SEL_SIGNED     = 1
 
-A_MUX_SEL_NBITS        = 1
-A_MUX_SEL_SETUP        = 0
-A_MUX_SEL_CALC         = 1
-A_MUX_SEL_X            = 0
+A_MUX_SEL_NBITS         = 1
+A_MUX_SEL_SETUP         = 0
+A_MUX_SEL_CALC          = 1
+A_MUX_SEL_X             = 0
 
-B_MUX_SEL_NBITS        = 1
-B_MUX_SEL_SETUP        = 0
-B_MUX_SEL_CALC         = 1
-B_MUX_SEL_X            = 0
+B_MUX_SEL_NBITS         = 1
+B_MUX_SEL_SETUP         = 0
+B_MUX_SEL_CALC          = 1
+B_MUX_SEL_X             = 0
 
-RESULT_MUX_SEL_NBITS   = 1
-RESULT_MUX_SEL_SETUP   = 0
-RESULT_MUX_SEL_CALC    = 1
-RESULT_MUX_SEL_X       = 0
+RESULT_MUX_SEL_NBITS    = 1
+RESULT_MUX_SEL_SETUP    = 0
+RESULT_MUX_SEL_CALC     = 1
+RESULT_MUX_SEL_X        = 0
 
-ADD_MUX_SEL_NBITS      = 1
-ADD_MUX_SEL_RESULT     = 0
-ADD_MUX_SEL_ADD        = 1
-ADD_MUX_SEL_X          = 0
+ADD_MUX_SEL_NBITS       = 1
+ADD_MUX_SEL_RESULT      = 0
+ADD_MUX_SEL_ADD         = 1
+ADD_MUX_SEL_X           = 0
 
 #=========================================================================
 # Iterative Var Latency Integer Multiplier Dapapath
@@ -58,15 +54,15 @@ class IntMulIterVarLatDpath (Model):
     s.result_mux_sel = InPort  (RESULT_MUX_SEL_NBITS)
     s.add_mux_sel    = InPort  (ADD_MUX_SEL_NBITS)
     s.shamt          = InPort  (6)
-    s.swap_mux_sel   = InPort  (IN_SWAP_MUX_SEL_NBITS)
+    s.sign_mux_sel   = InPort  (SIGN_MUX_SEL_NBITS)
 
     # Status signals (dpath -> ctrl)
 
     s.b_reg_lsb      = OutPort (1)
     s.b_equ_zero     = OutPort (1)
-    s.b_leading_zero = OutPort (6)
-    s.b_leading_one  = OutPort (6)
-    s.swap_ab        = OutPort (1)
+    s.b_tail_zeros   = OutPort (6)
+    s.sign_a         = OutPort (1)
+    s.sign_b         = OutPort (1)
 
   def elaborate_logic( s ):
 
@@ -74,46 +70,20 @@ class IntMulIterVarLatDpath (Model):
     # Combinational logic comparing number of ones in A and B
     #---------------------------------------------------------------------
 
-    # Count how many leftbounds are in the input A
+   # A and B sign status signals
 
-    s.in_msg_a_bits_cnt = LeftBoundCounter()
-    s.connect( s.in_msg_a_bits_cnt.in_, s.in_msg_a )
+    s.connect( s.sign_a, s.in_msg_a[31] )
+    s.connect( s.sign_b, s.in_msg_b[31] )
 
-    # Count how many leftbounds are in the input B
+    # A unsign unit
 
-    s.in_msg_b_bits_cnt = LeftBoundCounter()
-    s.connect( s.in_msg_b_bits_cnt.in_, s.in_msg_b )
+    s.unsign_a = UnsignUnit( 32 )
+    s.connect( s.unsign_a.in_, s.in_msg_a )
 
-    # Compare number of ones in A and B
+    # B unsign unit
 
-    s.b_a_num_one_cmp = m = GtComparator(6)
-    s.connect_dict({
-      m.in0    : s.in_msg_b_bits_cnt.out,
-      m.in1    : s.in_msg_a_bits_cnt.out,
-      m.out    : s.swap_ab,
-    })
-
-    #---------------------------------------------------------------------
-    # Swap muxes
-    #---------------------------------------------------------------------
-
-    # A swap mux
-
-    s.swap_a_mux = m = Mux(32,2)
-    s.connect_dict({
-      m.sel                         : s.swap_mux_sel,
-      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.in_msg_a,
-      m.in_[ IN_MUX_SEL_SWAP ]      : s.in_msg_b,
-    })
-
-    # B swap mux
-
-    s.swap_b_mux = m = Mux(32,2)
-    s.connect_dict({
-      m.sel                         : s.swap_mux_sel,
-      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.in_msg_b,
-      m.in_[ IN_MUX_SEL_SWAP ]      : s.in_msg_a,
-    })
+    s.unsign_b = UnsignUnit( 32 )
+    s.connect( s.unsign_b.in_, s.in_msg_b )
 
     #---------------------------------------------------------------------
     # Combinational logic after swap
@@ -122,7 +92,7 @@ class IntMulIterVarLatDpath (Model):
     # A zero extend
 
     s.a_zext = ZeroExtender(32,64)
-    s.connect( s.a_zext.in_, s.swap_a_mux.out )
+    s.connect( s.a_zext.in_, s.unsign_a.out )
 
     # A mux
 
@@ -142,7 +112,7 @@ class IntMulIterVarLatDpath (Model):
     s.b_mux = m = Mux(32,2)
     s.connect_dict({
       m.sel    : s.b_mux_sel,
-      m.in_[ B_MUX_SEL_SETUP ] : s.swap_b_mux.out,
+      m.in_[ B_MUX_SEL_SETUP ] : s.unsign_b.out,
       m.in_[ B_MUX_SEL_CALC  ] : s.b_shift_out,
     })
 
@@ -154,7 +124,6 @@ class IntMulIterVarLatDpath (Model):
       m.out   : s.b_equ_zero,
     })
 
-    # B trailing zero counter
     #---------------------------------------------------------------------
     # Combinational logic before result register
     #---------------------------------------------------------------------
@@ -202,15 +171,14 @@ class IntMulIterVarLatDpath (Model):
     s.connect_dict({
       m.in_   : s.a_reg.out,
       m.shamt : s.shamt,
+      m.out   : s.a_shift_out,
     })
-
-    s.connect( s.a_shift.out, s.a_shift_out )
 
     #---------------------------------------------------------------------
     # Combinational logic after B register
     #---------------------------------------------------------------------
 
-    # s.connect least significant bit to status signal
+    # Connect least significant bit to status signal
 
     s.connect( s.b_reg.out[0], s.b_reg_lsb )
 
@@ -220,46 +188,32 @@ class IntMulIterVarLatDpath (Model):
     s.connect_dict({
       m.in_   : s.b_reg.out,
       m.shamt : s.shamt,
+      m.out   : s.b_shift_out,
     })
 
-    s.connect( s.b_shift.out, s.b_shift_out )
-
-    # Number of consecutive zeros in the LSB and is considered the
-    # leading zeros
-
-    s.b_trailzero = m = TrailingZeroCounter()
+    s.b_shift_one = m = RightLogicalShifter(32,6)
     s.connect_dict({
       m.in_   : s.b_reg.out,
-      m.out   : s.b_leading_zero,
+      m.shamt : 1,
     })
 
-    # B trailing one counter
-    # Number of consecutive ones in the LSB and is considered the
-    # leading ones
+    # Determine position of least significant set bit, use this for shift
 
-    s.b_trailone = m = TrailingOneCounter()
+    s.encoder = m = ReversePriorityEncoder()
     s.connect_dict({
-      m.in_   : s.b_reg.out,
-      m.out   : s.b_leading_one,
+      m.in_   : s.b_shift_one.out,
+      m.out   : s.b_tail_zeros,
     })
 
     #---------------------------------------------------------------------
     # Combinational logic after result register
     #---------------------------------------------------------------------
 
-    # Subtractor
-
-    s.sub = m = Subtractor(64)
-    s.connect_dict({
-      m.in0 : s.a_shift.out,
-      m.in1 : s.a_reg.out,
-    })
-
     # Adder
 
     s.adder = m = Adder(64)
     s.connect_dict({
-      m.in0 : s.sub.out,
+      m.in0 : s.a_reg.out,
       m.in1 : s.result_reg.out,
     })
 
@@ -270,13 +224,23 @@ class IntMulIterVarLatDpath (Model):
       m.sel                       : s.add_mux_sel,
       m.in_[ ADD_MUX_SEL_RESULT ] : s.result_reg.out,
       m.in_[ ADD_MUX_SEL_ADD    ] : s.adder.out,
+      m.out                       : s.add_mux_out,
     })
 
-    s.connect( s.add_mux.out, s.add_mux_out )
+    # Result Sign Unit
 
-    # Direct output result register
+    s.signed_result = SignUnit( 64 )
+    s.connect( s.signed_result.in_, s.result_reg.out )
 
-    s.connect( s.result_reg.out, s.out_msg )
+    # Signed Result Mux
+
+    s.signed_result_mux = m = Mux(64,2)
+    s.connect_dict({
+      m.sel                            : s.sign_mux_sel,
+      m.in_[ SIGN_MUX_SEL_NOT_SIGNED ] : s.result_reg.out,
+      m.in_[ SIGN_MUX_SEL_SIGNED     ] : s.signed_result.out,
+      m.out                            : s.out_msg
+    })
 
 #=========================================================================
 # Iterative Var Latency Integer Multiplier Control
@@ -306,15 +270,15 @@ class IntMulIterVarLatCtrl( Model ):
     s.result_mux_sel = OutPort (RESULT_MUX_SEL_NBITS)
     s.add_mux_sel    = OutPort (ADD_MUX_SEL_NBITS)
     s.shamt          = OutPort (6)
-    s.swap_mux_sel   = OutPort (IN_SWAP_MUX_SEL_NBITS)
+    s.sign_mux_sel   = OutPort (SIGN_MUX_SEL_NBITS)
 
     # Status signals (dpath -> ctrl)
 
     s.b_reg_lsb      = InPort  (1)
     s.b_equ_zero     = InPort  (1)
-    s.b_leading_zero = InPort  (6)
-    s.b_leading_one  = InPort  (6)
-    s.swap_ab        = InPort  (1)
+    s.b_tail_zeros   = InPort  (6)
+    s.sign_a         = InPort  (1)
+    s.sign_b         = InPort  (1)
 
   def elaborate_logic( s ):
 
@@ -323,11 +287,6 @@ class IntMulIterVarLatCtrl( Model ):
     # specific encoding of the mux select bits!
 
     s.connect( s.b_reg_lsb, s.add_mux_sel )
-
-    # Directly s.connect swap select to B-has-more-one signal
-    # if B has more one, then we swap A and B
-
-    s.connect( s.swap_mux_sel, s.swap_ab )
 
     # State element
 
@@ -424,10 +383,13 @@ class IntMulIterVarLatCtrl( Model ):
     @s.combinational
     def extra_logic():
 
-      # Assign shift amount to B's number leading zeros but at least 1
+      # Assign shift amount to B's number trailing zeros but at least 1
 
-      s.shamt.value = s.b_leading_zero.value if s.b_leading_zero.value > 0 \
-        else s.b_leading_one.value
+      s.shamt.value = s.b_tail_zeros + 1;
+
+      # If either input is signed, make the output signed as well
+
+      s.sign_mux_sel.value = s.sign_a ^ s.sign_b
 
 
 class IterMul( Model ):
@@ -456,7 +418,7 @@ class IterMul( Model ):
     s.dpath = IntMulIterVarLatDpath()
     s.ctrl  = IntMulIterVarLatCtrl()
 
-    # s.connect input interface to dpath/ctrl
+    # Connect input interface to dpath/ctrl
 
     s.connect( s.in0,           s.dpath.in_msg_a  )
     s.connect( s.in1,           s.dpath.in_msg_b  )
@@ -482,14 +444,14 @@ class IterMul( Model ):
       x.result_mux_sel : y.result_mux_sel,
       x.add_mux_sel    : y.add_mux_sel,
       x.shamt          : y.shamt,
-      x.swap_mux_sel   : y.swap_mux_sel,
+      x.sign_mux_sel   : y.sign_mux_sel,
 
       # Status Signals (dpath -> ctrl)
       x.b_reg_lsb      : y.b_reg_lsb,
       x.b_equ_zero     : y.b_equ_zero,
-      x.b_leading_zero : y.b_leading_zero,
-      x.b_leading_one  : y.b_leading_one,
-      x.swap_ab        : y.swap_ab,
+      x.b_tail_zeros   : y.b_tail_zeros,
+      x.sign_a         : y.sign_a,
+      x.sign_b         : y.sign_b,
     })
 
   #-----------------------------------------------------------------------
@@ -510,8 +472,8 @@ class IterMul( Model ):
     line_trace_str = " {} {} | {} {} | {} {} | {} " \
         .format( s.dpath.in_msg_a,
                  s.dpath.in_msg_b,
-                 s.dpath.swap_a_mux.out,
-                 s.dpath.swap_b_mux.out,
+                 s.dpath.unsign_a.out,
+                 s.dpath.unsign_b.out,
                  s.dpath.a_reg.out,
                  s.dpath.b_reg.out,
                  s.dpath.result_reg.out[0:32], )
@@ -520,177 +482,65 @@ class IterMul( Model ):
     if s.ctrl.state.out == s.ctrl.STATE_CALC: line_trace_str += "C"
     if s.ctrl.state.out == s.ctrl.STATE_DONE: line_trace_str += "D"
 
-    line_trace_str += "s" if s.dpath.swap_ab else "-"
+    line_trace_str += "s" if s.dpath.sign_mux_sel else "-"
 
     return "{} ({}) {}".format( in_str, line_trace_str, out_str )
 
 
 #-------------------------------------------------------------------------
-# Bits Counter Tree Style
+# ReversePriorityEncoder
 #-------------------------------------------------------------------------
-# Count how many ones are in the input.
-# The other style is to use several small Lookup Tables and add together
-# the results.
-
-class PopCount32( Model ):
+class ReversePriorityEncoder( Model ):
 
   def __init__( s ):
     s.in_  = InPort  ( 32 )
     s.out  = OutPort ( 6 )
+    s.val  = OutPort ( 1 )
 
   def elaborate_logic( s ):
-
-    # Count how many ones are in the input. Start by counting the
-    # neighbour two bits, then count neighbour four bits, until
-    # neighbour 16 bits. Each result is stored in different space of the
-    # data so they don't interfere with each other.
-
-    # TODO: workaround for sensitivity list limitation... fix
-
-    s.temp0 = Wire( 32 )
-    s.temp1 = Wire( 32 )
-    s.temp2 = Wire( 32 )
-    s.temp3 = Wire( 32 )
-    s.temp4 = Wire( 32 )
-
-    @s.combinational
-    def stage0():
-      s.temp0.value = ((s.in_   >> 1 ) & 0x55555555) + (s.in_   & 0x55555555)
-
-    @s.combinational
-    def stage1():
-      s.temp1.value = ((s.temp0 >> 2 ) & 0x33333333) + (s.temp0 & 0x33333333)
-
-    @s.combinational
-    def stage2():
-      s.temp2.value = ((s.temp1 >> 4 ) & 0x0f0f0f0f) + (s.temp1 & 0x0f0f0f0f)
-
-    @s.combinational
-    def stage3():
-      s.temp3.value = ((s.temp2 >> 8 ) & 0x00ff00ff) + (s.temp2 & 0x00ff00ff)
-
-    @s.combinational
-    def stage4():
-      s.temp4.value = ((s.temp3 >> 16) & 0x0000ffff) + (s.temp3 & 0x0000ffff)
-
-    s.connect( s.out, s.temp4[0:6] )
-
-    #s.temp = [Wire( 32 ) for x in xrange(5)]
-    #s.connect( s.out, s.temp[4][0:6] )
-    #@s.combinational
-    #def comb_logic():
-    #  s.temp[0].value = ((s.in_     >> 1 ) & 0x55555555) + (s.in_     & 0x55555555)
-    #  s.temp[1].value = ((s.temp[0] >> 2 ) & 0x33333333) + (s.temp[0] & 0x33333333)
-    #  s.temp[2].value = ((s.temp[1] >> 4 ) & 0x0f0f0f0f) + (s.temp[1] & 0x0f0f0f0f)
-    #  s.temp[3].value = ((s.temp[2] >> 8 ) & 0x00ff00ff) + (s.temp[2] & 0x00ff00ff)
-    #  s.temp[4].value = ((s.temp[3] >> 16) & 0x0000ffff) + (s.temp[3] & 0x0000ffff)
-
-#-------------------------------------------------------------------------
-# Trailing Zero Counter
-#-------------------------------------------------------------------------
-# Counting consecutive trailing zero bits
-class TrailingZeroCounter( Model ):
-
-  def __init__( s ):
-    s.in_  = InPort  ( 32 )
-    s.out  = OutPort ( 6 )
-
-  def elaborate_logic( s ):
-
-    s.bits_cnt = PopCount32()
-
-    # TODO: two combinational blocks needed to break combinational path
-    #       fix later!
-    @s.combinational
-    def count_input():
-
-      # Count how many trailing zeros are in the input.
-      # First we take the input and minus it by 1, so the trailing zeros
-      # will become all ones and the last one will will become zero.
-      # Then we xor input with this result. Higher bits are the same so
-      # they becomes 0 and lower bits will differ, including the last
-      # one and the trailing zeros.
-
-      s.bits_cnt.in_.value = s.in_ ^ (s.in_ - 1)
-
-    @s.combinational
-    def count_xor():
-
-      # Then we count how many ones are in the xor result.
-      # Number of zeros should be number of ones in the xor_result - 1
-
-      s.out.value = s.bits_cnt.out - 1 if s.in_ != 0 else 32
-
-#-------------------------------------------------------------------------
-# Trailing One Counter
-#-------------------------------------------------------------------------
-# Counting consecutive trailing one bits
-class TrailingOneCounter( Model ):
-
-  def __init__( s ):
-    s.in_  = InPort  ( 32 )
-    s.out  = OutPort ( 6 )
-
-  def elaborate_logic( s ):
-
-    s.bits_cnt = PopCount32()
-
-    @s.combinational
-    def count_input():
-
-      # Count how many trailing ones are in the input.
-      # First we take the input and add it by 1, so the trailing ones
-      # will become all zeros and the last zero will will become one.
-      # Then we xor input with this result. Higher bits are the same so
-      # they becomes 0 and lower bits will differ, including the last
-      # zero and the trailing ones.
-
-      s.bits_cnt.in_.value = s.in_ ^ (s.in_ + 1)
-
-    @s.combinational
-    def count_xor():
-
-      # Then we count how many ones are in the xor result.
-      # Number of zeros should be number of ones in the xor_result - 1
-
-      s.out.value = s.bits_cnt.out - 1 if s.in_ != 0xffffffff else 32
-
-#-------------------------------------------------------------------------
-# Left boundary Counter
-#-------------------------------------------------------------------------
-# Left boundaries are the bits which is different with its left neighbor
-class LeftBoundCounter( Model ):
-
-  def __init__( s ):
-    s.in_  = InPort  ( 32 )
-    s.out  = OutPort ( 6 )
-
-  def elaborate_logic( s ):
-    s.xor_result = Wire( 32 )
-
-    s.r_shiter = m = RightLogicalShifter(32)
-    s.connect_dict({
-      m.in_   : s.in_,
-      m.shamt : 1,
-    })
-
-    s.pop_cnt = m = PopCount32()
-    s.connect_dict({
-      m.in_    : s.xor_result,
-      m.out    : s.out,
-    })
 
     @s.combinational
     def comb_logic():
 
-      # XOR every bit with it's left neighbor, if one bit is having a
-      # different value with it's left neighbor, then it's a left boundary
-      # The XOR result will be one for the left boundaries
-      # We then count the number of left boundaries from the XOR result
-      # If MSBs are 0, then we don't count it as a left boundary and this
-      # is only for our multiplier purpose
+      # Look-up table for encodings
 
-      s.xor_result.value = s.in_ ^ s.r_shiter.out
+      if   s.in_[ 0]: s.out.v =  0
+      elif s.in_[ 1]: s.out.v =  1
+      elif s.in_[ 2]: s.out.v =  2
+      elif s.in_[ 3]: s.out.v =  3
+      elif s.in_[ 4]: s.out.v =  4
+      elif s.in_[ 5]: s.out.v =  5
+      elif s.in_[ 6]: s.out.v =  6
+      elif s.in_[ 7]: s.out.v =  7
+      elif s.in_[ 8]: s.out.v =  8
+      elif s.in_[ 9]: s.out.v =  9
+      elif s.in_[10]: s.out.v = 10
+      elif s.in_[11]: s.out.v = 11
+      elif s.in_[12]: s.out.v = 12
+      elif s.in_[13]: s.out.v = 13
+      elif s.in_[14]: s.out.v = 14
+      elif s.in_[15]: s.out.v = 15
+      elif s.in_[16]: s.out.v = 16
+      elif s.in_[17]: s.out.v = 17
+      elif s.in_[18]: s.out.v = 18
+      elif s.in_[19]: s.out.v = 19
+      elif s.in_[20]: s.out.v = 20
+      elif s.in_[21]: s.out.v = 21
+      elif s.in_[22]: s.out.v = 22
+      elif s.in_[23]: s.out.v = 23
+      elif s.in_[24]: s.out.v = 24
+      elif s.in_[25]: s.out.v = 25
+      elif s.in_[26]: s.out.v = 26
+      elif s.in_[27]: s.out.v = 27
+      elif s.in_[28]: s.out.v = 28
+      elif s.in_[29]: s.out.v = 29
+      elif s.in_[30]: s.out.v = 30
+      elif s.in_[31]: s.out.v = 31
+      else:           s.out.v =  0
+
+      # Output is valid only if there is a 1 in the input
+
+      s.val.v = s.in_ != 0
 
 #-------------------------------------------------------------------------
 # Register
@@ -734,13 +584,8 @@ class RegRst( Model ):
   @capture_args
   def __init__( self, nbits = 1, reset_value = 0 ):
 
-    # Ports
-
     self.in_ = InPort( nbits )
     self.out = OutPort( nbits )
-
-    # Constants
-
     self.reset_value = reset_value
 
   def elaborate_logic( self ):
@@ -804,24 +649,6 @@ class Adder( Model ):
       s.temp.value = t0 + t1 + s.cin.value
 
 #-------------------------------------------------------------------------
-# Subtractor
-#-------------------------------------------------------------------------
-
-class Subtractor( Model ):
-
-  @capture_args
-  def __init__( s, nbits = 1 ):
-
-    s.in0 = InPort  ( nbits )
-    s.in1 = InPort  ( nbits )
-    s.out = OutPort ( nbits )
-
-  def elaborate_logic( s ):
-    @s.combinational
-    def comb_logic():
-      s.out.value = s.in0.value - s.in1.value;
-
-#-------------------------------------------------------------------------
 # ZeroExtender
 #-------------------------------------------------------------------------
 class ZeroExtender( Model ):
@@ -858,23 +685,6 @@ class ZeroComparator( Model ):
       s.out.value = s.in_.value == 0
 
 #-------------------------------------------------------------------------
-# Greater-Than Comparator
-#-------------------------------------------------------------------------
-class GtComparator( Model ):
-
-  @capture_args
-  def __init__( s, nbits = 1 ):
-
-    s.in0 = InPort  ( nbits )
-    s.in1 = InPort  ( nbits )
-    s.out = OutPort ( 1     )
-
-  def elaborate_logic( s ):
-    @s.combinational
-    def comb_logic():
-      s.out.value = s.in0.value > s.in1.value
-
-#-------------------------------------------------------------------------
 # LeftLogicalShifter
 #-------------------------------------------------------------------------
 class LeftLogicalShifter( Model ):
@@ -907,6 +717,42 @@ class RightLogicalShifter( Model ):
     @s.combinational
     def comb_logic():
       s.out.value = s.in_.value >> s.shamt.value
+
+#-------------------------------------------------------------------------
+# UnsignUnit
+#-------------------------------------------------------------------------
+class UnsignUnit( Model ):
+
+  @capture_args
+  def __init__( s, nbits ):
+
+    s.nbits = nbits
+    s.in_ = InPort  ( nbits )
+    s.out = OutPort ( nbits )
+
+  def elaborate_logic( s ):
+    @s.combinational
+    def comb_logic():
+      if s.in_.value[s.nbits-1]:
+        s.out.value = ~s.in_.value + 1
+      else:
+        s.out.value = s.in_.value
+
+#-------------------------------------------------------------------------
+# SignUnit
+#-------------------------------------------------------------------------
+class SignUnit( Model ):
+
+  @capture_args
+  def __init__( s, nbits = 1 ):
+
+    s.in_ = InPort  ( nbits )
+    s.out = OutPort ( nbits )
+
+  def elaborate_logic( s ):
+    @s.combinational
+    def comb_logic():
+      s.out.value = ~s.in_.value + 1
 
 #-------------------------------------------------------------------------
 # Utility linetracing function
