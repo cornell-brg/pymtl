@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 #=========================================================================
-# struct_chain.py [options] nbits nlinks nassigns
+# vchain_comb.py [options] nbits nlinks nassigns
 #=========================================================================
 #
 #  -h --help           Display this message
@@ -14,8 +14,8 @@
 #
 #  --profile           Use cProfile on the simulation.
 #
-# Benchmark testing the efficiency of entirely structural designs. Wires
-# many structural PassThrough modules together in series.
+# Benchmark testing the efficiency of purely combinational design. Wires
+# many combinational PassThrough modules together in series.
 #
 
 import argparse
@@ -43,6 +43,7 @@ def parse_cmdline():
 
   p.add_argument( "--elaborate_only", action="store_true" )
   p.add_argument( "--profile",        action="store_true" )
+
   p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
 
   p.add_argument( "nbits",    type=int )
@@ -63,7 +64,7 @@ def get_filename():
   return splitext( basename( __file__ ) )[0]
 
 #-------------------------------------------------------------------------
-# main
+# test_func
 #-------------------------------------------------------------------------
 
 def test_func( model_class, sim_class, opts ):
@@ -80,9 +81,10 @@ def test_func( model_class, sim_class, opts ):
 
   for i in range( opts.nassigns ):
     model.in_.value = i
+    sim.eval_combinational()
     assert model.out.value == i
 
-  print "Simulation done! Executed: {} assigns".format( opts.nassigns )
+  print "Simulation done! Executed: {} evals".format( opts.nassigns )
 
 #-------------------------------------------------------------------------
 # main
@@ -96,11 +98,11 @@ def main():
 
   # Import proper model
   if   opts.kernel == "v0":
-    from struct_vchain_v0 import ValueChain     as model_class
-    from struct_vchain_v0 import SimulationTool as sim_class
+    from vchain_comb_v0 import ValueChain     as model_class
+    from vchain_comb_v0 import SimulationTool as sim_class
   elif opts.kernel == "v1":
-    from struct_vchain_v1 import ValueChain     as model_class
-    from struct_vchain_v1 import SimulationTool as sim_class
+    from vchain_comb_v1 import ValueChain     as model_class
+    from vchain_comb_v1 import SimulationTool as sim_class
 
   # Run the test, profile if necessary
   if opts.profile:

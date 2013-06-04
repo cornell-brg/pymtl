@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 #=========================================================================
-# tick_chain.py [options] nbits nlinks nassigns
+# vchain_tick.py [options] nbits nlinks nassigns
 #=========================================================================
 #
 #  -h --help           Display this message
@@ -97,11 +97,11 @@ def main():
 
   # Import proper model
   if   opts.kernel == "v0":
-    from tick_vchain_v0 import ValueChain     as model_class
-    from tick_vchain_v0 import SimulationTool as sim_class
+    from vchain_tick_v0 import ValueChain     as model_class
+    from vchain_tick_v0 import SimulationTool as sim_class
   elif opts.kernel == "v1":
-    from tick_vchain_v1 import ValueChain     as model_class
-    from tick_vchain_v1 import SimulationTool as sim_class
+    from vchain_tick_v1 import ValueChain     as model_class
+    from vchain_tick_v1 import SimulationTool as sim_class
 
   # Run the test, profile if necessary
   if opts.profile:
