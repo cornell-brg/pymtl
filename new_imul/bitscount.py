@@ -26,55 +26,21 @@ class PopCount32( Model ):
     # neighbour 16 bits. Each result is stored in different space of the
     # data so they don't interfere with each other.
 
-    # TODO: workaround for sensitivity list limitation... fix
-
-    s.temp0 = Wire( 32 )
-    s.temp1 = Wire( 32 )
-    s.temp2 = Wire( 32 )
-    s.temp3 = Wire( 32 )
-    s.temp4 = Wire( 32 )
+    s.temp = [ Wire( 32 ) for x in xrange(5) ]
 
     @s.combinational
-    def stage0():
-      #s.temp[0].value = ((s.in_   >> 1 ) & 0x55555555) + (s.in_   & 0x55555555)
-      s.temp0.value = ((s.in_   >> 1 ) & 0x55555555) + (s.in_   & 0x55555555)
+    def comb_logic():
+      s.temp[0].value = ((s.in_     >> 1 ) & 0x55555555) + (s.in_     & 0x55555555)
+      s.temp[1].value = ((s.temp[0] >> 2 ) & 0x33333333) + (s.temp[0] & 0x33333333)
+      s.temp[2].value = ((s.temp[1] >> 4 ) & 0x0f0f0f0f) + (s.temp[1] & 0x0f0f0f0f)
+      s.temp[3].value = ((s.temp[2] >> 8 ) & 0x00ff00ff) + (s.temp[2] & 0x00ff00ff)
+      s.temp[4].value = ((s.temp[3] >> 16) & 0x0000ffff) + (s.temp[3] & 0x0000ffff)
 
-    @s.combinational
-    def stage1():
-      #s.temp[1].value = ((s.temp[0] >> 2 ) & 0x33333333) + (s.temp[0] & 0x33333333)
-      s.temp1.value = ((s.temp0 >> 2 ) & 0x33333333) + (s.temp0 & 0x33333333)
-
-    @s.combinational
-    def stage2():
-      #s.temp[2].value = ((s.temp[1] >> 4 ) & 0x0f0f0f0f) + (s.temp[1] & 0x0f0f0f0f)
-      s.temp2.value = ((s.temp1 >> 4 ) & 0x0f0f0f0f) + (s.temp1 & 0x0f0f0f0f)
-
-    @s.combinational
-    def stage3():
-      #s.temp[3].value = ((s.temp[2] >> 8 ) & 0x00ff00ff) + (s.temp[2] & 0x00ff00ff)
-      s.temp3.value = ((s.temp2 >> 8 ) & 0x00ff00ff) + (s.temp2 & 0x00ff00ff)
-
-    @s.combinational
-    def stage4():
-      #s.temp[4].value = ((s.temp[3] >> 16) & 0x0000ffff) + (s.temp[3] & 0x0000ffff)
-      s.temp4.value = ((s.temp3 >> 16) & 0x0000ffff) + (s.temp3 & 0x0000ffff)
-
-    s.connect( s.out, s.temp4[0:6] )
-
-    #s.temp = [Wire( 32 ) for x in xrange(5)]
-    #s.connect( s.out, s.temp[4][0:6] )
-    #@s.combinational
-    #def comb_logic():
-    #  s.temp[0].value = ((s.in_     >> 1 ) & 0x55555555) + (s.in_     & 0x55555555)
-    #  s.temp[1].value = ((s.temp[0] >> 2 ) & 0x33333333) + (s.temp[0] & 0x33333333)
-    #  s.temp[2].value = ((s.temp[1] >> 4 ) & 0x0f0f0f0f) + (s.temp[1] & 0x0f0f0f0f)
-    #  s.temp[3].value = ((s.temp[2] >> 8 ) & 0x00ff00ff) + (s.temp[2] & 0x00ff00ff)
-    #  s.temp[4].value = ((s.temp[3] >> 16) & 0x0000ffff) + (s.temp[3] & 0x0000ffff)
+    s.connect( s.out, s.temp[4][0:6] )
 
   def line_trace( s ):
     return "{} ({}) {}" \
-      .format( s.in_, s.temp4, s.out )
-      #.format( s.in_, s.temp[4], s.out )
+      .format( s.in_, s.temp[4], s.out )
 
 #-------------------------------------------------------------------------
 # Trailing Zero Counter
