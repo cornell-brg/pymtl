@@ -1,5 +1,8 @@
 from new_pymtl import *
 
+#=======================================================================
+# FullAdder
+#=======================================================================
 class FullAdder( Model ):
   def __init__( s ):
     s.in0  = InPort ( 1 )
@@ -17,7 +20,9 @@ class FullAdder( Model ):
       s.sum.value  = (a ^ b) ^ c
       s.cout.value = (a & b) | (a & c) | (b & c)
 
-
+#=======================================================================
+# RippleCarryRTL
+#=======================================================================
 class RippleCarryRTL( Model ):
   def __init__( s, nbits ):
     s.nbits = nbits
@@ -35,7 +40,45 @@ class RippleCarryRTL( Model ):
       s.connect( s.adders[i+1].cin, s.adders[i].cout )
     s.connect( s.adders[0].cin, 0 )
 
+#=======================================================================
+# RippleCarryMerged
+#=======================================================================
+class RippleCarryRTLMerged( Model ):
+  def __init__( s, nbits ):
+    s.nbits = nbits
+    s.in0 = InPort ( nbits )
+    s.in1 = InPort ( nbits )
+    s.sum = OutPort( nbits )
 
+  def elaborate_logic( s ):
+    s.fa_in0  = [ Wire( 1 ) for i in xrange( s.nbits ) ]
+    s.fa_in1  = [ Wire( 1 ) for i in xrange( s.nbits ) ]
+    s.fa_cin  = [ Wire( 1 ) for i in xrange( s.nbits ) ]
+    s.fa_sum  = [ Wire( 1 ) for i in xrange( s.nbits ) ]
+    s.fa_cout = [ Wire( 1 ) for i in xrange( s.nbits ) ]
+
+    # connect adders
+    for i in xrange( s.nbits ):
+      s.connect( s.fa_in0[i], s.in0[i] )
+      s.connect( s.fa_in1[i], s.in1[i] )
+      s.connect( s.fa_sum[i], s.sum[i] )
+    for i in xrange( s.nbits - 1 ):
+      s.connect( s.fa_cin[i+1], s.fa_cout[i] )
+    s.connect( s.fa_cin[0], 0 )
+
+    # create a combinational block merging logic of all fulladders
+    @s.combinational
+    def comb_logic():
+      for i in range( s.nbits ):
+        a = s.fa_in0[ i ]
+        b = s.fa_in1[ i ]
+        c = s.fa_cin[ i ]
+        s.fa_sum[i].value  = (a ^ b) ^ c
+        s.fa_cout[i].value = (a & b) | (a & c) | (b & c)
+
+#=======================================================================
+# RippleCarryCL
+#=======================================================================
 class RippleCarryCL( Model ):
   def __init__( s, nbits ):
     s.in0 = InPort ( nbits )

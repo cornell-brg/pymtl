@@ -11,8 +11,10 @@
 #                       v1 : pymtl v1
 #
 #  --impl              Choose model implementation (default cl)
-#                       cl  : cycle level
-#                       rtl : register-transfer level
+#                       cl   : cycle level
+#                       rtl  : register-transfer level
+#                       rtlm : register-transfer level with merged
+#                              combinational logic (v1 only)
 #
 #  --elaborate_only    Only perform elaboration.
 #
@@ -49,7 +51,7 @@ def parse_cmdline():
 
   p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
 
-  p.add_argument( "--impl", default="rtl", choices=["cl","rtl"] )
+  p.add_argument( "--impl", default="rtl", choices=["cl","rtl","rtlm"] )
 
   p.add_argument( "nbits",    type=int )
   p.add_argument( "nadds",    type=int )
@@ -142,6 +144,10 @@ def main():
     from ripple_carry_v1 import SimulationTool as sim_class
     from ripple_carry_v1 import Bits           as Bits
     from ripple_carry_v1 import RippleCarryCL  as model_class
+  elif opts.kernel == "v1" and opts.impl == "rtlm":
+    from ripple_carry_v1 import SimulationTool       as sim_class
+    from ripple_carry_v1 import Bits                 as Bits
+    from ripple_carry_v1 import RippleCarryRTLMerged as model_class
 
   test_vectors = gen_rand_test( Bits, opts.nbits, opts.nadds )
 
