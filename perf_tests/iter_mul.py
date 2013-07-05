@@ -19,6 +19,8 @@
 #
 #  --profile           Use cProfile on the simulation.
 #
+#  --stats             Collect and dump simulator stats.
+#
 # Benchmark testing of a variable latency iterative multiplier.
 #
 
@@ -47,6 +49,7 @@ def parse_cmdline():
 
   p.add_argument( "--elaborate_only", action="store_true" )
   p.add_argument( "--profile",        action="store_true" )
+  p.add_argument( "--stats",          action="store_true" )
 
   p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
 
@@ -1137,6 +1140,12 @@ def test_func( model_class, sim_class, opts, test_vectors ):
 
   #sim.print_line_trace()
   print "Simulation done! Executed: {} cycles".format( sim_ncycles )
+
+  if opts.stats:
+    sim.stats.print_stats()
+    filename = ("{pfx}-{kernel}-{impl}-{nmults}-e{elaborate_only}.p"
+                .format( pfx = get_filename(), **vars( opts ) ) )
+    sim.stats.pickle_stats( filename )
 
 #-------------------------------------------------------------------------
 # main
