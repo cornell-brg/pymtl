@@ -1142,10 +1142,10 @@ def test_func( model_class, sim_class, opts, test_vectors ):
   print "Simulation done! Executed: {} cycles".format( sim_ncycles )
 
   if opts.stats:
-    sim.stats.print_stats()
+    sim.metrics.print_metrics()
     filename = ("{pfx}-{kernel}-{impl}-{nmults}-e{elaborate_only}.p"
                 .format( pfx = get_filename(), **vars( opts ) ) )
-    sim.stats.pickle_stats( filename )
+    sim.metrics.pickle_metrics( filename )
 
 #-------------------------------------------------------------------------
 # main
