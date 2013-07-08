@@ -107,7 +107,8 @@ def test_func( model_class, sim_class, opts, test_vectors ):
   print "Elaboration done..."
   if opts.elaborate_only: return
 
-  sim = sim_class( model )
+  if   not opts.stats: sim = sim_class( model )
+  else:                sim = sim_class( model, collect_metrics = True )
   print "Simulator Creation done..."
 
   sim_ncycles = 0
