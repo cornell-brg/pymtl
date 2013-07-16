@@ -1122,22 +1122,47 @@ def test_func( model_class, sim_class, opts, test_vectors ):
 
   sim.reset()
 
-  model.in_val.value  = 1
-  model.out_rdy.value = 1
+  # Hacky handling for v0 rtl
+  if opts.kernel == "v0" and opts.impl == "rtl":
 
-  i = idx = 0
-  sim_ncycles = 2
-  while i < opts.nmults or not model.out_val.value:
-    if model.in_rdy.value:
-      model.in0.value = test_vectors[idx][0]
-      model.in1.value = test_vectors[idx][1]
-    #sim.print_line_trace()
-    sim.cycle()
-    if model.out_val.value:
-      assert model.out_msg.value == test_vectors[idx][2]
-      i += 1
-      idx = i % 1000
-    sim_ncycles += 1
+    model.in_val.value  = 1
+    model.out_rdy.value = 1
+
+    i = idx = 0
+    sim_ncycles = 2
+    while i < opts.nmults or not model.out_val.value:
+      if model.in_rdy.value:
+        model.in0.value = test_vectors[idx][0]
+        model.in1.value = test_vectors[idx][1]
+      #sim.print_line_trace()
+      sim.cycle()
+      if model.out_val.value:
+        assert model.out_msg.value == test_vectors[idx][2]
+        i += 1
+        idx = i % 1000
+      sim_ncycles += 1
+
+  # All other configs
+  else:
+
+    model.in_.val.value  = 1
+    model.out.rdy.value = 1
+
+    i = idx = 0
+    sim_ncycles = 2
+    while i < opts.nmults or not model.out.val.value:
+      if model.in_.rdy.value:
+        model.in_.msg.value[32:64] = test_vectors[idx][0]
+        model.in_.msg.value[ 0:32] = test_vectors[idx][1]
+        #model.in0.value = test_vectors[idx][0]
+        #model.in1.value = test_vectors[idx][1]
+      #sim.print_line_trace()
+      sim.cycle()
+      if model.out.val.value:
+        assert model.out.msg.value == test_vectors[idx][2]
+        i += 1
+        idx = i % 1000
+      sim_ncycles += 1
 
   #sim.print_line_trace()
   print "Simulation done! Executed: {} cycles".format( sim_ncycles )

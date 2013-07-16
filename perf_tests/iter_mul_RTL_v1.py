@@ -1,4 +1,5 @@
-from new_pymtl  import *
+from new_pymtl import *
+from new_pmlib import InValRdyBundle, OutValRdyBundle
 
 # Define datapath and control unit models here
 
@@ -32,7 +33,7 @@ ADD_MUX_SEL_X           = 0
 # Iterative Var Latency Integer Multiplier Dapapath
 #=========================================================================
 
-class IntMulIterVarLatDpath (Model):
+class IntMulIterVarLatDpath( Model ):
 
   def __init__( s ):
 
@@ -400,14 +401,8 @@ class IterMul( Model ):
     # Declare ports and wires
     #---------------------------------------------------------------------
 
-    s.in0     = InPort  (32)
-    s.in1     = InPort  (32)
-    s.in_val  = InPort  (1 )
-    s.in_rdy  = OutPort (1 )
-
-    s.out_msg = OutPort (32)
-    s.out_val = OutPort (1 )
-    s.out_rdy = InPort  (1 )
+    s.in_     = InValRdyBundle( 64 )
+    s.out     = OutValRdyBundle( 32 )
 
   def elaborate_logic( s ):
 
@@ -420,16 +415,16 @@ class IterMul( Model ):
 
     # Connect input interface to dpath/ctrl
 
-    s.connect( s.in0,           s.dpath.in_msg_a  )
-    s.connect( s.in1,           s.dpath.in_msg_b  )
-    s.connect( s.in_val,        s.ctrl.in_val     )
-    s.connect( s.in_rdy,        s.ctrl.in_rdy     )
+    s.connect( s.in_.msg[32:64], s.dpath.in_msg_a  )
+    s.connect( s.in_.msg[ 0:32], s.dpath.in_msg_b  )
+    s.connect( s.in_.val,        s.ctrl.in_val     )
+    s.connect( s.in_.rdy,        s.ctrl.in_rdy     )
 
     # s.connect dpath/ctrl to output interface
 
-    s.connect( s.dpath.out_msg[0:32], s.out_msg )
-    s.connect( s.ctrl.out_val,        s.out_val )
-    s.connect( s.ctrl.out_rdy,        s.out_rdy )
+    s.connect( s.dpath.out_msg[0:32], s.out.msg )
+    s.connect( s.ctrl.out_val,        s.out.val )
+    s.connect( s.ctrl.out_rdy,        s.out.rdy )
 
     # s.connect ports with the same name in dpath and ctrl
 
@@ -460,9 +455,11 @@ class IterMul( Model ):
 
   def line_trace( s ):
 
-    in_msg  = "{} {}".format( s.in0, s.in1 )
-    in_str  = valrdy_to_str( in_msg,    s.in_val,  s.in_rdy )
-    out_str = valrdy_to_str( s.out_msg, s.out_val, s.out_rdy )
+    #in_msg  = "{} {}".format( s.in0, s.in1 )
+    #in_str  = valrdy_to_str( in_msg,    s.in_val,  s.in_rdy )
+    #out_str = valrdy_to_str( s.out_msg, s.out_val, s.out_rdy )
+    in_str =  s.in_.line_trace()
+    out_str = s.out.line_trace()
 
     # If you would like poke into your design and add extra line trace
     # debugging information to the line_trace_str string. Ensure that the

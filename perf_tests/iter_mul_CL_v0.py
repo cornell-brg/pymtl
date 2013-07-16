@@ -1,4 +1,5 @@
 from pymtl import *
+from pmlib.valrdy import InValRdyBundle, OutValRdyBundle
 
 class IterMul( Model ):
 
@@ -8,14 +9,8 @@ class IterMul( Model ):
 
   def __init__( s ):
 
-    s.in0     = InPort  ( 32 )
-    s.in1     = InPort  ( 32 )
-    s.in_val  = InPort  ( 1  )
-    s.in_rdy  = OutPort ( 1  )
-
-    s.out_msg = OutPort ( 32 )
-    s.out_val = OutPort ( 1  )
-    s.out_rdy = InPort  ( 1  )
+    s.in_       = InValRdyBundle ( 64 )
+    s.out       = OutValRdyBundle( 32 )
 
     # Buffer to hold message
 
@@ -36,8 +31,8 @@ class IterMul( Model ):
     # At the end of the cycle, we AND together the val/rdy bits to
     # determine if the input/output message transactions occured.
 
-    in_go  = s.in_val.value  and s.in_rdy.value
-    out_go = s.out_val.value and s.out_rdy.value
+    in_go  = s.in_.val.value and s.in_.rdy.value
+    out_go = s.out.val.value and s.out.rdy.value
 
     # If the output transaction occured, then clear the buffer full bit.
     # Note that we do this _first_ before we process the input
@@ -56,20 +51,20 @@ class IterMul( Model ):
       s.result      = Bits( 64, 0 )
       s.buf_full    = True
       s.b_is_zero   = False
-      s.signed      = s.in0[31].value ^ s.in1[31].value
+      s.signed      = s.in_.msg[31].value ^ s.in_.msg[63].value
 
       # Unsign negative inputs
 
-      if s.in0[31].value:
-        temp    = ~s.in0.value + 1
+      if s.in_.msg[63].value:
+        temp    = ~s.in_.msg[32:64].value + 1
         s.buf_a = temp.zext( 64 )
       else:
-        s.buf_a = s.in0.value.zext( 64 )
+        s.buf_a = s.in_.msg[32:64].value.zext( 64 )
 
-      if s.in1[31].value:
-        s.buf_b = ~s.in1.value + 1
+      if s.in_.msg[31].value:
+        s.buf_b = ~s.in_.msg[0:32].value + 1
       else:
-        s.buf_b =  s.in1.value
+        s.buf_b =  s.in_.msg[0:32].value
 
     # Else condition unnecessary, but forces a stall cycle in order to
     # make the CL ncycles match the RTL ncycles!
@@ -95,20 +90,22 @@ class IterMul( Model ):
       # signed too
 
       if not s.signed:
-        s.out_msg.next =  s.result[0:32]
+        s.out.msg.next =  s.result[0:32]
       else:
-        s.out_msg.next = ~s.result[0:32] + 1
+        s.out.msg.next = ~s.result[0:32] + 1
 
     # The output message if valid if the buffer is full
 
-    s.out_val.next = s.buf_full and s.b_is_zero
-    s.in_rdy.next  = not s.buf_full
+    s.out.val.next = s.buf_full and s.b_is_zero
+    s.in_.rdy.next  = not s.buf_full
 
   def line_trace( s ):
 
-    in_msg  = "{} {}".format( s.in0.value, s.in1.value )
-    in_str  = valrdy_to_str( in_msg,          s.in_val.value,  s.in_rdy.value  )
-    out_str = valrdy_to_str( s.out_msg.value, s.out_val.value, s.out_rdy.value )
+    #in_msg  = "{} {}".format( s.in0.value, s.in1.value )
+    #in_str  = valrdy_to_str( in_msg,          s.in_val.value,  s.in_rdy.value  )
+    #out_str = valrdy_to_str( s.out_msg.value, s.out_val.value, s.out_rdy.value )
+    in_str  = s.in_.line_trace()
+    out_str = s.out.line_trace()
 
     line_trace_str = "{} {} | {}".format( s.buf_a, s.buf_b, s.result[0:32] )
 
