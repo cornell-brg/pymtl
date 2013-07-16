@@ -41,12 +41,12 @@ class TestHarness( Model ):
   def elaborate_logic( s ):
 
     #connect_chain([ s.src, s.imul, s.sink ])
-    s.connect( s.src.out_msg,  s.imul.in_msg )
-    s.connect( s.src.out_val,  s.imul.in_val )
-    s.connect( s.src.out_rdy,  s.imul.in_rdy )
-    s.connect( s.imul.out_msg, s.sink.in_msg )
-    s.connect( s.imul.out_val, s.sink.in_val )
-    s.connect( s.imul.out_rdy, s.sink.in_rdy )
+    s.connect( s.src.out_msg,  s.imul.in_.msg )
+    s.connect( s.src.out_val,  s.imul.in_.val )
+    s.connect( s.src.out_rdy,  s.imul.in_.rdy )
+    s.connect( s.imul.out.msg, s.sink.in_msg )
+    s.connect( s.imul.out.val, s.sink.in_val )
+    s.connect( s.imul.out.rdy, s.sink.in_rdy )
 
   def done( s ):
     return s.src.done.value and s.sink.done.value

@@ -4,7 +4,8 @@
 
 from new_pymtl  import *
 from muldiv_msg import BitStructIndex
-from new_pmlib  import valrdy, arith, regs, Mux
+from new_pmlib  import InValRdyBundle, OutValRdyBundle
+from new_pmlib  import arith, regs, Mux
 
 # Define datapath and control unit models here
 
@@ -38,7 +39,7 @@ SIGN_MUX_SEL_SIGNED  = 1
 SIGN_MUX_SEL_X       = 0
 
 #=========================================================================
-# Iterative Fixed Latency Integer Multiplier Dapapath
+# Iterative Fixed Latency Integer Multiplier Datapath
 #=========================================================================
 
 class IntMulIterFixedLatDpath (Model):
@@ -55,20 +56,9 @@ class IntMulIterFixedLatDpath (Model):
     s.in_msg_b       = InPort  (32)
     s.out_msg        = OutPort (64)
 
-    # Control signals (ctrl -> dpath)
+    # Status / Control Signals
 
-    s.result_en      = InPort  (1)
-    s.a_mux_sel      = InPort  (A_MUX_SEL_NBITS)
-    s.b_mux_sel      = InPort  (B_MUX_SEL_NBITS)
-    s.result_mux_sel = InPort  (RESULT_MUX_SEL_NBITS)
-    s.add_mux_sel    = InPort  (ADD_MUX_SEL_NBITS)
-    s.sign_mux_sel   = InPort  (SIGN_MUX_SEL_NBITS)
-
-    # Status signals (dpath -> ctrl)
-
-    s.in_msg_a_msb   = OutPort (1)
-    s.in_msg_b_msb   = OutPort (1)
-    s.b_reg_lsb      = OutPort (1)
+    s.c2d            = DpathBundle()
 
   def elaborate_logic( s ):
 
@@ -78,11 +68,11 @@ class IntMulIterFixedLatDpath (Model):
 
     # Send most significant bit of A to control unit
 
-    s.connect( s.in_msg_a[31:32], s.in_msg_a_msb )
+    s.connect( s.in_msg_a[31:32], s.c2d.in_msg_a_msb )
 
     # Send most significant bit of B to control unit
 
-    s.connect( s.in_msg_b[31:32], s.in_msg_b_msb )
+    s.connect( s.in_msg_b[31:32], s.c2d.in_msg_b_msb )
 
     #---------------------------------------------------------------------
     # Input registers
@@ -118,7 +108,7 @@ class IntMulIterFixedLatDpath (Model):
 
     s.a_mux = m = Mux(64, 2)
     s.connect_dict({
-      m.sel                    : s.a_mux_sel,
+      m.sel                    : s.c2d.a_mux_sel,
       m.in_[ A_MUX_SEL_SETUP ] : s.a_zext.out,
       m.in_[ A_MUX_SEL_CALC  ] : s.a_shift_out,
     })
@@ -138,7 +128,7 @@ class IntMulIterFixedLatDpath (Model):
 
     s.b_mux = m = Mux(32, 2)
     s.connect_dict({
-      m.sel    : s.b_mux_sel,
+      m.sel    : s.c2d.b_mux_sel,
       m.in_[ B_MUX_SEL_SETUP ] : s.b_unsign.out,
       m.in_[ B_MUX_SEL_CALC  ] : s.b_shift_out,
     })
@@ -153,7 +143,7 @@ class IntMulIterFixedLatDpath (Model):
 
     s.result_mux = m = Mux(64, 2)
     s.connect_dict({
-      m.sel                         : s.result_mux_sel,
+      m.sel                         : s.c2d.result_mux_sel,
       m.in_[ RESULT_MUX_SEL_SETUP ] : 0,
       m.in_[ RESULT_MUX_SEL_CALC  ] : s.add_mux_out,
     })
@@ -176,7 +166,7 @@ class IntMulIterFixedLatDpath (Model):
 
     s.result_reg = m = regs.RegEn(64)
     s.connect_dict({
-      m.en  : s.result_en,
+      m.en  : s.c2d.result_en,
       m.in_ : s.result_mux.out,
     })
 
@@ -200,7 +190,7 @@ class IntMulIterFixedLatDpath (Model):
 
     # s.connect least significant bit to status signal
 
-    s.connect( s.b_reg.out[0:1], s.b_reg_lsb )
+    s.connect( s.b_reg.out[0:1], s.c2d.b_reg_lsb )
 
     # B shifter
 
@@ -228,7 +218,7 @@ class IntMulIterFixedLatDpath (Model):
 
     s.add_mux = m = Mux(64, 2)
     s.connect_dict({
-      m.sel                       : s.add_mux_sel,
+      m.sel                       : s.c2d.add_mux_sel,
       m.in_[ ADD_MUX_SEL_RESULT ] : s.result_reg.out,
       m.in_[ ADD_MUX_SEL_ADD    ] : s.adder.out,
     })
@@ -244,7 +234,7 @@ class IntMulIterFixedLatDpath (Model):
 
     s.sign_mux = m = Mux(64, 2)
     s.connect_dict({
-      m.sel                        : s.sign_mux_sel,
+      m.sel                        : s.c2d.sign_mux_sel,
       m.in_[ SIGN_MUX_SEL_RESULT ] : s.result_reg.out,
       m.in_[ SIGN_MUX_SEL_SIGNED ] : s.result_sign_unit.out,
       m.out                        : s.out_msg,
@@ -270,29 +260,17 @@ class IntMulIterFixedLatCtrl( Model ):
     s.out_val        = OutPort (1)
     s.out_rdy        = InPort  (1)
 
-    # Control signals (ctrl -> dpath)
+    # Status / Control Signals
 
-    s.result_en      = OutPort (1)
-    s.a_mux_sel      = OutPort (A_MUX_SEL_NBITS)
-    s.b_mux_sel      = OutPort (B_MUX_SEL_NBITS)
-    s.result_mux_sel = OutPort (RESULT_MUX_SEL_NBITS)
-    s.add_mux_sel    = OutPort (ADD_MUX_SEL_NBITS)
-    s.sign_mux_sel   = OutPort (SIGN_MUX_SEL_NBITS)
-
-    # Status signals (dpath -> ctrl)
-
-    s.in_msg_a_msb   = InPort  (1)
-    s.in_msg_b_msb   = InPort  (1)
-    s.b_reg_lsb      = InPort  (1)
-
+    s.c2d            = DpathBundle()
 
   def elaborate_logic( s ):
 
-    # Directly s.connect least significant bit of the B register to the mux
+    # Directly connect least significant bit of the B register to the mux
     # select for the add mux. Careful, because we are exploiting a
     # specific encoding of the mux select bits!
 
-    s.connect( s.b_reg_lsb, s.add_mux_sel )
+    s.connect( s.c2d.b_reg_lsb, s.c2d.add_mux_sel )
 
     # State element
 
@@ -313,30 +291,30 @@ class IntMulIterFixedLatCtrl( Model ):
     @s.combinational
     def state_transitions():
 
-      current_state = s.state.out.value
-      next_state    = s.state.out.value
+      current_state = s.state.out
+      next_state    = s.state.out
 
       # Transistions out of IDLE state
 
-      if ( s.state.out.value == s.STATE_IDLE ):
-        if ( s.in_val.value and s.in_rdy.value ):
+      if ( s.state.out == s.STATE_IDLE ):
+        if ( s.in_val and s.in_rdy ):
           next_state = s.STATE_SETUP
 
       # Transistions out of SETUP state
 
-      if ( s.state.out.value == s.STATE_SETUP ):
+      if ( s.state.out == s.STATE_SETUP ):
         next_state = s.STATE_CALC
 
       # Transistions out of CALC state
 
-      if ( s.state.out.value == s.STATE_CALC ):
-        if s.counter.out.value == 0:
+      if ( s.state.out == s.STATE_CALC ):
+        if s.counter.out == 0:
           next_state = s.STATE_DONE
 
       # Transistions out of DONE state
 
-      if ( s.state.out.value == s.STATE_DONE ):
-        if ( s.out_val.value and s.out_rdy.value ):
+      if ( s.state.out == s.STATE_DONE ):
+        if ( s.out_val and s.out_rdy ):
           next_state = s.STATE_IDLE
 
       s.state.in_.value = next_state
@@ -348,71 +326,71 @@ class IntMulIterFixedLatCtrl( Model ):
     @s.combinational
     def state_outputs():
 
-      current_state = s.state.out.value
+      current_state = s.state.out
 
       # In IDLE state we simply wait for inputs to arrive and latch them in
 
       if current_state == s.STATE_IDLE:
 
-        s.in_rdy.value          = 1
-        s.out_val.value         = 0
+        s.in_rdy.value             = 1
+        s.out_val.value            = 0
 
-        s.sign_bit.en.value     = 1
-        s.result_en.value       = 1
-        s.a_mux_sel.value       = A_MUX_SEL_X
-        s.b_mux_sel.value       = B_MUX_SEL_X
-        s.result_mux_sel.value  = RESULT_MUX_SEL_X
-        s.sign_mux_sel.value    = SIGN_MUX_SEL_X
-        s.counter.in_.value     = 31
+        s.sign_bit.en.value        = 1
+        s.c2d.result_en.value      = 1
+        s.c2d.a_mux_sel.value      = A_MUX_SEL_X
+        s.c2d.b_mux_sel.value      = B_MUX_SEL_X
+        s.c2d.result_mux_sel.value = RESULT_MUX_SEL_X
+        s.c2d.sign_mux_sel.value   = SIGN_MUX_SEL_X
+        s.counter.in_.value        = 31
 
       # In SETUP state we prepare the operands for processing
 
       if current_state == s.STATE_SETUP:
 
-        s.in_rdy.value          = 0
-        s.out_val.value         = 0
+        s.in_rdy.value             = 0
+        s.out_val.value            = 0
 
-        s.sign_bit.en.value     = 0
-        s.result_en.value       = 1
-        s.a_mux_sel.value       = A_MUX_SEL_SETUP
-        s.b_mux_sel.value       = B_MUX_SEL_SETUP
-        s.result_mux_sel.value  = RESULT_MUX_SEL_SETUP
-        s.sign_mux_sel.value    = SIGN_MUX_SEL_X
-        s.counter.in_.value     = 31
+        s.sign_bit.en.value        = 0
+        s.c2d.result_en.value      = 1
+        s.c2d.a_mux_sel.value      = A_MUX_SEL_SETUP
+        s.c2d.b_mux_sel.value      = B_MUX_SEL_SETUP
+        s.c2d.result_mux_sel.value = RESULT_MUX_SEL_SETUP
+        s.c2d.sign_mux_sel.value   = SIGN_MUX_SEL_X
+        s.counter.in_.value        = 31
 
       # In CALC state we iteratively add/shift to caculate mult
 
       elif current_state == s.STATE_CALC:
 
-        s.in_rdy.value          = 0
-        s.out_val.value         = 0
+        s.in_rdy.value             = 0
+        s.out_val.value            = 0
 
-        s.sign_bit.en.value     = 0
-        s.result_en.value       = 1
-        s.a_mux_sel.value       = A_MUX_SEL_CALC
-        s.b_mux_sel.value       = B_MUX_SEL_CALC
-        s.result_mux_sel.value  = RESULT_MUX_SEL_CALC
-        s.sign_mux_sel.value    = SIGN_MUX_SEL_X
-        s.counter.in_.value     = s.counter.out.value - 1
+        s.sign_bit.en.value        = 0
+        s.c2d.result_en.value      = 1
+        s.c2d.a_mux_sel.value      = A_MUX_SEL_CALC
+        s.c2d.b_mux_sel.value      = B_MUX_SEL_CALC
+        s.c2d.result_mux_sel.value = RESULT_MUX_SEL_CALC
+        s.c2d.sign_mux_sel.value   = SIGN_MUX_SEL_X
+        s.counter.in_.value        = s.counter.out - 1
 
       # In DONE state we choose whether to use the unsigned or signed
       # version of the output and wait for the output transaction to occur
 
       elif current_state == s.STATE_DONE:
 
-        s.in_rdy.value          = 0
-        s.out_val.value         = 1
+        s.in_rdy.value             = 0
+        s.out_val.value            = 1
 
-        s.sign_bit.en.value     = 0
-        s.result_en.value       = 0
-        s.a_mux_sel.value       = A_MUX_SEL_X
-        s.b_mux_sel.value       = B_MUX_SEL_X
-        s.result_mux_sel.value  = RESULT_MUX_SEL_X
+        s.sign_bit.en.value        = 0
+        s.c2d.result_en.value      = 0
+        s.c2d.a_mux_sel.value      = A_MUX_SEL_X
+        s.c2d.b_mux_sel.value      = B_MUX_SEL_X
+        s.c2d.result_mux_sel.value = RESULT_MUX_SEL_X
 
         if s.sign_bit.out.value:
-          s.sign_mux_sel.value = SIGN_MUX_SEL_SIGNED
+          s.c2d.sign_mux_sel.value = SIGN_MUX_SEL_SIGNED
         else:
-          s.sign_mux_sel.value = SIGN_MUX_SEL_RESULT
+          s.c2d.sign_mux_sel.value = SIGN_MUX_SEL_RESULT
 
         s.counter.in_.value     = 31
 
@@ -424,7 +402,7 @@ class IntMulIterFixedLatCtrl( Model ):
 
     @s.combinational
     def extra_logic():
-      s.sign_bit.in_.value = s.in_msg_a_msb.value ^ s.in_msg_b_msb.value
+      s.sign_bit.in_.value = s.c2d.in_msg_a_msb ^ s.c2d.in_msg_b_msb
 
 #--- gen-harness : end cut ---------------------------------------------
 
@@ -441,22 +419,16 @@ class IntMulIterFixedLat( Model ):
     # Declare ports and wires
     #---------------------------------------------------------------------
 
-    s.in_msg  = InPort  (s.idx.length)
-    s.in_val  = InPort  (1 )
-    s.in_rdy  = OutPort (1 )
-
-    s.out_msg = OutPort (32)
-    s.out_val = OutPort (1 )
-    s.out_rdy = InPort  (1 )
+    s.in_  = InValRdyBundle ( s.idx.length )
+    s.out  = OutValRdyBundle( 32 )
 
   def elaborate_logic( s ):
 
     #--- gen-harness : begin insert --------------------------------------
     #
-    # # Instantiate datapath and control models and s.connect here and then
-    # # s.connect them together. As a place holder, for now we simply pass
-    # # input operand A through to the output, which obviously is not
-    # # correct.
+    # Instantiate datapath and control models here and then connect them
+    # together. As a place holder, for now we simply pass input operand A
+    # through to the output, which obviously is not correct.
     #
     # s.connect( s.in_msg[0:32], s.out_msg )
     # s.connect( s.in_val,       s.out_val )
@@ -473,38 +445,22 @@ class IntMulIterFixedLat( Model ):
     s.dpath = IntMulIterFixedLatDpath()
     s.ctrl  = IntMulIterFixedLatCtrl()
 
-    # s.connect input interface to dpath/ctrl
+    # connect input interface to dpath/ctrl
 
-    s.connect( s.in_msg[s.idx.arg_A], s.dpath.in_msg_a  )
-    s.connect( s.in_msg[s.idx.arg_B], s.dpath.in_msg_b  )
-    s.connect( s.in_val,        s.ctrl.in_val     )
-    s.connect( s.in_rdy,        s.ctrl.in_rdy     )
+    s.connect( s.in_.msg[s.idx.arg_A], s.dpath.in_msg_a  )
+    s.connect( s.in_.msg[s.idx.arg_B], s.dpath.in_msg_b  )
+    s.connect( s.in_.val,              s.ctrl.in_val     )
+    s.connect( s.in_.rdy,              s.ctrl.in_rdy     )
 
-    # s.connect dpath/ctrl to output interface
+    # connect dpath/ctrl to output interface
 
-    s.connect( s.dpath.out_msg[0:32], s.out_msg )
-    s.connect( s.ctrl.out_val,        s.out_val )
-    s.connect( s.ctrl.out_rdy,        s.out_rdy )
+    s.connect( s.dpath.out_msg[0:32],  s.out.msg )
+    s.connect( s.ctrl.out_val,         s.out.val )
+    s.connect( s.ctrl.out_rdy,         s.out.rdy )
 
-    # s.connect ports with the same name in dpath and ctrl
+    # connect status/control signals
 
-    #s.connect_auto( s.dpath, s.ctrl )
-    x = s.dpath
-    y = s.ctrl
-    s.connect_dict( {
-      # Control Signals (ctrl -> dpath)
-      x.result_en      : y.result_en,
-      x.a_mux_sel      : y.a_mux_sel,
-      x.b_mux_sel      : y.b_mux_sel,
-      x.result_mux_sel : y.result_mux_sel,
-      x.add_mux_sel    : y.add_mux_sel,
-      x.sign_mux_sel   : y.sign_mux_sel,
-
-      # Status Signals (dpath -> ctrl)
-      x.in_msg_a_msb   : y.in_msg_a_msb,
-      x.in_msg_b_msb   : y.in_msg_b_msb,
-      x.b_reg_lsb      : y.b_reg_lsb,
-    })
+    s.connect( s.ctrl.c2d,             s.dpath.c2d )
 
     #--- gen-harness : end cut -------------------------------------------
 
@@ -513,9 +469,6 @@ class IntMulIterFixedLat( Model ):
   #-----------------------------------------------------------------------
 
   def line_trace( s ):
-
-    in_str  = valrdy.valrdy_to_str( s.in_msg,  s.in_val,  s.in_rdy  )
-    out_str = valrdy.valrdy_to_str( s.out_msg, s.out_val, s.out_rdy )
 
     # If you would like poke into your design and add extra line trace
     # debugging information to the line_trace_str string. Ensure that the
@@ -539,6 +492,28 @@ class IntMulIterFixedLat( Model ):
 
     #--- gen-harness : end cut -------------------------------------------
 
-    return "{} ({}) {}" \
-        .format( in_str, line_trace_str, out_str )
+    return "{} ({}) {}".format( s.in_, line_trace_str, s.out )
 
+
+#=========================================================================
+# CtrlDpathBundle
+#=========================================================================
+class CtrlDpathBundle( PortBundle ):
+  def __init__( s ):
+
+    # Control signals (ctrl -> dpath)
+
+    s.result_en      = OutPort (1)
+    s.a_mux_sel      = OutPort (A_MUX_SEL_NBITS)
+    s.b_mux_sel      = OutPort (B_MUX_SEL_NBITS)
+    s.result_mux_sel = OutPort (RESULT_MUX_SEL_NBITS)
+    s.add_mux_sel    = OutPort (ADD_MUX_SEL_NBITS)
+    s.sign_mux_sel   = OutPort (SIGN_MUX_SEL_NBITS)
+
+    # Status signals (dpath -> ctrl)
+
+    s.in_msg_a_msb   = InPort (1)
+    s.in_msg_b_msb   = InPort (1)
+    s.b_reg_lsb      = InPort (1)
+
+CtrlBundle, DpathBundle = create_PortBundles( CtrlDpathBundle )
