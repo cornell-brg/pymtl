@@ -99,34 +99,15 @@ class IterMul( Model ):
       s.out.val.next = s.buf_full and s.b_is_zero
       s.in_.rdy.next = not s.buf_full
 
-  def line_trace( s ):
+  #-----------------------------------------------------------------------
+  # Line Trace
+  #-----------------------------------------------------------------------
 
-    #in_msg  = "{} {}".format( s.in0, s.in1 )
-    #in_str  = valrdy_to_str( in_msg,    s.in_val,  s.in_rdy  )
-    #out_str = valrdy_to_str( s.out_msg, s.out_val, s.out_rdy )
-    in_str  = s.in_.line_trace()
-    out_str = s.out.line_trace()
+  def line_trace( s ):
 
     line_trace_str = "{} {} | {}".format( s.buf_a, s.buf_b, s.result[0:32] )
 
-    return "{} ({}) {}".format( in_str, line_trace_str, out_str )
-
-#-------------------------------------------------------------------------
-# Utility linetracing function
-#-------------------------------------------------------------------------
-def valrdy_to_str( msg, val, rdy ):
-
-  str = "{}".format( msg )
-  num_chars = len(str)
-
-  if val and not rdy:
-    str = "#".ljust(num_chars)
-  elif not val and rdy:
-    str = " ".ljust(num_chars)
-  elif not val and not rdy:
-    str = ".".ljust(num_chars)
-
-  return str
+    return "{} ({}) {}".format( s.in_, line_trace_str, s.out )
 
 #-------------------------------------------------------------------------
 # reverse_priority_encoder utility function
@@ -138,4 +119,3 @@ def reverse_priority_encoder( bits ):
 
   # If uint == 0, then lsb == -1, just return 0 in this case
   return lsb if lsb >= 0 else 0
-

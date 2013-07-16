@@ -99,34 +99,18 @@ class IterMul( Model ):
     s.out.val.next = s.buf_full and s.b_is_zero
     s.in_.rdy.next  = not s.buf_full
 
+  #-----------------------------------------------------------------------
+  # Line Trace
+  #-----------------------------------------------------------------------
+
   def line_trace( s ):
 
-    #in_msg  = "{} {}".format( s.in0.value, s.in1.value )
-    #in_str  = valrdy_to_str( in_msg,          s.in_val.value,  s.in_rdy.value  )
-    #out_str = valrdy_to_str( s.out_msg.value, s.out_val.value, s.out_rdy.value )
     in_str  = s.in_.line_trace()
     out_str = s.out.line_trace()
 
     line_trace_str = "{} {} | {}".format( s.buf_a, s.buf_b, s.result[0:32] )
 
     return "{} ({}) {}".format( in_str, line_trace_str, out_str )
-
-#-------------------------------------------------------------------------
-# Utility linetracing function
-#-------------------------------------------------------------------------
-def valrdy_to_str( msg, val, rdy ):
-
-  str = "{}".format( msg )
-  num_chars = len(str)
-
-  if val and not rdy:
-    str = "#".ljust(num_chars)
-  elif not val and rdy:
-    str = " ".ljust(num_chars)
-  elif not val and not rdy:
-    str = ".".ljust(num_chars)
-
-  return str
 
 #-------------------------------------------------------------------------
 # reverse_priority_encoder utility function

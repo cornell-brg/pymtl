@@ -59,3 +59,15 @@ class IterMul( Model ):
 
     self.out.val.next = self.buf_full
 
+  #-----------------------------------------------------------------------
+  # Line Trace
+  #-----------------------------------------------------------------------
+
+  def line_trace( s ):
+
+    in_str  = s.in_.line_trace()
+    out_str = s.out.line_trace()
+
+    line_trace_str = "{}".format( 'B' if s.buf_full else ' ' )
+
+    return "{} ({}) {}".format( in_str, line_trace_str, out_str )
