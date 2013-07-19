@@ -1152,8 +1152,8 @@ def test_func( model_class, sim_class, opts, test_vectors ):
     sim_ncycles = 2
     while i < opts.nmults or not model.out.val.value:
       if model.in_.rdy.value:
-        model.in_.msg.value[32:64] = test_vectors[idx][0]
-        model.in_.msg.value[ 0:32] = test_vectors[idx][1]
+        model.in_.msg[32:64].value = test_vectors[idx][0]
+        model.in_.msg[ 0:32].value = test_vectors[idx][1]
         #model.in0.value = test_vectors[idx][0]
         #model.in1.value = test_vectors[idx][1]
       #sim.print_line_trace()
