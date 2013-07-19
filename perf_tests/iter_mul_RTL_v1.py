@@ -607,9 +607,7 @@ class Mux( Model ):
     @s.combinational
     def comb_logic():
       assert s.sel < s.nports
-
-      # TODO: fix to use PortLists !
-      s.out.v = s.in_[ s.sel.uint() ]
+      s.out.v = s.in_[ s.sel ]
 
 #-------------------------------------------------------------------------
 # Adder
