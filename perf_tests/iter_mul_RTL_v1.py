@@ -306,28 +306,28 @@ class IntMulIterVarLatCtrl( Model ):
     @s.combinational
     def state_transitions():
 
-      current_state = s.state.out.value
-      next_state    = s.state.out.value
+      current_state = s.state.out
+      next_state    = s.state.out
 
       # Transistions out of IDLE state
 
-      if ( s.state.out.value == s.STATE_IDLE ):
-        if ( s.in_val.value and s.in_rdy.value ):
-          if ( s.b_equ_zero.value == 1 ):
+      if ( s.state.out == s.STATE_IDLE ):
+        if ( s.in_val and s.in_rdy ):
+          if ( s.b_equ_zero == 1 ):
             next_state = s.STATE_DONE
           else:
             next_state = s.STATE_CALC
 
       # Transistions out of CALC state
 
-      if ( s.state.out.value == s.STATE_CALC ):
-        if ( s.b_equ_zero.value == 1 ):
+      if ( s.state.out == s.STATE_CALC ):
+        if ( s.b_equ_zero == 1 ):
           next_state = s.STATE_DONE
 
       # Transistions out of DONE state
 
-      if ( s.state.out.value == s.STATE_DONE ):
-        if ( s.out_val.value and s.out_rdy.value ):
+      if ( s.state.out == s.STATE_DONE ):
+        if ( s.out_val and s.out_rdy ):
           next_state = s.STATE_IDLE
 
       s.state.in_.value = next_state
@@ -339,7 +339,7 @@ class IntMulIterVarLatCtrl( Model ):
     @s.combinational
     def state_outputs():
 
-      current_state = s.state.out.value
+      current_state = s.state.out
 
       # In IDLE state we simply wait for inputs to arrive and latch them in
 
@@ -637,7 +637,7 @@ class Adder( Model ):
     def comb_logic():
       t0 = zext( s.in0, s.twidth )
       t1 = zext( s.in1, s.twidth )
-      s.temp.value = t0 + t1 + s.cin.value
+      s.temp.value = t0 + t1 + s.cin
 
 #-------------------------------------------------------------------------
 # ZeroExtender
@@ -673,7 +673,7 @@ class ZeroComparator( Model ):
   def elaborate_logic( s ):
     @s.combinational
     def comb_logic():
-      s.out.value = s.in_.value == 0
+      s.out.value = s.in_== 0
 
 #-------------------------------------------------------------------------
 # LeftLogicalShifter
@@ -690,7 +690,7 @@ class LeftLogicalShifter( Model ):
   def elaborate_logic( s ):
     @s.combinational
     def comb_logic():
-      s.out.value = s.in_.value << s.shamt.value
+      s.out.value = s.in_ << s.shamt
 
 #-------------------------------------------------------------------------
 # RightLogicalShifter
@@ -707,7 +707,7 @@ class RightLogicalShifter( Model ):
   def elaborate_logic( s ):
     @s.combinational
     def comb_logic():
-      s.out.value = s.in_.value >> s.shamt.value
+      s.out.value = s.in_ >> s.shamt
 
 #-------------------------------------------------------------------------
 # UnsignUnit
@@ -724,10 +724,10 @@ class UnsignUnit( Model ):
   def elaborate_logic( s ):
     @s.combinational
     def comb_logic():
-      if s.in_.value[s.nbits-1]:
-        s.out.value = ~s.in_.value + 1
+      if s.in_[s.nbits-1]:
+        s.out.value = ~s.in_ + 1
       else:
-        s.out.value = s.in_.value
+        s.out.value = s.in_
 
 #-------------------------------------------------------------------------
 # SignUnit
@@ -743,4 +743,4 @@ class SignUnit( Model ):
   def elaborate_logic( s ):
     @s.combinational
     def comb_logic():
-      s.out.value = ~s.in_.value + 1
+      s.out.value = ~s.in_ + 1

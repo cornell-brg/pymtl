@@ -49,7 +49,7 @@ class TestHarness( Model ):
     s.connect( s.imul.out.rdy, s.sink.in_rdy )
 
   def done( s ):
-    return s.src.done.value and s.sink.done.value
+    return s.src.done and s.sink.done
 
   def line_trace( s ):
     return s.src.line_trace()  + " > " + \

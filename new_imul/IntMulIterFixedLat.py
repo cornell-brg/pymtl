@@ -42,7 +42,7 @@ SIGN_MUX_SEL_X       = 0
 # Iterative Fixed Latency Integer Multiplier Datapath
 #=========================================================================
 
-class IntMulIterFixedLatDpath (Model):
+class IntMulIterFixedLatDpath( Model ):
 
   def __init__( s ):
 
