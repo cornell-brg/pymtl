@@ -123,7 +123,7 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
       if ( len( src[i] ) > 0 ):
         model.in_[i].msg.value = src[i][0]
         model.in_[i].val.value = 1
-      else:         
+      else:
         model.in_[i].val.value = 0
 
       # Receive a packet
@@ -145,8 +145,8 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
 
     # Debug
     #if sim.ncycles % 100 == 1:
-    #  print "{:4}: gen {:5} recv {:5}".format( sim.ncycles, 
-    #                                           packets_gen, 
+    #  print "{:4}: gen {:5} recv {:5}".format( sim.ncycles,
+    #                                           packets_gen,
     #                                           packets_recv )
 
 #-------------------------------------------------------------------------
@@ -208,10 +208,9 @@ def main():
   # Run the test, profile if necessary
   if opts.profile:
     import cProfile
-    filename = ("{pfx}-{kernel}-{impl}-{nmults}-e{elaborate_only}.prof"
-                .format( pfx = get_filename(), **vars( opts ) ) )
-    cProfile.runctx('test_func( model_class, sim_class, opts, test_vectors )',
-                    globals(), locals(), filename=filename )
+    filename = ("{pfx}-{kernel}-{impl}-{injection_rate}-{npackets}-e{elaborate_only}.prof"
+                 .format( pfx = get_filename(), **vars( opts ) ) )
+    cProfile.runctx('test_func( model_class, sim_class, opts )',
   else:
     test_func( model_class, sim_class, opts )
 
