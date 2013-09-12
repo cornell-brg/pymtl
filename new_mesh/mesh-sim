@@ -180,14 +180,14 @@ def simulate( ModelType, injection_rate, route_compute, drain_limit,
       if ( len( src[i] ) > 0 ):
         model.in_[i].msg.value = src[i][0]
         model.in_[i].val.value = 1
-      else:         
+      else:
         model.in_[i].val.value = 0
 
       # Receive a packet
 
-      if ( model.out[i].val.value == 1 ):
+      if ( model.out[i].val == 1 ):
         timestamp = \
-          model.out[i].msg.payload.value
+          model.out[i].msg.payload
         all_packets_received += 1
 
         # collect data for measurement packets
@@ -201,14 +201,15 @@ def simulate( ModelType, injection_rate, route_compute, drain_limit,
 
       #if (   ( average_latency > drain_limit )
       #    or ( packets_received == NUM_MEASURE_PACKETS ) ):
-      if ( all_packets_received == packets_generated ):
+      if ( sim.ncycles >= NUM_SAMPLE_CYCLES and
+           all_packets_received == packets_generated ):
         average_latency = total_latency / float( packets_received )
         sim_done = True
         break
 
       # Pop the source queue
 
-      if ( model.in_[i].rdy.value == 1 ) and ( len( src[i] ) > 0 ):
+      if ( model.in_[i].rdy == 1 ) and ( len( src[i] ) > 0 ):
         src[i].popleft()
 
     # advance simulation
@@ -276,7 +277,7 @@ def main():
 
   #for i in xrange( step, 105, step ):
   #for i in xrange( step, 1, step ):
-  n = 5
+  n = 10
   for i in xrange( n, n+1, 5 ):
     results = simulate( impl_dict[ opts.impl ],           # model type
                         i,                                # injection rate
