@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 #=========================================================================
-# mesh_net.py [options] injection_rate npackets
+# mesh_net.py [options] nrouters injection_rate npackets
 #=========================================================================
 #
 #  -h --help           Display this message
@@ -33,7 +33,6 @@ from new_pmlib   import NetMsg
 # Constants
 #-------------------------------------------------------------------------
 
-NROUTERS          = 64
 NMESSAGES         = 2*16
 PAYLOAD_NBITS     = 16
 NENTRIES          = 4
@@ -66,6 +65,7 @@ def parse_cmdline():
 
   p.add_argument( "--impl", default="rtl", choices=["bl","cl"] )
 
+  p.add_argument( "nrouters",       type=int )
   p.add_argument( "injection_rate", type=int )
   p.add_argument( "npackets",       type=int )
 
@@ -95,26 +95,26 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
 
   # Message generator and source queues
 
-  mk_net_msg = NetMsg( NROUTERS, NMESSAGES, PAYLOAD_NBITS ).mk_msg
-  src        = [ deque() for x in xrange( NROUTERS ) ]
+  mk_net_msg = NetMsg( opts.nrouters, NMESSAGES, PAYLOAD_NBITS ).mk_msg
+  src        = [ deque() for x in xrange( opts.nrouters ) ]
 
   # Reset the simulator
 
-  for i in xrange( NROUTERS ):
+  for i in xrange( opts.nrouters ):
     model.out[i].rdy.value = 1
   sim.reset()
 
   # Simulation loop
 
   while not sim_done:
-    for i in xrange( NROUTERS ):
+    for i in xrange( opts.nrouters ):
 
       # Generate packet and insert into source queue
       if ( packets_gen < opts.npackets and
            random.randint( 0, 100 ) < opts.injection_rate ):
 
         # Create uniform random traffic
-        dest = random.randint( 0, NROUTERS-1 )
+        dest = random.randint( 0, opts.nrouters-1 )
         msg  = mk_net_msg( dest, i, 0, INVALID_TIMESTAMP )
         src[i].append( msg )
         packets_gen += 1
@@ -155,7 +155,7 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
 
 def test_func( model_class, sim_class, opts ):
 
-  model = model_class( NROUTERS, NMESSAGES, PAYLOAD_NBITS, NENTRIES )
+  model = model_class( opts.nrouters, NMESSAGES, PAYLOAD_NBITS, NENTRIES )
   print "Instantiation done..."
 
   model.elaborate()
@@ -208,9 +208,10 @@ def main():
   # Run the test, profile if necessary
   if opts.profile:
     import cProfile
-    filename = ("{pfx}-{kernel}-{impl}-{injection_rate}-{npackets}-e{elaborate_only}.prof"
+    filename = ("{pfx}-{kernel}-{impl}-{nrouters}-{injection_rate}-{npackets}-e{elaborate_only}.prof"
                  .format( pfx = get_filename(), **vars( opts ) ) )
     cProfile.runctx('test_func( model_class, sim_class, opts )',
+                    globals(), locals(), filename=filename )
   else:
     test_func( model_class, sim_class, opts )
 
