@@ -3,7 +3,10 @@
 #=========================================================================
 
 from new_pymtl   import *
-from new_pmlib   import InValRdyBundle, OutValRdyBundle, NetMsg
+#from new_pmlib   import InValRdyBundle, OutValRdyBundle, NetMsg
+from NetObject   import NetObject
+from new_pmlib   import InValRdyBundle, OutValRdyBundle
+
 from collections import deque
 from math        import sqrt
 
@@ -23,7 +26,8 @@ class MeshNetworkBL( Model ):
     s.nrouters  = nrouters
     s.nentries  = nentries
 
-    net_msg = NetMsg( nrouters, nmessages, payload_nbits )
+    #net_msg = NetMsg( nrouters, nmessages, payload_nbits )
+    net_msg = NetObject
     s.in_   = InValRdyBundle [ nrouters ]( net_msg )
     s.out   = OutValRdyBundle[ nrouters ]( net_msg )
 

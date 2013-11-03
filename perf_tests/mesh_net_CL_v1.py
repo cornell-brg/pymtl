@@ -3,7 +3,9 @@
 #=========================================================================
 
 from new_pymtl        import *
-from new_pmlib        import InValRdyBundle, OutValRdyBundle, NetMsg
+#from new_pmlib        import InValRdyBundle, OutValRdyBundle, NetMsg
+from NetObject        import NetObject
+from new_pmlib        import InValRdyBundle, OutValRdyBundle
 from new_pmlib.queues import InValRdyQueue,  OutValRdyQueue
 from collections      import deque
 from math             import sqrt
@@ -24,7 +26,8 @@ class MeshNetworkCL( Model ):
     s.nrouters  = nrouters
     s.params    = [ nrouters, nmessages, payload_nbits, nentries ]
 
-    net_msg = NetMsg( nrouters, nmessages, payload_nbits )
+    #net_msg = NetMsg( nrouters, nmessages, payload_nbits )
+    net_msg = NetObject
     s.in_   = InValRdyBundle [ nrouters ]( net_msg )
     s.out   = OutValRdyBundle[ nrouters ]( net_msg )
 
@@ -110,7 +113,8 @@ class MeshRouterCL( Model ):
     s.xnodes    = int( sqrt( nrouters ) )
     s.x         = id_ % s.xnodes
     s.y         = id_ / s.xnodes
-    s.msg_type  = NetMsg( nrouters, nmessages, payload_nbits )
+    #s.msg_type  = NetMsg( nrouters, nmessages, payload_nbits )
+    s.msg_type  = NetObject
     s.nentries  = nentries
 
     #---------------------------------------------------------------------
@@ -174,8 +178,10 @@ class MeshRouterCL( Model ):
   # dimension-ordered (x then y) routing algorithm
   def route_compute( s, dest ):
 
-    x_dest = dest.uint() % s.xnodes
-    y_dest = dest.uint() / s.xnodes
+    #x_dest = dest.uint() % s.xnodes
+    #y_dest = dest.uint() / s.xnodes
+    x_dest = dest % s.xnodes
+    y_dest = dest / s.xnodes
 
     if   x_dest < s.x: return s.WEST
     elif x_dest > s.x: return s.EAST

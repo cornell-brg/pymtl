@@ -27,7 +27,8 @@ import sys
 import random
 
 from collections import deque
-from new_pmlib   import NetMsg
+#from new_pmlib   import NetMsg
+from NetObject   import NetObject
 
 #-------------------------------------------------------------------------
 # Constants
@@ -95,7 +96,8 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
 
   # Message generator and source queues
 
-  mk_net_msg = NetMsg( opts.nrouters, NMESSAGES, PAYLOAD_NBITS ).mk_msg
+  #mk_net_msg = NetMsg( opts.nrouters, NMESSAGES, PAYLOAD_NBITS ).mk_msg
+  mk_net_msg = NetObject
   src        = [ deque() for x in xrange( opts.nrouters ) ]
 
   # Reset the simulator
