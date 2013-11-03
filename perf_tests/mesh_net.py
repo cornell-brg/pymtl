@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 #=========================================================================
-# mesh_net.py [options] nrouters injection_rate npackets
+# mesh_net.py [options] nrouters injection_rate ncycles
 #=========================================================================
 #
 #  -h --help           Display this message
@@ -68,7 +68,8 @@ def parse_cmdline():
 
   p.add_argument( "nrouters",       type=int )
   p.add_argument( "injection_rate", type=int )
-  p.add_argument( "npackets",       type=int )
+  #p.add_argument( "npackets",       type=int )
+  p.add_argument( "ncycles" ,       type=int )
 
   opts = p.parse_args()
   if opts.help: p.error()
@@ -112,8 +113,9 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
     for i in xrange( opts.nrouters ):
 
       # Generate packet and insert into source queue
-      if ( packets_gen < opts.npackets and
-           random.randint( 0, 100 ) < opts.injection_rate ):
+      #if ( packets_gen < opts.npackets and
+      #     random.randint( 0, 100 ) < opts.injection_rate ):
+      if ( random.randint( 0, 100 ) < opts.injection_rate ):
 
         # Create uniform random traffic
         dest = random.randint( 0, opts.nrouters-1 )
@@ -141,7 +143,8 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
     if verbose: sim.print_line_trace()
 
     # Check for completion after drain phase
-    if ( packets_gen >= opts.npackets and packets_gen == packets_recv ):
+    #if ( packets_gen >= opts.npackets and packets_gen == packets_recv ):
+    if ( sim.ncycles >= opts.ncycles ):
       sim_done = True
       break
 
