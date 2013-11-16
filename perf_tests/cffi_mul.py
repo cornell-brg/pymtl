@@ -1147,59 +1147,12 @@ def test_py_func( model_class, sim_class, opts, test_vectors ):
 #-------------------------------------------------------------------------
 # test_c_func
 #-------------------------------------------------------------------------
-from new_pymtl.CLogicHelpers import gen_cppsim
-class SimWrap( object ):
-  def __init__( self, csim, ffi ):
-    #self.cmodule = gen_cppsim( clib, cdef )
-    self.cmodule = csim
-    # TODO: make read only
-    self.in__msga = 0
-    self.in__msgb = 0
-    self.in__val  = 0
-    self.out_rdy  = 0
-    self.out_msga = 0
-    self.out_msgb = 0
-    self.out_val  = 0
-    self.in__rdy  = 0
-
-    self._out_msga = ffi.new("unsigned int*")
-    self._out_msgb = ffi.new("unsigned int*")
-    self._out_val  = ffi.new("unsigned int*")
-    self._in__rdy  = ffi.new("unsigned int*")
-  def cycle( self ):
-    # Cycle
-    self.cmodule.Xcycle(
-      # In ports
-      self.in__msga,
-      self.in__msgb,
-      self.in__val,
-      self.out_rdy,
-      # OutPorts
-      self._out_msga,
-      self._out_msgb,
-      self._out_val,
-      self._in__rdy
-    )
-    self.out_msga = self._out_msga[0]
-    self.out_msgb = self._out_msgb[0]
-    self.out_val  = self._out_val [0]
-    self.in__rdy  = self._in__rdy [0]
-
-  def reset( self ):
-    #self.cmodule.reset()
-    # TODO: add top_reset signal
-    self.cycle()
-    self.cycle()
-
 def test_c_func( model_class, sim_class, opts, test_vectors ):
 
   model = model_class()
   print "Instantiation done..."
 
-  #if   not opts.stats: sim = translate( model )
-  #if   not opts.stats: sim = SimWrap()
-  csim, ffi = translate( model )
-  sim       = SimWrap( csim, ffi )
+  if   not opts.stats: sim = translate( model )
   print "Elaborate and Creation Simulator done..."
 
   sim.reset()
