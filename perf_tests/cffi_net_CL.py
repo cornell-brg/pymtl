@@ -162,12 +162,12 @@ class MeshRouterCL( Model ):
       for i in range( 5 ):
         # Enqueue to input buffers
         if s.in_[i].rdy and s.in_[i].val:
-          print hex(0xEEEEEE), i
+          #print hex(0xEEEEEE), i
           s.input_buffers[i].enq( copy( s.in_[i].msg ) )
 
         # Dequeue from output buffers
         if s.out[i].rdy and s.out[i].val:
-          print hex(0xDDDDDD), i
+          #print hex(0xDDDDDD), i
           s.output_regs[i].deq()
 
         # Set val rdy ports
@@ -178,8 +178,8 @@ class MeshRouterCL( Model ):
 
         s.winners[i] = 0
 
-        if not s.input_buffers[ i ].is_empty():
-          print hex(0xBBBB), i, s.input_buffers[i].peek()
+        #if not s.input_buffers[ i ].is_empty():
+        #  print hex(0xBBBB), i, s.input_buffers[i].peek()
 
       # Arbitration and Crossbar Traversal
       for i in range( 5 ):
@@ -192,7 +192,7 @@ class MeshRouterCL( Model ):
       for i in range( 5 ):
         if s.winners[i] == 1:
           s.input_buffers[i].deq()
-        print hex(0xFFFF), s.priorities[ i ]
+        #print hex(0xFFFF), s.priorities[ i ]
 
   #-----------------------------------------------------------------------
   # route_compute
@@ -222,7 +222,7 @@ class MeshRouterCL( Model ):
       s.enter = 1
       if not s.winners[s.i] and not s.input_buffers[s.i].is_empty():
         if s.route_compute( s.input_buffers[s.i].peek() ) == output:
-          print hex(0xAAAAAA), output, s.i
+          #print hex(0xAAAAAA), output, s.i
           s.priorities[ output ] = ( s.i + 1 ) % 5
           s.winners[ s.i ] = 1
           return s.input_buffers[s.i].peek()
