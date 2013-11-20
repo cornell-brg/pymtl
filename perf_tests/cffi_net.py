@@ -92,6 +92,12 @@ def get_filename():
   return splitext( basename( __file__ ) )[0]
 
 #-------------------------------------------------------------------------
+# mk_net_msg
+#-------------------------------------------------------------------------
+#mk_net_msg = NetObject
+mk_net_msg = lambda a,b,c,d: a
+
+#-------------------------------------------------------------------------
 # verify_py
 #-------------------------------------------------------------------------
 def verify_py( model, sim, opts, dump_vcd, verbose ):
@@ -104,7 +110,6 @@ def verify_py( model, sim, opts, dump_vcd, verbose ):
 
   # Message generator and source queues
 
-  mk_net_msg = NetObject
   src        = [ deque() for x in xrange( opts.nrouters ) ]
 
   # Reset the simulator
@@ -150,13 +155,13 @@ def verify_py( model, sim, opts, dump_vcd, verbose ):
         src[i].popleft()
 
     # Increment simulator and print line trace
+    #print sim.ncycles, ':', '-'*20
     sim.cycle()
-    #print sim.ncycles, ':'
     if verbose: sim.print_line_trace()
 
   for i, (x, y) in enumerate( zip( puts, gets ) ):
-    x.sort( key = lambda x: x.seqnum )
-    y.sort( key = lambda x: x.seqnum )
+  #  x.sort( key = lambda x: x.seqnum )
+  #  y.sort( key = lambda x: x.seqnum )
     assert x == y
 
   print "VERIFICATION SUCCESSFUL!"
@@ -175,7 +180,6 @@ def simulate_py( model, sim, opts, dump_vcd, verbose ):
 
   # Message generator and source queues
 
-  mk_net_msg = NetObject
   src        = [ deque() for x in xrange( opts.nrouters ) ]
 
   # Reset the simulator

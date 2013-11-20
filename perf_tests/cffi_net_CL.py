@@ -6,9 +6,15 @@ from new_pymtl        import *
 #from new_pmlib        import InValRdyBundle, OutValRdyBundle, NetMsg
 from NetObject        import NetObject
 from new_pmlib        import InValRdyBundle, OutValRdyBundle
-from new_pmlib.queues import InValRdyQueue,  OutValRdyQueue
+#from new_pmlib.queues import InValRdyQueue,  OutValRdyQueue
+from new_pmlib.queues import Queue
 from collections      import deque
 from math             import sqrt
+from copy import copy
+
+#net_msg = NetMsg( nrouters, nmessages, payload_nbits )
+#net_msg = NetObject
+net_msg = 32
 
 #=========================================================================
 # MeshNetworkCL
@@ -27,7 +33,6 @@ class MeshNetworkCL( Model ):
     s.params    = [ nrouters, nmessages, payload_nbits, nentries ]
 
     #net_msg = NetMsg( nrouters, nmessages, payload_nbits )
-    net_msg = NetObject
     s.in_   = InValRdyBundle [ nrouters ]( net_msg )
     s.out   = OutValRdyBundle[ nrouters ]( net_msg )
 
@@ -72,6 +77,7 @@ class MeshNetworkCL( Model ):
   #-----------------------------------------------------------------------
   # line_trace
   #-----------------------------------------------------------------------
+  # TODO: doesn't work for ints!
   def line_trace( s ):
 
     router_traces = []
@@ -113,99 +119,115 @@ class MeshRouterCL( Model ):
     s.xnodes    = int( sqrt( nrouters ) )
     s.x         = id_ % s.xnodes
     s.y         = id_ / s.xnodes
-    #s.msg_type  = NetMsg( nrouters, nmessages, payload_nbits )
-    s.msg_type  = NetObject
+
     s.nentries  = nentries
 
     #---------------------------------------------------------------------
     # Interface
     #---------------------------------------------------------------------
 
-    s.in_ = InValRdyBundle [ 5 ]( s.msg_type )
-    s.out = OutValRdyBundle[ 5 ]( s.msg_type )
-
+    #net_msg = NetMsg( nrouters, nmessages, payload_nbits )
+    s.in_ = InValRdyBundle [ 5 ]( net_msg )
+    s.out = OutValRdyBundle[ 5 ]( net_msg )
 
   #-----------------------------------------------------------------------
   # elaborate_logic
   #-----------------------------------------------------------------------
   def elaborate_logic( s ):
 
-    # Instantiate buffers
+    # Input/Output Buffers
+    s.input_buffers = [ Queue(2) for x in range(5) ]
+    s.output_regs   = [ Queue(2) for x in range(5) ]
 
-    s.input_buffers = InValRdyQueue [ 5 ]( s.msg_type, s.nentries )
-    s.output_regs   = OutValRdyQueue[ 5 ]( s.msg_type, 1          )
-    s.priorities    = [ 0 ] * 5
+    # Route Compute Vars
+    s.x_dest = 0
+    s.y_dest = 0
 
-    # Connect
+    # Arbitration vars
+    s.priorities = [0]*5
+    s.winners    = [0]*5
+    s.i          = 0
+    s.last       = 0
+    s.enter      = 0
 
-    for i in range( 5 ):
-      s.connect( s.in_[ i ], s.input_buffers[ i ].in_ )
-      s.connect( s.out[ i ], s.output_regs  [ i ].out )
+    s.data       = 0
 
-    # Logic
-
+    #---------------------------------------------------------------------
+    # router_logic
+    #---------------------------------------------------------------------
     @s.tick
     def router_logic():
 
-      #a = [ True for x in s.output_regs   if x.data          ]
-      #b = [ True for x in s.input_buffers if x.data          ]
-      #c = [ True for x in s.in_           if x.rdy and x.val ]
-      #if ( not a and not b and not c and not s.reset ):
-      #  return
-
-      # Xfer data from input ports to input_buffers
+      # Input/Ouput Buffering
       for i in range( 5 ):
-        s.input_buffers[ i ].xtick()
-        s.output_regs[ i ].xtick()
+        # Enqueue to input buffers
+        if s.in_[i].rdy and s.in_[i].val:
+          print hex(0xEEEEEE), i
+          s.input_buffers[i].enq( copy( s.in_[i].msg ) )
 
+        # Dequeue from output buffers
+        if s.out[i].rdy and s.out[i].val:
+          print hex(0xDDDDDD), i
+          s.output_regs[i].deq()
+
+        # Set val rdy ports
+        if not s.output_regs[i].is_empty():
+          s.out[i].msg.next = s.output_regs[i].peek()
+        s.out[i].val.next = not s.output_regs[i].is_empty()
+        s.in_[i].rdy.next = not s.input_buffers[i].is_full()
+
+        s.winners[i] = 0
+
+        if not s.input_buffers[ i ].is_empty():
+          print hex(0xBBBB), i, s.input_buffers[i].peek()
 
       # Arbitration and Crossbar Traversal
-      s.winners = []
       for i in range( 5 ):
-
         if not s.output_regs[ i ].is_full():
-          data = s.arbitrate( i )
-          if data != None:
-            s.output_regs[ i ].enq( data )
+          s.data = s.arbitrate( i )
+          if s.data != 0xFF:
+            s.output_regs[ i ].enq( s.data )
 
-      # Deque winners
-      for winner in s.winners:
-        winner.deq()
+      # Dequeue data from input buffers
+      for i in range( 5 ):
+        if s.winners[i] == 1:
+          s.input_buffers[i].deq()
+        print hex(0xFFFF), s.priorities[ i ]
 
   #-----------------------------------------------------------------------
   # route_compute
   #-----------------------------------------------------------------------
   # dimension-ordered (x then y) routing algorithm
-  def route_compute( s, dest ):
-
-    #x_dest = dest.uint() % s.xnodes
-    #y_dest = dest.uint() / s.xnodes
-    x_dest = dest % s.xnodes
-    y_dest = dest / s.xnodes
-
-    if   x_dest < s.x: return s.WEST
-    elif x_dest > s.x: return s.EAST
-    elif y_dest < s.y: return s.NORTH
-    elif y_dest > s.y: return s.SOUTH
+  def route_compute( s=0, dest=0 ):
+    s.x_dest = dest % s.xnodes
+    s.y_dest = dest / s.xnodes
+    if   s.x_dest < s.x: return s.WEST
+    elif s.x_dest > s.x: return s.EAST
+    elif s.y_dest < s.y: return s.NORTH
+    elif s.y_dest > s.y: return s.SOUTH
     else:
-      assert x_dest == s.x
-      assert y_dest == s.y
+      assert s.x_dest == s.x
+      assert s.y_dest == s.y
       return s.TERM
 
   #-----------------------------------------------------------------------
   # arbitrate
   #-----------------------------------------------------------------------
   # round robin arbitration algorithm
-  def arbitrate( s, output ):
-    first = s.priorities[ output ]
-    order = range( 5 )[first:] + range( 5 )[:first]
-    for i in order:
-      request_q = s.input_buffers[ i ]
-      if not request_q.is_empty():
-        if s.route_compute( request_q.peek().dest ) == output:
-          s.priorities[ output ] = ( i + 1 ) % 5
-          s.winners.append( request_q )
-          return request_q.peek()
+  def arbitrate( s=0, output=0 ):
+    s.i     = s.priorities[output]
+    s.last  = s.i
+    s.enter = 0
+    while not (s.i == s.last and s.enter):
+      s.enter = 1
+      if not s.winners[s.i] and not s.input_buffers[s.i].is_empty():
+        if s.route_compute( s.input_buffers[s.i].peek() ) == output:
+          print hex(0xAAAAAA), output, s.i
+          s.priorities[ output ] = ( s.i + 1 ) % 5
+          s.winners[ s.i ] = 1
+          return s.input_buffers[s.i].peek()
+      s.i = (s.i + 1) % 5
+    return 0xFF
 
   #-----------------------------------------------------------------------
   # line_trace
