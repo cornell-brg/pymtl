@@ -14,6 +14,8 @@
 #                       bl  : behavioral level
 #                       cl  : cycle level
 #
+#  --verify            Validate logic.
+#
 #  --elaborate_only    Only perform elaboration.
 #
 #  --profile           Use cProfile on the simulation.
@@ -26,6 +28,7 @@
 import argparse
 import sys
 import random
+import copy
 
 from collections import deque
 #from new_pmlib   import NetMsg
@@ -61,6 +64,7 @@ def parse_cmdline():
   p.add_argument( "-v", "--verbose",  action="store_true" )
   p.add_argument( "-h", "--help",     action="store_true" )
 
+  p.add_argument( "--verify",         action="store_true" )
   p.add_argument( "--elaborate_only", action="store_true" )
   p.add_argument( "--profile",        action="store_true" )
   p.add_argument( "--stats",          action="store_true" )
@@ -88,9 +92,9 @@ def get_filename():
   return splitext( basename( __file__ ) )[0]
 
 #-------------------------------------------------------------------------
-# simulate
+# verify_py
 #-------------------------------------------------------------------------
-def simulate( model, sim, opts, dump_vcd, verbose ):
+def verify_py( model, sim, opts, dump_vcd, verbose ):
 
   # Simulation Variables
 
@@ -110,18 +114,24 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
   sim.reset()
 
   # Simulation loop
+  puts = [ [] for x in range( opts.nrouters ) ]
+  gets = [ [] for x in range( opts.nrouters ) ]
+  seq = 0
 
-  while sim.ncycles < opts.ncycles:
+  while sim.ncycles < opts.ncycles or packets_gen != packets_recv:
     for i in xrange( opts.nrouters ):
 
       # Generate packet and insert into source queue
-      if ( random.randint( 0, 100 ) < opts.injection_rate ):
+      if  sim.ncycles < opts.ncycles and\
+        ( random.randint( 0, 100 ) < opts.injection_rate ):
 
         # Create uniform random traffic
         dest = random.randint( 0, opts.nrouters-1 )
-        msg  = mk_net_msg( dest, i, 0, INVALID_TIMESTAMP )
+        msg  = mk_net_msg( dest, i, packets_gen, INVALID_TIMESTAMP )
         src[i].append( msg )
         packets_gen += 1
+
+        puts[dest].append(msg)
 
       # Inject from source queue
       if ( len( src[i] ) > 0 ):
@@ -133,6 +143,76 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
       # Receive a packet
       if ( model.out[i].val.value == 1 ):
         packets_recv += 1
+        gets[i].append( copy.copy(model.out[i].msg.value) )
+
+      # Pop the source queue
+      if ( model.in_[i].rdy.value == 1 ) and ( len( src[i] ) > 0 ):
+        src[i].popleft()
+
+    # Increment simulator and print line trace
+    sim.cycle()
+    #print sim.ncycles, ':'
+    if verbose: sim.print_line_trace()
+
+  for i, (x, y) in enumerate( zip( puts, gets ) ):
+    x.sort( key = lambda x: x.seqnum )
+    y.sort( key = lambda x: x.seqnum )
+    assert x == y
+
+  print "VERIFICATION SUCCESSFUL!"
+  print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
+
+#-------------------------------------------------------------------------
+# simulate
+#-------------------------------------------------------------------------
+def simulate_py( model, sim, opts, dump_vcd, verbose ):
+
+  # Simulation Variables
+
+  packets_gen  = 0
+  packets_recv = 0
+  sim_done     = False
+
+  # Message generator and source queues
+
+  mk_net_msg = NetObject
+  src        = [ deque() for x in xrange( opts.nrouters ) ]
+
+  # Reset the simulator
+
+  for i in xrange( opts.nrouters ):
+    model.out[i].rdy.value = 1
+  sim.reset()
+
+  # Simulation loop
+  puts = [ [] for x in range( opts.nrouters ) ]
+  gets = [ [] for x in range( opts.nrouters ) ]
+  seq = 0
+
+  while sim.ncycles < opts.ncycles:
+    for i in xrange( opts.nrouters ):
+
+      # Generate packet and insert into source queue
+      if ( random.randint( 0, 100 ) < opts.injection_rate ):
+
+        # Create uniform random traffic
+        dest = random.randint( 0, opts.nrouters-1 )
+        msg  = mk_net_msg( dest, i, packets_gen, INVALID_TIMESTAMP )
+        src[i].append( msg )
+        packets_gen += 1
+
+
+      # Inject from source queue
+      if ( len( src[i] ) > 0 ):
+        model.in_[i].msg.value = src[i][0]
+        model.in_[i].val.value = 1
+      else:
+        model.in_[i].val.value = 0
+
+      # Receive a packet
+      if ( model.out[i].val.value == 1 ):
+        packets_recv += 1
+        gets[i] = model.out[i].msg.value
 
       # Pop the source queue
       if ( model.in_[i].rdy.value == 1 ) and ( len( src[i] ) > 0 ):
@@ -163,12 +243,14 @@ def test_py_func( model_class, sim_class, opts ):
   sim = sim_class( model )
   print "Simulator Creation done..."
 
-  results = simulate( model,                 # model
-                      sim,                   # simulator
-                      opts,                  # options
-                      # TODO: opts.dump_vcd,
-                      False,                 # dump_vcd
-                      opts.verbose )         # verbose
+  run = verify_py if opts.verify else simulate_py
+
+  results = run ( model,                 # model
+                  sim,                   # simulator
+                  opts,                  # options
+                  # TODO: opts.dump_vcd,
+                  False,                 # dump_vcd
+                  opts.verbose )         # verbose
 
   print "Simulation done! Executed: {} cycles".format( sim.ncycles )
 
@@ -183,12 +265,14 @@ def test_c_func( model_class, sim_class, opts ):
   sim = translate( model )
   print "Elaborate and Creation Simulator done..."
 
-  results = simulate( model,                 # model
-                      sim,                   # simulator
-                      opts,                  # options
-                      # TODO: opts.dump_vcd,
-                      False,                 # dump_vcd
-                      opts.verbose )         # verbose
+  run = verify_c if opts.verify else simulate_c
+
+  results = run ( model,                 # model
+                  sim,                   # simulator
+                  opts,                  # options
+                  # TODO: opts.dump_vcd,
+                  False,                 # dump_vcd
+                  opts.verbose )         # verbose
 
   print "Simulation done! Executed: {} cycles".format( sim.ncycles )
 #-------------------------------------------------------------------------

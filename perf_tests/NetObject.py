@@ -15,4 +15,7 @@ class _NetObject( object ):
                  self.payload == other.payload )
       return result
 
+    def __str__( self ):
+      return '[ {} {} {} ]'.format( self.dest, self.src, self.seqnum )
+
 NetObject = CreateWrappedClass( _NetObject )
