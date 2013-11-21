@@ -168,6 +168,78 @@ def verify_py( model, sim, opts, dump_vcd, verbose ):
   print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
 
 #-------------------------------------------------------------------------
+# verify_c
+#-------------------------------------------------------------------------
+def verify_c( model, sim, opts, dump_vcd, verbose ):
+
+  model = sim
+
+  # Simulation Variables
+
+  packets_gen  = 0
+  packets_recv = 0
+  sim_done     = False
+
+  # Message generator and source queues
+
+  src        = [ deque() for x in xrange( opts.nrouters ) ]
+
+  # Reset the simulator
+
+  for i in xrange( opts.nrouters ):
+    model.out_rdy[i] = 1
+  sim.reset()
+
+  # Simulation loop
+  puts = [ [] for x in range( opts.nrouters ) ]
+  gets = [ [] for x in range( opts.nrouters ) ]
+  seq = 0
+
+  while sim.ncycles < opts.ncycles or packets_gen != packets_recv:
+    for i in xrange( opts.nrouters ):
+
+      # Generate packet and insert into source queue
+      if  sim.ncycles < opts.ncycles and\
+        ( random.randint( 0, 100 ) < opts.injection_rate ):
+
+        # Create uniform random traffic
+        dest = random.randint( 0, opts.nrouters-1 )
+        msg  = mk_net_msg( dest, i, packets_gen, INVALID_TIMESTAMP )
+        src[i].append( msg )
+        packets_gen += 1
+
+        puts[dest].append(msg)
+
+      # Inject from source queue
+      if ( len( src[i] ) > 0 ):
+        model.in__msg[i] = src[i][0]
+        model.in__val[i] = 1
+      else:
+        model.in__val[i] = 0
+
+      # Receive a packet
+      if ( model.out_val[i] == 1 ):
+        packets_recv += 1
+        gets[i].append( copy.copy(model.out_msg[i]) )
+
+      # Pop the source queue
+      if ( model.in__rdy[i] == 1 ) and ( len( src[i] ) > 0 ):
+        src[i].popleft()
+
+    # Increment simulator and print line trace
+    #print sim.ncycles, ':', '-'*20
+    sim.cycle()
+    if verbose: sim.print_line_trace()
+
+  for i, (x, y) in enumerate( zip( puts, gets ) ):
+  #  x.sort( key = lambda x: x.seqnum )
+  #  y.sort( key = lambda x: x.seqnum )
+    assert x == y
+
+  print "VERIFICATION SUCCESSFUL!"
+  print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
+
+#-------------------------------------------------------------------------
 # simulate
 #-------------------------------------------------------------------------
 def simulate_py( model, sim, opts, dump_vcd, verbose ):
@@ -271,7 +343,8 @@ def test_c_func( model_class, sim_class, opts ):
 
   run = verify_c if opts.verify else simulate_c
 
-  results = run ( model,                 # model
+  results = run ( #model,                 # model
+                  sim,
                   sim,                   # simulator
                   opts,                  # options
                   # TODO: opts.dump_vcd,
