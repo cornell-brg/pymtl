@@ -240,7 +240,7 @@ def verify_c( model, sim, opts, dump_vcd, verbose ):
   print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
 
 #-------------------------------------------------------------------------
-# simulate
+# simulate_py
 #-------------------------------------------------------------------------
 def simulate_py( model, sim, opts, dump_vcd, verbose ):
 
@@ -261,8 +261,6 @@ def simulate_py( model, sim, opts, dump_vcd, verbose ):
   sim.reset()
 
   # Simulation loop
-  puts = [ [] for x in range( opts.nrouters ) ]
-  gets = [ [] for x in range( opts.nrouters ) ]
   seq = 0
 
   while sim.ncycles < opts.ncycles:
@@ -288,7 +286,6 @@ def simulate_py( model, sim, opts, dump_vcd, verbose ):
       # Receive a packet
       if ( model.out[i].val.value == 1 ):
         packets_recv += 1
-        gets[i] = model.out[i].msg.value
 
       # Pop the source queue
       if ( model.in_[i].rdy.value == 1 ) and ( len( src[i] ) > 0 ):
@@ -303,6 +300,64 @@ def simulate_py( model, sim, opts, dump_vcd, verbose ):
     #  print "{:4}: gen {:5} recv {:5}".format( sim.ncycles,
     #                                           packets_gen,
     #                                           packets_recv )
+
+#-------------------------------------------------------------------------
+# simulate_c
+#-------------------------------------------------------------------------
+def simulate_c( model, sim, opts, dump_vcd, verbose ):
+
+  model = sim
+
+  # Simulation Variables
+
+  packets_gen  = 0
+  packets_recv = 0
+  sim_done     = False
+
+  # Message generator and source queues
+
+  src        = [ deque() for x in xrange( opts.nrouters ) ]
+
+  # Reset the simulator
+
+  for i in xrange( opts.nrouters ):
+    model.out_rdy[i] = 1
+  sim.reset()
+
+  # Simulation loop
+  seq = 0
+
+  while sim.ncycles < opts.ncycles:
+    for i in xrange( opts.nrouters ):
+
+      # Generate packet and insert into source queue
+      if ( random.randint( 0, 100 ) < opts.injection_rate ):
+
+        # Create uniform random traffic
+        dest = random.randint( 0, opts.nrouters-1 )
+        msg  = mk_net_msg( dest, i, packets_gen, INVALID_TIMESTAMP )
+        src[i].append( msg )
+        packets_gen += 1
+
+
+      # Inject from source queue
+      if ( len( src[i] ) > 0 ):
+        model.in__msg[i] = src[i][0]
+        model.in__val[i] = 1
+      else:
+        model.in__val[i] = 0
+
+      # Receive a packet
+      if ( model.out_val[i] == 1 ):
+        packets_recv += 1
+
+      # Pop the source queue
+      if ( model.in__rdy[i] == 1 ) and ( len( src[i] ) > 0 ):
+        src[i].popleft()
+
+    # Increment simulator and print line trace
+    sim.cycle()
+    if verbose: sim.print_line_trace()
 
 #-------------------------------------------------------------------------
 # test_py_func
