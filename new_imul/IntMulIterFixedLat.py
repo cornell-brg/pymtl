@@ -262,7 +262,7 @@ class IntMulIterFixedLatCtrl( Model ):
 
     # Status / Control Signals
 
-    s.c2d            = DpathBundle()
+    s.c2d            = CtrlBundle()
 
   def elaborate_logic( s ):
 
