@@ -11,6 +11,8 @@ from IntMulBL   import IntMulBL
 
 import random
 
+from new_pymtl.translation_tools.verilator_sim import get_verilated
+
 # Fix the random seed so results are reproducible
 random.seed(0xdeadbeef)
 
@@ -31,12 +33,15 @@ test_msgs_all = []
 
 class TestHarness( Model ):
 
-  def __init__( s, ModelType, src_msgs, sink_msgs,
+  def __init__( s, ModelType, test_verilog, src_msgs, sink_msgs,
                 src_delay, sink_delay ):
 
     s.src  = TestSource ( idx.length, src_msgs,  src_delay  )
     s.imul = ModelType  ()
     s.sink = TestSink   ( 32, sink_msgs, sink_delay )
+
+    if test_verilog:
+      s.imul = get_verilated( s.imul )
 
   def elaborate_logic( s ):
 
@@ -58,14 +63,16 @@ class TestHarness( Model ):
 #-------------------------------------------------------------------------
 
 def run_imul_test( dump_vcd, vcd_file_name,
-                   ModelType, src_delay, sink_delay, test_msgs ):
+                   ModelType, src_delay, sink_delay, test_msgs,
+                   test_verilog=False ):
 
   src_msgs  = test_msgs[::2]
   sink_msgs = test_msgs[1::2]
 
   # Instantiate and elaborate the model
 
-  model = TestHarness( ModelType, src_msgs, sink_msgs,
+  model = TestHarness( ModelType, test_verilog,
+                       src_msgs,  sink_msgs,
                        src_delay, sink_delay )
   model.elaborate()
 
