@@ -291,7 +291,6 @@ class IntMulIterFixedLatCtrl( Model ):
     @s.combinational
     def state_transitions():
 
-      current_state = s.state.out
       next_state    = s.state.out
 
       # Transistions out of IDLE state
