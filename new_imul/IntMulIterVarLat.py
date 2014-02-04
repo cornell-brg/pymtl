@@ -290,7 +290,7 @@ class IntMulIterVarLatCtrl( Model ):
 
     # Status / Control Signals
 
-    s.c2d            = DpathBundle()
+    s.c2d            = CtrlBundle()
 
   def elaborate_logic( s ):
 
@@ -322,7 +322,6 @@ class IntMulIterVarLatCtrl( Model ):
     @s.combinational
     def state_transitions():
 
-      current_state = s.state.out
       next_state    = s.state.out
 
       # Transistions out of IDLE state

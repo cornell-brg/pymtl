@@ -29,9 +29,10 @@ idx = BitStructIndex()
 
 from IntMulBL_test import mul_test_msgs_small_pp
 
-def test_small_pp( dump_vcd ):
+def test_small_pp( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_pp.vcd",
-                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_pp )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_pp,
+                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for small negative * positive
@@ -39,9 +40,10 @@ def test_small_pp( dump_vcd ):
 
 from IntMulBL_test import mul_test_msgs_small_np
 
-def test_small_np( dump_vcd ):
+def test_small_np( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_np.vcd",
-                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_np )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_np,
+                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for small positive * negative
@@ -49,9 +51,10 @@ def test_small_np( dump_vcd ):
 
 from IntMulBL_test import mul_test_msgs_small_pn
 
-def test_small_pn( dump_vcd ):
+def test_small_pn( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_pn.vcd",
-                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_pn )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_pn,
+                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for small negative * negative
@@ -59,9 +62,10 @@ def test_small_pn( dump_vcd ):
 
 from IntMulBL_test import mul_test_msgs_small_nn
 
-def test_small_nn( dump_vcd ):
+def test_small_nn( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_nn.vcd",
-                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_nn )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_small_nn,
+                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for large positive * positive
@@ -69,9 +73,10 @@ def test_small_nn( dump_vcd ):
 
 from IntMulBL_test import mul_test_msgs_large_pp
 
-def test_large_pp( dump_vcd ):
+def test_large_pp( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_large_pp.vcd",
-                 IntMulIterVarLat, 0, 0, mul_test_msgs_large_pp )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_large_pp,
+                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test for large negative * negative
@@ -79,9 +84,10 @@ def test_large_pp( dump_vcd ):
 
 from IntMulBL_test import mul_test_msgs_large_nn
 
-def test_large_nn( dump_vcd ):
+def test_large_nn( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_large_nn.vcd",
-                 IntMulIterVarLat, 0, 0, mul_test_msgs_large_nn )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_large_nn,
+                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat unit test with delay = 50 x 50
@@ -89,9 +95,10 @@ def test_large_nn( dump_vcd ):
 
 from IntMulBL_test import test_msgs_all
 
-def test_delay5x10( dump_vcd ):
+def test_delay5x10( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_delay50x50.vcd",
-                 IntMulIterVarLat, 50, 50, test_msgs_all )
+                 IntMulIterVarLat, 50, 50, test_msgs_all,
+                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat random testing
@@ -99,13 +106,15 @@ def test_delay5x10( dump_vcd ):
 
 from IntMulBL_test import mul_test_msgs_random
 
-def test_random( dump_vcd ):
+def test_random( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_random.vcd",
-                 IntMulIterVarLat, 0, 0, mul_test_msgs_random )
+                 IntMulIterVarLat, 0, 0, mul_test_msgs_random,
+                 test_verilog )
 
-def test_random_delay5x10( dump_vcd ):
+def test_random_delay5x10( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_random_delay5x10.vcd",
-                 IntMulIterVarLat, 50, 50, mul_test_msgs_random )
+                 IntMulIterVarLat, 50, 50, mul_test_msgs_random,
+                 test_verilog )
 
 #-------------------------------------------------------------------------
 # Extra tests specifically for variable latency multiplier
@@ -120,7 +129,7 @@ def test_random_delay5x10( dump_vcd ):
 #-------------------------------------------------------------------------
 
 test_msgs_var_lat_tz = [
-  #                        operand A   operand B         result
+  #                                operand A   operand B    result
   createMulDivMessage( idx.MUL_OP, 0x00000000, 0x00000000), B( 0x00000000 ),
   createMulDivMessage( idx.MUL_OP, 0x00000002, 0x00000000), B( 0x00000000 ),
   createMulDivMessage( idx.MUL_OP, 0xffffffff, 0x00000000), B( 0x00000000 ),
@@ -152,20 +161,22 @@ test_msgs_var_lat_tz = [
   createMulDivMessage( idx.MUL_OP, 0xffffffff, 0xffffffff), B( 0x00000001 ),
 ]
 
-def test_var_lat_tz( dump_vcd ):
+def test_var_lat_tz( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_tz.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_tz )
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_tz,
+                 test_verilog )
 
-#def test_var_lat_tz_delay5x10( dump_vcd ):
+#def test_var_lat_tz_delay5x10( dump_vcd, test_verilog ):
 #  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_tz_delay5x10.vcd",
-#                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_tz )
+#                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_tz,
+#                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat leading zores (LZ) testing
 #-------------------------------------------------------------------------
 
 test_msgs_var_lat_lz = [
-  #           operand A        operand B           result
+  #                                operand A   operand B    result
   createMulDivMessage( idx.MUL_OP, 0x00000002, 0xfffffffe), B( 0xfffffffc ),
   createMulDivMessage( idx.MUL_OP, 0xffffffff, 0xfffffffe), B( 0x00000002 ),
   createMulDivMessage( idx.MUL_OP, 0x00000002, 0xfffffffc), B( 0xfffffff8 ),
@@ -192,20 +203,22 @@ test_msgs_var_lat_lz = [
   createMulDivMessage( idx.MUL_OP, 0xffffffff, 0x99999999), B( 0x66666667 ),
 ]
 
-def test_var_lat_lz( dump_vcd ):
+def test_var_lat_lz( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lz.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_lz )
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_lz,
+                 test_verilog )
 
-#def test_var_lat_lz_delay5x10( dump_vcd ):
+#def test_var_lat_lz_delay5x10( dump_vcd, test_verilog ):
 #  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lz_delay5x10.vcd",
-#                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_lz )
+#                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_lz,
+#                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat input swap (IS) testing
 #-------------------------------------------------------------------------
 
 test_msgs_var_lat_is = [
-  #           operand A        operand B           result
+  #                                operand A   operand B    result
   createMulDivMessage( idx.MUL_OP, 0x00000000, 0xffffffff), B( 0x00000000 ),
   createMulDivMessage( idx.MUL_OP, 0xffffffff, 0x00000000), B( 0x00000000 ),
   createMulDivMessage( idx.MUL_OP, 0x00000001, 0xffffffff), B( 0xffffffff ),
@@ -218,20 +231,22 @@ test_msgs_var_lat_is = [
   createMulDivMessage( idx.MUL_OP, 0x0001ffff, 0x0000ffff), B( 0xfffd0001 ),
 ]
 
-def test_var_lat_is( dump_vcd ):
+def test_var_lat_is( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_is.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_is )
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_is,
+                 test_verilog )
 
-#def test_var_lat_is_delay5x10( dump_vcd ):
+#def test_var_lat_is_delay5x10( dump_vcd, test_verilog ):
 #  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_is_delay5x10.vcd",
-#                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_is )
+#                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_is,
+#                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat leading ones (LO) testing
 #-------------------------------------------------------------------------
 
 test_msgs_var_lat_lo = [
-  #           operand A        operand B           result
+  #                                operand A   operand B    result
   createMulDivMessage( idx.MUL_OP, 0x0fffffff, 0x00000001), B( 0x0fffffff ),
   createMulDivMessage( idx.MUL_OP, 0x0fffffff, 0x00000003), B( 0x2ffffffd ),
   createMulDivMessage( idx.MUL_OP, 0x0fffffff, 0x00000007), B( 0x6ffffff9 ),
@@ -248,20 +263,22 @@ test_msgs_var_lat_lo = [
   createMulDivMessage( idx.MUL_OP, 0x0fffffff, 0x07777777), B( 0x68888889 ),
 ]
 
-def test_var_lat_lo( dump_vcd ):
+def test_var_lat_lo( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lo.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_lo )
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_lo,
+                 test_verilog )
 
-#def test_var_lat_lo_delay5x10( dump_vcd ):
+#def test_var_lat_lo_delay5x10( dump_vcd, test_verilog ):
 #  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lo_delay5x10.vcd",
 #                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_lo )
+#                 test_verilog )
 
 #-------------------------------------------------------------------------
 # IntMulIterVarLat left bound swap (LB) testing
 #-------------------------------------------------------------------------
 
 test_msgs_var_lat_lb = [
-  #           operand A        operand B           result
+  #                                operand A   operand B    result
   createMulDivMessage( idx.MUL_OP, 0x00000010, 0x00000001), B( 0x00000010 ),
   createMulDivMessage( idx.MUL_OP, 0x00000001, 0x00000010), B( 0x00000010 ),
   createMulDivMessage( idx.MUL_OP, 0x0fffffff, 0x00000001), B( 0x0fffffff ),
@@ -281,13 +298,15 @@ test_msgs_var_lat_lb = [
   createMulDivMessage( idx.MUL_OP, 0x83333333, 0x0ccccccc), B( 0x8A3D70A4 ),
 ]
 
-def test_var_lat_lb( dump_vcd ):
+def test_var_lat_lb( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lb.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_lb )
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_lb,
+                 test_verilog )
 
-#def test_var_lat_lb_delay5x10( dump_vcd ):
+#def test_var_lat_lb_delay5x10( dump_vcd, test_verilog ):
 #  run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_lb_delay5x10.vcd",
-#                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_lb )
+#                 IntMulIterVarLat, 50, 50, test_msgs_var_lat_lb,
+#                 test_verilog )
 
 
 
@@ -298,17 +317,18 @@ def test_var_lat_lb( dump_vcd ):
 #-------------------------------------------------------------------------
 
 test_msgs_var_lat_sb = [
-  #           operand A        operand B           result
-  createMulDivMessage( idx.MUL_OP, 1, 1), B( 1 ),
-  createMulDivMessage( idx.MUL_OP, -1, 4), B( -4 ),
-  createMulDivMessage( idx.MUL_OP, -16, 5), B( -80 ),
-  createMulDivMessage( idx.MUL_OP, 5, 21), B( 105 ),
-  createMulDivMessage( idx.MUL_OP, 5, -21), B( -105 ),
-  createMulDivMessage( idx.MUL_OP, 1231, -1), B( -1231 ),
-  createMulDivMessage( idx.MUL_OP, -1231, -1), B( 1231 ),
-  createMulDivMessage( idx.MUL_OP, 22222, 2), B( 44444 ),
+  #                                operand A   operand B    result
+  createMulDivMessage( idx.MUL_OP,         1,          1),  B(     1 ),
+  createMulDivMessage( idx.MUL_OP,        -1,          4),  B(    -4 ),
+  createMulDivMessage( idx.MUL_OP,       -16,          5),  B(   -80 ),
+  createMulDivMessage( idx.MUL_OP,         5,         21),  B(   105 ),
+  createMulDivMessage( idx.MUL_OP,         5,        -21),  B(  -105 ),
+  createMulDivMessage( idx.MUL_OP,      1231,         -1),  B( -1231 ),
+  createMulDivMessage( idx.MUL_OP,     -1231,         -1),  B(  1231 ),
+  createMulDivMessage( idx.MUL_OP,     22222,          2),  B( 44444 ),
 ]
 
-def test_var_lat_sb( dump_vcd ):
+def test_var_lat_sb( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_var_lat_sb.vcd",
-                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_sb )
+                 IntMulIterVarLat, 0, 0, test_msgs_var_lat_sb,
+                 test_verilog )
