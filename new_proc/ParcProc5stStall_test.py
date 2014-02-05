@@ -4,17 +4,7 @@
 # ParcProc5stStall assembly tests driver
 
 from ParcProc5stStallTestHarness import run_stall_proc_test
-
-from pytest          import mark
-from distutils.spawn import find_executable
-from os.path         import exists
-
-has = lambda x: find_executable( x ) != None
-requires_xcc = mark.skipif( not has('maven-gcc') or not has('maven-objdump'),
-                            reason='requires cross-compiler toolchain' )
-requires_vmh = mark.skipif( not exists('../tests/build/vmh'),
-                            reason='requires vmh files' )
-
+from new_pymtl                   import requires_xcc, requires_vmh
 
 #---------------------------------------------------------------------------
 # 1. parcv1-addiu tests

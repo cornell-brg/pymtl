@@ -4,8 +4,7 @@
 # ParcProc5stBypass assembly tests driver
 
 from ParcProc5stBypassTestHarness import run_bypass_proc_test
-from ParcProc5stStall_test        import requires_xcc, requires_vmh
-
+from new_pymtl                    import requires_xcc, requires_vmh
 
 #---------------------------------------------------------------------------
 # 0. bypass logic direct test

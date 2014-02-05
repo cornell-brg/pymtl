@@ -48,8 +48,6 @@ class TestHarness( Model ):
     s.connect( s.src.out,  s.imul.in_ )
     s.connect( s.imul.out, s.sink.in_ )
 
-    #connect_chain([ s.src, s.imul, s.sink ]) # TODO?
-
   def done( s ):
     return s.src.done and s.sink.done
 
