@@ -38,18 +38,15 @@ class SnoopUnit (Model):
 
   def __init__( s, nbits ):
 
-    s.drop    = InPort  ( 1 )
-
-    s.in_     = InValRdyBundle( nbits )
-
+    s.drop    = InPort         ( 1     )
+    s.in_     = InValRdyBundle ( nbits )
     s.out     = OutValRdyBundle( nbits )
 
   def elaborate_logic( s ):
 
     # connect in_msg and out_msg
 
-    #TODO - test
-    #s.connect( s.in_.msg, s.out.msg )
+    s.connect( s.in_.msg, s.out.msg )
 
     # snoop state
 
@@ -58,15 +55,15 @@ class SnoopUnit (Model):
     @s.combinational
     def transitions():
 
-      in_go = s.in_.rdy.value and s.in_.val.value
+      in_go = s.in_.rdy and s.in_.val
 
       if s.snoop_state.out.value == SNOOP:
 
-        if (    ( not s.drop.value and not in_go )
-             or ( not s.drop.value and     in_go )
-             or (     s.drop.value and     in_go ) ):
+        if (    ( not s.drop and not in_go )
+             or ( not s.drop and     in_go )
+             or (     s.drop and     in_go ) ):
           s.snoop_state.in_.value = SNOOP
-        elif    (     s.drop.value and not in_go ):
+        elif    (     s.drop and not in_go ):
           s.snoop_state.in_.value = WAIT
 
       if s.snoop_state.out.value == WAIT:
@@ -79,14 +76,12 @@ class SnoopUnit (Model):
     @s.combinational
     def outputs():
 
-      s.out.msg.value = s.in_.msg[0:32].value
-
       if   s.snoop_state.out.value == SNOOP:
 
-        s.out.val.value = s.in_.val.value and not s.drop.value
-        s.in_.rdy.value  = s.out.rdy.value
+        s.out.val.value = s.in_.val and not s.drop
+        s.in_.rdy.value = s.out.rdy
 
-      elif s.snoop_state.out.value == WAIT:
+      elif s.snoop_state.out == WAIT:
 
         s.out.val.value = 0
-        s.in_.rdy.value  = 1
+        s.in_.rdy.value = 1
