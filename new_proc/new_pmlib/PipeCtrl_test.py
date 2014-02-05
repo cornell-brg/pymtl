@@ -26,6 +26,8 @@
 
 from new_pymtl import *
 from new_pmlib.ValRdyBundle import InValRdyBundle, OutValRdyBundle
+from PipeCtrl import PipeCtrl
+
 import new_pmlib
 
 # Constants
@@ -72,11 +74,15 @@ class IncrPipeDpath (Model):
 
     s.inst_b    = OutPort ( 9 )
 
+    s.nbits = nbits
+
   #---------------------------------------------------------------------
   # Static Elaboration
   #---------------------------------------------------------------------
 
   def elaborate_logic( s ):
+
+    nbits = s.nbits
 
     #---------------------------------------------------------------------
     # A Stage
@@ -183,7 +189,7 @@ class IncrPipeCtrl (Model):
     # Stage A
     #---------------------------------------------------------------------
 
-    s.pipe_a = new_pmlib.PipeCtrl()
+    s.pipe_a = PipeCtrl()
 
     # TestSource valid s.connected to pvalid for pipe_a stage control logic
 
@@ -194,7 +200,7 @@ class IncrPipeCtrl (Model):
     # Stage B
     #---------------------------------------------------------------------
 
-    s.pipe_b = new_pmlib.PipeCtrl()
+    s.pipe_b = PipeCtrl()
 
     s.connect( s.pipe_b.pvalid,      s.pipe_a.nvalid  )
     s.connect( s.pipe_b.pstall,      s.pipe_a.nstall  )
@@ -205,7 +211,7 @@ class IncrPipeCtrl (Model):
     # Stage C
     #---------------------------------------------------------------------
 
-    s.pipe_c = new_pmlib.PipeCtrl()
+    s.pipe_c = PipeCtrl()
 
     s.connect( s.pipe_c.pvalid,      s.pipe_b.nvalid  )
     s.connect( s.pipe_c.pstall,      s.pipe_b.nstall  )
@@ -221,7 +227,7 @@ class IncrPipeCtrl (Model):
     # Stage D
     #---------------------------------------------------------------------
 
-    s.pipe_d = new_pmlib.PipeCtrl()
+    s.pipe_d = PipeCtrl()
 
     s.connect( s.pipe_d.pvalid,      s.pipe_c.nvalid  )
     s.connect( s.pipe_d.pstall,      s.pipe_c.nstall  )
@@ -237,7 +243,7 @@ class IncrPipeCtrl (Model):
     # Stage E
     #---------------------------------------------------------------------
 
-    s.pipe_e = new_pmlib.PipeCtrl()
+    s.pipe_e = PipeCtrl()
 
     s.connect( s.pipe_e.pvalid,      s.pipe_d.nvalid  )
     s.connect( s.pipe_e.pstall,      s.pipe_d.nstall  )
