@@ -2,7 +2,8 @@
 # Sparse Memory Image Test Suite
 #=========================================================================
 
-from SparseMemoryImage import SparseMemoryImage
+from SparseMemoryImage       import SparseMemoryImage
+from ..ParcProc5stStall_test import requires_xcc
 
 # Test start assembly fragment
 
@@ -37,6 +38,7 @@ _fail:
 # This test compares the sparse memory image created by passing an assembly
 # string to a manually assembled image.
 
+@requires_xcc
 def test_smi_str_labels_list( dump_asm, dump_bin ):
 
   asm_file = None
