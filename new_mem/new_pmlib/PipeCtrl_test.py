@@ -24,7 +24,7 @@
 #
 # TestSink merely holds the expected value based on the increments
 
-from pymtl import *
+from new_pymtl import *
 from new_pmlib.ValRdyBundle import InValRdyBundle, OutValRdyBundle
 import new_pmlib
 

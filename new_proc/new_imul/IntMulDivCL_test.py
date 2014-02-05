@@ -2,7 +2,8 @@
 # IntDiv behavioral-level Test Suite
 #=========================================================================
 
-from pymtl import *
+from new_pymtl import *
+
 import new_pmlib
 import random
 
