@@ -124,7 +124,7 @@ def test_stall_lui_hazard_M( dump_vcd ):
   run_stall_proc_test( dump_vcd, "stall_lui_hazard_M.vcd",
                        lui_hazard_M() )
 
-@requires_vmh
+@requires_xcc
 def test_stall_lui_hazard_X( dump_vcd ):
   run_stall_proc_test( dump_vcd, "stall_lui_hazard_X.vcd",
                        lui_hazard_X() )
@@ -134,7 +134,7 @@ def test_stall_lui_vmh_delay0( dump_vcd ):
   run_stall_proc_test( dump_vcd, "stall_lui_vmh_delay0.vcd",
                        lui_vmh_delay0() )
 
-@requires_xcc
+@requires_vmh
 def test_stall_lui_vmh_delay5( dump_vcd ):
   run_stall_proc_test( dump_vcd, "stall_lui_vmh_delay5.vcd",
                        lui_vmh_delay5() )
