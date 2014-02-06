@@ -5,10 +5,10 @@
 from   new_pymtl import *
 import new_pmlib
 
-import new_pmlib.mem_msgs   as mem_msgs
+import new_pmlib.mem_msgs   as     mem_msgs
 from   new_pmlib.TestMemory import TestMemory
 
-from new_pmlib.TestCacheResp32Sink      import TestCacheResp32Sink
+from TestCacheResp32Sink            import TestCacheResp32Sink
 from DirectMappedWriteBackCacheComb import DirectMappedWriteBackCache
 
 #-------------------------------------------------------------------------
@@ -20,10 +20,10 @@ class TestHarness (Model):
   def __init__( s, src_msgs, sink_msgs, src_delay, sink_delay, mem_delay,
                 mem_nbytes, addr_nbits, data_nbits, line_nbits ):
 
-    creq_params  = mem_msgs.MemReqParams( addr_nbits, data_nbits )
+    creq_params  = mem_msgs.MemReqParams ( addr_nbits, data_nbits )
     cresp_params = mem_msgs.MemRespParams( data_nbits )
 
-    mreq_params  = mem_msgs.MemReqParams( addr_nbits, line_nbits )
+    mreq_params  = mem_msgs.MemReqParams ( addr_nbits, line_nbits )
     mresp_params = mem_msgs.MemRespParams( line_nbits )
 
     # Instantiate models
@@ -37,28 +37,11 @@ class TestHarness (Model):
   def elaborate_logic( s ):
 
     # connect
-    
+
     s.connect( s.src.out,       s.cache.cachereq  )
     s.connect( s.cache.memreq,  s.mem.reqs[0]     )
     s.connect( s.cache.memresp, s.mem.resps[0]    )
     s.connect( s.sink.in_,      s.cache.cacheresp )
-
-
-    #connect( s.src.out_msg,       s.cache.cachereq_msg  )
-    #connect( s.src.out_val,       s.cache.cachereq_val  )
-    #connect( s.src.out_rdy,       s.cache.cachereq_rdy  )
-
-    #connect( s.cache.memreq_msg,  s.mem.memreq_msg[0]   )
-    #connect( s.cache.memreq_val,  s.mem.memreq_val[0]   )
-    #connect( s.cache.memreq_rdy,  s.mem.memreq_rdy[0]   )
-
-    #connect( s.cache.memresp_msg, s.mem.memresp_msg[0]  )
-    #connect( s.cache.memresp_val, s.mem.memresp_val[0]  )
-    #connect( s.cache.memresp_rdy, s.mem.memresp_rdy[0]  )
-
-    #connect( s.sink.in_msg,       s.cache.cacheresp_msg )
-    #connect( s.sink.in_val,       s.cache.cacheresp_val )
-    #connect( s.sink.in_rdy,       s.cache.cacheresp_rdy )
 
   def done( s ):
 
@@ -84,7 +67,7 @@ def run_DirectMappedWriteBackCacheComb_test( dump_vcd, vcd_file_name,
 
   # Syntax Helpers
 
-  memreq_params  = mem_msgs.MemReqParams( 32, 32 )
+  memreq_params  = mem_msgs.MemReqParams ( 32, 32 )
   memresp_params = mem_msgs.MemRespParams( 32 )
 
   req  = memreq_params.mk_req

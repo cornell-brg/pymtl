@@ -20,9 +20,7 @@ class BranchTarget(Model):
     @s.combinational
     def comb_logic():
       # Verilog: wire [31:0] branch_targ = pc_plus4 + ( imm_sext << 2 );
-      s.out.value = ( s.pc_4.value +
-                       ( sext( s.imm, s.nbits ) << 2 ) ) 
-                       #( s.imm.value.sext( s.nbits ) << 2 ) )
+      s.out.value = ( s.pc_4 + ( sext( s.imm, s.nbits ) << 2 ) )
 
 #=========================================================================
 # Jump Target Unit
@@ -42,4 +40,5 @@ class JumpTarget(Model):
       # Verilog: wire [31:0] jump_targ = { pc_plus4[31:28], inst_targ, 2'b0 };
       #s.out.value = concat( [s.pc_4[28:32].value,
       #                          s.tgt.value, Bits(2, 0)] )
-      s.out.value = (s.pc_4[28:32].value << 28) + (s.tgt.value << 2)
+      s.out.value = (s.pc_4[28:32] << 28) + (s.tgt << 2)
+      #s.out.value = concat( [s.pc_4[28:32], s.tgt, Bits(2, 0)] )
