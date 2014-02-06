@@ -686,29 +686,13 @@ class DirectMappedWriteBackCache (Model):
 
     # Processor <-> Cache Interface
 
-    s.cachereq = InValRdyBundle( s.creq.nbits )
-
-    #s.cachereq_msg  = InPort  ( s.creq.nbits )
-    #s.cachereq_val  = InPort  ( 1 )
-    #s.cachereq_rdy  = OutPort ( 1 )
-
+    s.cachereq  = InValRdyBundle ( s.creq.nbits  )
     s.cacheresp = OutValRdyBundle( s.cresp.nbits )
-
-    #s.cacheresp_msg = OutPort ( s.cresp.nbits )
-    #s.cacheresp_val = OutPort ( 1 )
-    #s.cacheresp_rdy = InPort  ( 1 )
 
     # Cache <-> Memory Interface
 
-    s.memreq = OutValRdyBundle( s.mreq.nbits )
-    #s.memreq_msg    = OutPort ( s.mreq.nbits )
-    #s.memreq_val    = OutPort ( 1 )
-    #s.memreq_rdy    = InPort  ( 1 )
-
-    s.memresp = InValRdyBundle( s.mresp.nbits )
-    #s.memresp_msg   = InPort  ( s.mresp.nbits )
-    #s.memresp_val   = InPort  ( 1 )
-    #s.memresp_rdy   = OutPort ( 1 )
+    s.memreq  = OutValRdyBundle( s.mreq.nbits  )
+    s.memresp = InValRdyBundle ( s.mresp.nbits )
 
     s.ctrl  = DirectMappedWriteBackCacheCtrl( num_lines )
     s.dpath = DirectMappedWriteBackCacheDpath( mem_nbytes, addr_nbits,
