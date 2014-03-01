@@ -538,7 +538,6 @@ class ReversePriorityEncoder( Model ):
 #-------------------------------------------------------------------------
 class Reg( Model ):
 
-  @capture_args
   def __init__( self, nbits = 1 ):
     self.in_ = InPort  ( nbits )
     self.out = OutPort ( nbits )
@@ -553,7 +552,6 @@ class Reg( Model ):
 #-------------------------------------------------------------------------
 class RegEn( Model ):
 
-  @capture_args
   def __init__( self, nbits = 1 ):
     self.in_ = InPort  ( nbits )
     self.en  = InPort  ( 1     )
@@ -572,7 +570,6 @@ class RegEn( Model ):
 # next clock edge
 class RegRst( Model ):
 
-  @capture_args
   def __init__( self, nbits = 1, reset_value = 0 ):
 
     self.in_ = InPort( nbits )
@@ -593,7 +590,6 @@ class RegRst( Model ):
 # Multiplexor parameterizable by ports and bitwidth.
 class Mux( Model ):
 
-  @capture_args
   def __init__( s, nbits = 1, nports = 2 ):
 
     s.nports = nports
@@ -614,7 +610,6 @@ class Mux( Model ):
 #-------------------------------------------------------------------------
 class Adder( Model ):
 
-  @capture_args
   def __init__( s, nbits = 1 ):
     s.nbits  = nbits
     s.twidth = nbits + 1
@@ -642,7 +637,6 @@ class Adder( Model ):
 #-------------------------------------------------------------------------
 class ZeroExtender( Model ):
 
-  @capture_args
   def __init__( s, in_nbits = 1, out_nbits = 1 ):
 
     s.in_nbits  = in_nbits
@@ -662,7 +656,6 @@ class ZeroExtender( Model ):
 #-------------------------------------------------------------------------
 class ZeroComparator( Model ):
 
-  @capture_args
   def __init__( s, nbits = 1 ):
 
     s.in_ = InPort  ( nbits )
@@ -678,7 +671,6 @@ class ZeroComparator( Model ):
 #-------------------------------------------------------------------------
 class LeftLogicalShifter( Model ):
 
-  @capture_args
   def __init__( s, inout_nbits = 1, shamt_nbits = 1 ):
 
     s.in_   = InPort  ( inout_nbits )
@@ -695,7 +687,6 @@ class LeftLogicalShifter( Model ):
 #-------------------------------------------------------------------------
 class RightLogicalShifter( Model ):
 
-  @capture_args
   def __init__( s, inout_nbits = 1, shamt_nbits = 1 ):
 
     s.in_   = InPort  ( inout_nbits )
@@ -712,7 +703,6 @@ class RightLogicalShifter( Model ):
 #-------------------------------------------------------------------------
 class UnsignUnit( Model ):
 
-  @capture_args
   def __init__( s, nbits ):
 
     s.nbits = nbits
@@ -732,7 +722,6 @@ class UnsignUnit( Model ):
 #-------------------------------------------------------------------------
 class SignUnit( Model ):
 
-  @capture_args
   def __init__( s, nbits = 1 ):
 
     s.in_ = InPort  ( nbits )
