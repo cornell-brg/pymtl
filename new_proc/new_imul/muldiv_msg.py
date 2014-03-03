@@ -26,4 +26,4 @@ def Op( num ):
   return Bits( 3, num )
 
 def createMulDivMessage(op, a, b):
-  return concat([ Op(op), B(  a ), B(  b ) ])
+  return concat( Op(op), B(a), B(b) )
