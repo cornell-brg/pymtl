@@ -31,8 +31,9 @@ import random
 import copy
 
 from collections import deque
+# TODO: currently only passing dest int, not a NetObject message!
 #from new_pmlib   import NetMsg
-from NetObject   import NetObject
+#from NetObject   import NetObject
 
 from new_pymtl.CLogicTransl_test import translate
 
@@ -71,7 +72,7 @@ def parse_cmdline():
 
   p.add_argument( "--kernel", default="py", choices=["c","py"] )
 
-  p.add_argument( "--impl", default="rtl", choices=["bl","cl"] )
+  p.add_argument( "--impl", default="bl", choices=["bl","cl"] )
 
   p.add_argument( "nrouters",       type=int )
   p.add_argument( "injection_rate", type=int )
