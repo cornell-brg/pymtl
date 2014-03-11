@@ -396,6 +396,7 @@ def test_c_func( model_class, sim_class, opts ):
 
   sim = translate( model )
   print "Elaborate and Creation Simulator done..."
+  if opts.elaborate_only: return
 
   run = verify_c if opts.verify else simulate_c
 

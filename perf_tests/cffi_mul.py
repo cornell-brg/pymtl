@@ -1154,6 +1154,7 @@ def test_c_func( model_class, sim_class, opts, test_vectors ):
 
   if   not opts.stats: sim = translate( model )
   print "Elaborate and Creation Simulator done..."
+  if opts.elaborate_only: return
 
   sim.reset()
   model = sim
