@@ -7,8 +7,9 @@
 #  -v --verbose        Verbose mode
 #
 #  --kernel            Choose pymtl implementation (default v1)
-#                       v0 : pymtl v0
-#                       v1 : pymtl v1
+#                       v0   : pymtl v0
+#                       v1   : pymtl v1
+#                       jitv : verilog->verilator->cffi jit
 #
 #  --impl              Choose model implementation (default bl)
 #                       bl  : behavioral level
@@ -51,7 +52,7 @@ def parse_cmdline():
   p.add_argument( "--profile",        action="store_true" )
   p.add_argument( "--stats",          action="store_true" )
 
-  p.add_argument( "--kernel", default="v1", choices=["v0","v1"] )
+  p.add_argument( "--kernel", default="v1", choices=["v0","v1","jitv"] )
 
   p.add_argument( "--impl", default="rtl", choices=["bl","cl","rtl"] )
 
@@ -1107,10 +1108,12 @@ def gen_rand_test( Bits, nbits, nvalues ):
 # test_func
 #-------------------------------------------------------------------------
 
-def test_func( model_class, sim_class, opts, test_vectors ):
+def test_func( model_class, sim_class, opts, test_vectors, get_verilated ):
 
   model = model_class()
   print "Instantiation done..."
+
+  model = get_verilated( model )
 
   model.elaborate()
   print "Elaboration done..."
@@ -1183,6 +1186,8 @@ def main():
   opts = parse_cmdline()
   random.seed( 0x4750 )
 
+  v = lambda x : x
+
   # Import proper model
   if   opts.kernel == "v0" and opts.impl == "bl":
     from iter_mul_BL_v0  import SimulationTool   as sim_class
@@ -1208,6 +1213,14 @@ def main():
     from iter_mul_RTL_v1 import SimulationTool   as sim_class
     from iter_mul_RTL_v1 import Bits             as Bits
     from iter_mul_RTL_v1 import IterMul          as model_class
+  elif opts.kernel == "jitv":
+    assert opts.impl == "rtl"
+    from iter_mul_RTL_v1 import SimulationTool   as sim_class
+    from iter_mul_RTL_v1 import Bits             as Bits
+    from iter_mul_RTL_v1 import IterMul          as model_class
+    from iter_mul_RTL_v1 import get_verilated    as v
+  else:
+    raise Exception("Invalid kernel option: {}".format( opts.kernel ))
 
   test_vectors = gen_rand_test( Bits, 32, opts.nmults )
 
@@ -1216,9 +1229,9 @@ def main():
     import cProfile
     filename = ("{pfx}-{kernel}-{impl}-{nmults}-e{elaborate_only}.prof"
                 .format( pfx = get_filename(), **vars( opts ) ) )
-    cProfile.runctx('test_func( model_class, sim_class, opts, test_vectors )',
+    cProfile.runctx('test_func(model_class, sim_class, opts, test_vectors, v)',
                     globals(), locals(), filename=filename )
   else:
-    test_func( model_class, sim_class, opts, test_vectors )
+    test_func( model_class, sim_class, opts, test_vectors, v )
 
 main()
