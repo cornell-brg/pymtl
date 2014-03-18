@@ -1,10 +1,16 @@
 #=======================================================================
 # mesh_net_C_Makefile
 #=======================================================================
+# 
+# From the build directory run:
+#
+#   make run -f ../perf_tests/no_python/mesh_net_C_Makefile ncycles=10 
+#
+#
 
 default : all
 
-srcdir = ../perf_tests/c_and_verilog
+srcdir = ../perf_tests/no_python
 lib    = MeshNetworkCL_0x30a9abddbd5c969
 
 #--------------------------------------------------------------------

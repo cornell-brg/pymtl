@@ -1,10 +1,17 @@
 #=======================================================================
 # Verilog Variable Latency RTL: iverilog
 #-----------------------------------------------------------------------
+# 
+# From the build directory run:
+#
+#   make run -f ../perf_tests/no_python/iter_mul_V_Makefile nmults=10
+#
+# To disable verbose output, you can add the 'v=0' flag.
+#
 
 default : all
 
-srcdir = ../perf_tests
+srcdir = ../perf_tests/no_python
 
 clock_period = 1
 vcs_clock_period = 0$(shell echo "scale=4; ${clock_period}*0.5" | bc)
@@ -31,8 +38,8 @@ IV_OPTS   = -g2005 -Wall -Wno-sensitivity-entire-vector -Wno-sensitivity-entire-
 VCS       = vcs -full64
 VCS_OPTS  = -notice -PP -line +lint=all,noVCDE +v2k -timescale=1ns/10ps
 
-NMULTS ?= 10
-V      ?= 2
+nmults ?= 10
+v      ?= 2
 
 #--------------------------------------------------------------------
 # Build and run the iverilog simulator
@@ -46,7 +53,7 @@ $(iv_sim) : $(vsrcs_run)
 
 iv-vcd = imul-iverilog.vcd
 $(iv-vcd): $(iv_sim)
-	./$(iv_sim) +verbose=$(V) +nmults=$(NMULTS)
+	./$(iv_sim) +verbose=$(v) +nmults=$(nmults)
 
 
 iv-sim: $(iv_sim)
@@ -64,7 +71,7 @@ $(vcs_sim): $(vsrcs_run)
 
 vcs-vcd = imul-vcs.vcd
 $(vcs-vcd): $(vcs_sim)
-	./$(vcs_sim) +verbose=$(V) +nmults=$(NMULTS)
+	./$(vcs_sim) +verbose=$(v) +nmults=$(nmults)
 
 
 vcs-sim: $(vcs_sim)

@@ -1,10 +1,16 @@
 #=======================================================================
 # iter_mul_C_Makefile
 #=======================================================================
+# 
+# From the build directory run:
+#
+#   make run -f ../perf_tests/no_python/iter_mul_C_Makefile nmults=10
+#
+#
 
 default : all
 
-srcdir = ../perf_tests/c_and_verilog
+srcdir = ../perf_tests/no_python
 lib    = IterMul_0x791afe0d4d8c 
 
 #--------------------------------------------------------------------
