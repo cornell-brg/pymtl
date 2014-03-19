@@ -3,7 +3,7 @@
 #include <assert.h> // assert()
 #include "../../../parc-csrc-mtllib/examples/test_vectors.h"
 
-extern void cycle(
+extern "C" void cycle(
  unsigned int   _top_clk,
  unsigned int   _top_reset,
  unsigned int   _top_in__msga,
