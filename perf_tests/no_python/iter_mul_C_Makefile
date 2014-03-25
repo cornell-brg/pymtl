@@ -1,7 +1,7 @@
 #=======================================================================
 # iter_mul_C_Makefile
 #=======================================================================
-# 
+#
 # From the build directory run:
 #
 #   make run -f ../perf_tests/no_python/iter_mul_C_Makefile nmults=10
@@ -11,7 +11,8 @@
 default : all
 
 srcdir = ../perf_tests/no_python
-lib    = IterMul_0x791afe0d4d8c 
+libdir = .
+lib    = IterMul_0x791afe0d4d8c
 
 #--------------------------------------------------------------------
 # Sources
@@ -19,19 +20,32 @@ lib    = IterMul_0x791afe0d4d8c
 
 run_harness   = $(srcdir)/iter_mul_benchmark_jitc.c
 
-ENV  = LD_LIBRARY_PATH=.:${LD_LIBRARY_PATH}
+ENV  = LD_LIBRARY_PATH=$(libdir):${LD_LIBRARY_PATH}
 CC   = g++
 TIME = /usr/bin/time -p
 
 nmults ?= 10
 
 #--------------------------------------------------------------------
+# Generate C
+#--------------------------------------------------------------------
+
+lib$(lib).so:
+	PYTHONPATH='..' python -B ../perf_tests/cffi_mul.py --kernel c \
+						             --elaborate_only --impl cl 1
+	mv $(lib).so lib$(lib).so
+
+gen: lib$(lib).so
+
+#--------------------------------------------------------------------
 # Build and run the iverilog simulator
 #--------------------------------------------------------------------
 
 out = iter_mul.out
-$(out) : $(vsrcs_run)
-	$(CC) -L. -l$(lib) $(run_harness) -o $(out)
+$(out) : lib$(lib).so
+	$(CC) -L$(libdir) -l$(lib) $(run_harness) -o $(out)
+
+build: $(out)
 
 #--------------------------------------------------------------------
 # Default make target
@@ -46,7 +60,7 @@ run: $(out)
 # Clean up
 #--------------------------------------------------------------------
 
-junk += iter_mul.out
+junk += iter_mul.out lib$(lib).so
 
 clean :
 	rm -rf $(junk) *~

@@ -11,6 +11,7 @@
 default : all
 
 srcdir = ../perf_tests/no_python
+libdir = .
 lib    = MeshNetworkCL_0x30a9abddbd5c969
 
 #--------------------------------------------------------------------
@@ -19,26 +20,39 @@ lib    = MeshNetworkCL_0x30a9abddbd5c969
 
 run_harness   = $(srcdir)/mesh_net_benchmark_jitc.c
 
-ENV  = LD_LIBRARY_PATH=.:${LD_LIBRARY_PATH}
+ENV  = LD_LIBRARY_PATH=$(libdir):${LD_LIBRARY_PATH}
 CC   = g++
 TIME = /usr/bin/time -p
 
 inj_rate ?= 15
-ncycles  ?= 1000000
+ncycles  ?= 10
+
+#--------------------------------------------------------------------
+# Generate C
+#--------------------------------------------------------------------
+
+lib$(lib).so:
+	PYTHONPATH='..' python -B ../perf_tests/cffi_net.py --kernel c \
+						             --elaborate_only --impl cl 16 1 1
+	mv $(lib).so lib$(lib).so
+
+gen: lib$(lib).so
 
 #--------------------------------------------------------------------
 # Build and run the iverilog simulator
 #--------------------------------------------------------------------
 
 out = mesh_net.out
-$(out) : $(vsrcs_run)
-	$(CC) -L. -l$(lib) $(run_harness) -o $(out)
+$(out) : lib$(lib).so
+	$(CC) -L$(libdir) -l$(lib) $(run_harness) -o $(out)
+
+build: $(out)
 
 #--------------------------------------------------------------------
 # Default make target
 #--------------------------------------------------------------------
 
-.PHONY: run
+#.PHONY: run
 
 run: $(out)
 	$(ENV) $(TIME) ./$(out) 16 $(inj_rate) $(ncycles)
@@ -47,7 +61,7 @@ run: $(out)
 # Clean up
 #--------------------------------------------------------------------
 
-junk += mesh_net.out
+junk += mesh_net.out lib$(lib).so
 
 clean :
 	rm -rf $(junk) *~
