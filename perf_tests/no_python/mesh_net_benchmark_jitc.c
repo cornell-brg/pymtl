@@ -265,6 +265,24 @@ void doSim( int nrouters, int inject_rate, int sim_cycles ) {
     &top.in__IDX014_val,
     &top.in__IDX015_val
   };
+  unsigned int * out_msg[] = {
+    &top.out_IDX000_msg,
+    &top.out_IDX001_msg,
+    &top.out_IDX002_msg,
+    &top.out_IDX003_msg,
+    &top.out_IDX004_msg,
+    &top.out_IDX005_msg,
+    &top.out_IDX006_msg,
+    &top.out_IDX007_msg,
+    &top.out_IDX008_msg,
+    &top.out_IDX009_msg,
+    &top.out_IDX010_msg,
+    &top.out_IDX011_msg,
+    &top.out_IDX012_msg,
+    &top.out_IDX013_msg,
+    &top.out_IDX014_msg,
+    &top.out_IDX015_msg
+  };
   unsigned int * out_val[] = {
     &top.out_IDX000_val,
     &top.out_IDX001_val,
@@ -305,6 +323,7 @@ void doSim( int nrouters, int inject_rate, int sim_cycles ) {
   // Simulation loop
 
   while ( ncycles < sim_cycles ) {
+    //printf("---%2d\n", ncycles );
     for( int i = 0; i < nrouters; i++) {
 
       // Generate packet and insert into source queue
@@ -327,12 +346,16 @@ void doSim( int nrouters, int inject_rate, int sim_cycles ) {
       }
 
       // Receive a packet
-      if ( *out_val[i] == 1 )
+      if ( *out_val[i] == 1 ) {
+        //printf(" out: %d (%d)\n", i, *out_msg[i] );
         packets_recv += 1;
+      }
 
       // Pop the source queue
-      if ( *in_rdy[i] == 1 and src[i].size() > 0 )
+      if ( *in_rdy[i] == 1 and src[i].size() > 0 ) {
+        //printf("path: %2x -> %2x\n", i, src[i].front() );
         src[i].pop();
+      }
 
     }
 

@@ -328,6 +328,7 @@ def simulate_c( model, sim, opts, dump_vcd, verbose ):
   # Simulation loop
   seq = 0
 
+  random.seed( 0x4750 )
   while sim.ncycles < opts.ncycles:
     for i in xrange( opts.nrouters ):
 
@@ -359,6 +360,8 @@ def simulate_c( model, sim, opts, dump_vcd, verbose ):
     # Increment simulator and print line trace
     sim.cycle()
     if verbose: sim.print_line_trace()
+
+  print packets_gen, packets_recv
 
 #-------------------------------------------------------------------------
 # test_py_func

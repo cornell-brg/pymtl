@@ -42,7 +42,7 @@ gen: lib$(lib).so
 #--------------------------------------------------------------------
 
 out = iter_mul.out
-$(out) : lib$(lib).so
+$(out) : lib$(lib).so $(run_harness)
 	$(CC) -L$(libdir) -l$(lib) $(run_harness) -o $(out)
 
 build: $(out)
