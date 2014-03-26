@@ -305,6 +305,14 @@ def simulate_py( model, sim, opts, dump_vcd, verbose ):
 #-------------------------------------------------------------------------
 # simulate_c
 #-------------------------------------------------------------------------
+from cffi import FFI
+ffi = FFI()
+ffi.cdef("""
+  void srand( unsigned int seed );
+  int  rand ( void );
+""")
+libc = ffi.dlopen(None)
+
 def simulate_c( model, sim, opts, dump_vcd, verbose ):
 
   model = sim
@@ -328,15 +336,17 @@ def simulate_c( model, sim, opts, dump_vcd, verbose ):
   # Simulation loop
   seq = 0
 
-  random.seed( 0x4750 )
-  while sim.ncycles < opts.ncycles:
+  ncycles = 0
+  while ncycles < opts.ncycles:
     for i in xrange( opts.nrouters ):
 
       # Generate packet and insert into source queue
-      if ( random.randint( 0, 100 ) < opts.injection_rate ):
+      #if ( random.randint( 0, 100 ) < opts.injection_rate ):
+      if ( (libc.rand() % 100) < opts.injection_rate ):
 
         # Create uniform random traffic
-        dest = random.randint( 0, opts.nrouters-1 )
+        #dest = random.randint( 0, opts.nrouters-1 )
+        dest = libc.rand() % opts.nrouters
         msg  = mk_net_msg( dest, i, packets_gen, INVALID_TIMESTAMP )
         src[i].append( msg )
         packets_gen += 1
@@ -360,8 +370,9 @@ def simulate_c( model, sim, opts, dump_vcd, verbose ):
     # Increment simulator and print line trace
     sim.cycle()
     if verbose: sim.print_line_trace()
+    ncycles += 1
 
-  print packets_gen, packets_recv
+  print "Packets gen: {} recv: {}".format( packets_gen, packets_recv )
 
 #-------------------------------------------------------------------------
 # test_py_func
@@ -420,7 +431,8 @@ def main():
 
   # Parse commandline, set seed for reproducible results
   opts = parse_cmdline()
-  random.seed( 0x4750 )
+  libc.srand( 0x4750 )
+  #random.seed( 0x4750 )
 
   # TODO: add BL?
 

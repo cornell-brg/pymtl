@@ -1,7 +1,7 @@
 #include <stdio.h>  // printf()
 #include <stdlib.h> // atoi()
 #include <assert.h> // assert()
-#include "../../../parc-csrc-mtllib/examples/test_vectors.h"
+#include "../../../mtlsim/examples/test_vectors.h"
 
 typedef struct {
   unsigned int in__msga;  // net_00008
