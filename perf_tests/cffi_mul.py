@@ -28,7 +28,7 @@ import argparse
 import sys
 import random
 
-from new_pymtl.CLogicTransl_test import translate
+from new_pymtl.c_sim             import get_cpp
 
 #-------------------------------------------------------------------------
 # Command line processing
@@ -64,18 +64,16 @@ def parse_cmdline():
   return opts
 
 #-------------------------------------------------------------------------
-# get current filename
+# get_filename
 #-------------------------------------------------------------------------
-
+# Returns the filename of the current file.
 def get_filename():
-  from os.path import basename
-  from os.path import splitext
+  from os.path import basename, splitext
   return splitext( basename( __file__ ) )[0]
 
 #-------------------------------------------------------------------------
-# create random add values
+# gen_rand_test
 #-------------------------------------------------------------------------
-
 def gen_rand_test( Bits, nbits, nvalues ):
   #test_vectors = []
   #for i in xrange( nvalues ):
@@ -1106,11 +1104,13 @@ def gen_rand_test( Bits, nbits, nvalues ):
   return test_vectors
 
 #-------------------------------------------------------------------------
-# test_py_func
+# test_func
 #-------------------------------------------------------------------------
-def test_py_func( model_class, sim_class, opts, test_vectors ):
+def test_func( model_class, sim_class, opts, test_vectors ):
 
   model = model_class()
+  if opts.kernel == 'c':
+    model = get_cpp( model )
   print "Instantiation done..."
 
   model.elaborate()
@@ -1131,54 +1131,12 @@ def test_py_func( model_class, sim_class, opts, test_vectors ):
     if model.in_.rdy:
       model.in_.msga.value = test_vectors[idx][0]
       model.in_.msgb.value = test_vectors[idx][1]
-      #model.in0.value = test_vectors[idx][0]
-      #model.in1.value = test_vectors[idx][1]
     #sim.print_line_trace()
     sim.cycle()
     if model.out.val:
       assert model.out.msga.value == test_vectors[idx][2]
-      #print "PYTH", model.out.msga, sim_ncycles, sim.ncycles
       i += 1
       idx = i % 1000
-    sim_ncycles += 1
-
-  print "Simulation done! Executed: {} cycles".format( sim_ncycles )
-
-#-------------------------------------------------------------------------
-# test_c_func
-#-------------------------------------------------------------------------
-def test_c_func( model_class, sim_class, opts, test_vectors ):
-
-  model = model_class()
-  print "Instantiation done..."
-
-  if   not opts.stats: sim = translate( model )
-  print "Elaborate and Creation Simulator done..."
-  if opts.elaborate_only: return
-
-  sim.reset()
-  model = sim
-
-  model.in__val = 1
-  model.out_rdy = 1
-
-  i = idx = 0
-  sim_ncycles = 2
-  while i < opts.nmults or not model.out_val:
-    if model.in__rdy:
-      #model.in__msg[32:64] = test_vectors[idx][0]
-      #model.in__msg[ 0:32] = test_vectors[idx][1]
-      model.in__msga = test_vectors[idx][0]
-      model.in__msgb = test_vectors[idx][1]
-      #model.in0 = test_vectors[idx][0]
-      #model.in1 = test_vectors[idx][1]
-    #sim.print_line_trace()
-    sim.cycle()
-    if model.out_val:
-      assert model.out_msga == test_vectors[idx][2]
-      i += 1
-      idx = i % 1000
-      #print "C   ", hex( model.out_msga ), sim_ncycles, model.ncycles
     sim_ncycles += 1
 
   print "Simulation done! Executed: {} cycles".format( sim_ncycles )
@@ -1186,7 +1144,6 @@ def test_c_func( model_class, sim_class, opts, test_vectors ):
 #-------------------------------------------------------------------------
 # main
 #-------------------------------------------------------------------------
-
 def main():
 
   # Parse commandline, set seed for reproducible results
@@ -1199,9 +1156,6 @@ def main():
 
   test_vectors = gen_rand_test( Bits, 32, opts.nmults )
 
-  if   opts.kernel == 'py':
-    test_py_func( model_class, sim_class, opts, test_vectors )
-  elif opts.kernel == 'c':
-    test_c_func( model_class, sim_class, opts, test_vectors )
+  test_func( model_class, sim_class, opts, test_vectors )
 
 main()

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 #=========================================================================
-# mesh_net.py [options] nrouters injection_rate ncycles
+# cffi_net.py [options] nrouters injection_rate ncycles
 #=========================================================================
 #
 #  -h --help           Display this message
@@ -35,7 +35,8 @@ from collections import deque
 #from new_pmlib   import NetMsg
 #from NetObject   import NetObject
 
-from new_pymtl.CLogicTransl_test import translate
+from new_pymtl.c_sim import get_cpp
+from cffi            import FFI
 
 #-------------------------------------------------------------------------
 # Constants
@@ -99,9 +100,20 @@ def get_filename():
 mk_net_msg = lambda a,b,c,d: a
 
 #-------------------------------------------------------------------------
-# verify_py
+# srand/rand
 #-------------------------------------------------------------------------
-def verify_py( model, sim, opts, dump_vcd, verbose ):
+# Using C random allows verification against C implementations.
+ffi = FFI()
+ffi.cdef("""
+  void srand( unsigned int seed );
+  int  rand ( void );
+""")
+libc = ffi.dlopen(None)
+
+#-------------------------------------------------------------------------
+# verify
+#-------------------------------------------------------------------------
+def verify( model, sim, opts, dump_vcd, verbose ):
 
   # Simulation Variables
 
@@ -169,81 +181,9 @@ def verify_py( model, sim, opts, dump_vcd, verbose ):
   print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
 
 #-------------------------------------------------------------------------
-# verify_c
+# simulate
 #-------------------------------------------------------------------------
-def verify_c( model, sim, opts, dump_vcd, verbose ):
-
-  model = sim
-
-  # Simulation Variables
-
-  packets_gen  = 0
-  packets_recv = 0
-  sim_done     = False
-
-  # Message generator and source queues
-
-  src        = [ deque() for x in xrange( opts.nrouters ) ]
-
-  # Reset the simulator
-
-  for i in xrange( opts.nrouters ):
-    model.out_rdy[i] = 1
-  sim.reset()
-
-  # Simulation loop
-  puts = [ [] for x in range( opts.nrouters ) ]
-  gets = [ [] for x in range( opts.nrouters ) ]
-  seq = 0
-
-  while sim.ncycles < opts.ncycles or packets_gen != packets_recv:
-    for i in xrange( opts.nrouters ):
-
-      # Generate packet and insert into source queue
-      if  sim.ncycles < opts.ncycles and\
-        ( random.randint( 0, 100 ) < opts.injection_rate ):
-
-        # Create uniform random traffic
-        dest = random.randint( 0, opts.nrouters-1 )
-        msg  = mk_net_msg( dest, i, packets_gen, INVALID_TIMESTAMP )
-        src[i].append( msg )
-        packets_gen += 1
-
-        puts[dest].append(msg)
-
-      # Inject from source queue
-      if ( len( src[i] ) > 0 ):
-        model.in__msg[i] = src[i][0]
-        model.in__val[i] = 1
-      else:
-        model.in__val[i] = 0
-
-      # Receive a packet
-      if ( model.out_val[i] == 1 ):
-        packets_recv += 1
-        gets[i].append( copy.copy(model.out_msg[i]) )
-
-      # Pop the source queue
-      if ( model.in__rdy[i] == 1 ) and ( len( src[i] ) > 0 ):
-        src[i].popleft()
-
-    # Increment simulator and print line trace
-    #print sim.ncycles, ':', '-'*20
-    sim.cycle()
-    if verbose: sim.print_line_trace()
-
-  for i, (x, y) in enumerate( zip( puts, gets ) ):
-  #  x.sort( key = lambda x: x.seqnum )
-  #  y.sort( key = lambda x: x.seqnum )
-    assert x == y
-
-  print "VERIFICATION SUCCESSFUL!"
-  print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
-
-#-------------------------------------------------------------------------
-# simulate_py
-#-------------------------------------------------------------------------
-def simulate_py( model, sim, opts, dump_vcd, verbose ):
+def simulate( model, sim, opts, dump_vcd, verbose ):
 
   # Simulation Variables
 
@@ -268,10 +208,12 @@ def simulate_py( model, sim, opts, dump_vcd, verbose ):
     for i in xrange( opts.nrouters ):
 
       # Generate packet and insert into source queue
-      if ( random.randint( 0, 100 ) < opts.injection_rate ):
+      #if ( random.randint( 0, 100 ) < opts.injection_rate ):
+      if ( (libc.rand() % 100) < opts.injection_rate ):
 
         # Create uniform random traffic
-        dest = random.randint( 0, opts.nrouters-1 )
+        #dest = random.randint( 0, opts.nrouters-1 )
+        dest = libc.rand() % opts.nrouters
         msg  = mk_net_msg( dest, i, packets_gen, INVALID_TIMESTAMP )
         src[i].append( msg )
         packets_gen += 1
@@ -303,83 +245,13 @@ def simulate_py( model, sim, opts, dump_vcd, verbose ):
     #                                           packets_recv )
 
 #-------------------------------------------------------------------------
-# simulate_c
-#-------------------------------------------------------------------------
-from cffi import FFI
-ffi = FFI()
-ffi.cdef("""
-  void srand( unsigned int seed );
-  int  rand ( void );
-""")
-libc = ffi.dlopen(None)
-
-def simulate_c( model, sim, opts, dump_vcd, verbose ):
-
-  model = sim
-
-  # Simulation Variables
-
-  packets_gen  = 0
-  packets_recv = 0
-  sim_done     = False
-
-  # Message generator and source queues
-
-  src        = [ deque() for x in xrange( opts.nrouters ) ]
-
-  # Reset the simulator
-
-  for i in xrange( opts.nrouters ):
-    model.out_rdy[i] = 1
-  sim.reset()
-
-  # Simulation loop
-  seq = 0
-
-  ncycles = 0
-  while ncycles < opts.ncycles:
-    for i in xrange( opts.nrouters ):
-
-      # Generate packet and insert into source queue
-      #if ( random.randint( 0, 100 ) < opts.injection_rate ):
-      if ( (libc.rand() % 100) < opts.injection_rate ):
-
-        # Create uniform random traffic
-        #dest = random.randint( 0, opts.nrouters-1 )
-        dest = libc.rand() % opts.nrouters
-        msg  = mk_net_msg( dest, i, packets_gen, INVALID_TIMESTAMP )
-        src[i].append( msg )
-        packets_gen += 1
-
-
-      # Inject from source queue
-      if ( len( src[i] ) > 0 ):
-        model.in__msg[i] = src[i][0]
-        model.in__val[i] = 1
-      else:
-        model.in__val[i] = 0
-
-      # Receive a packet
-      if ( model.out_val[i] == 1 ):
-        packets_recv += 1
-
-      # Pop the source queue
-      if ( model.in__rdy[i] == 1 ) and ( len( src[i] ) > 0 ):
-        src[i].popleft()
-
-    # Increment simulator and print line trace
-    sim.cycle()
-    if verbose: sim.print_line_trace()
-    ncycles += 1
-
-  print "Packets gen: {} recv: {}".format( packets_gen, packets_recv )
-
-#-------------------------------------------------------------------------
 # test_py_func
 #-------------------------------------------------------------------------
-def test_py_func( model_class, sim_class, opts ):
+def test_func( model_class, sim_class, opts ):
 
   model = model_class( opts.nrouters, NMESSAGES, PAYLOAD_NBITS, NENTRIES )
+  if opts.kernel == 'c':
+    model = get_cpp( model )
   print "Instantiation done..."
 
   model.elaborate()
@@ -389,7 +261,7 @@ def test_py_func( model_class, sim_class, opts ):
   sim = sim_class( model )
   print "Simulator Creation done..."
 
-  run = verify_py if opts.verify else simulate_py
+  run = verify if opts.verify else simulate
 
   results = run ( model,                 # model
                   sim,                   # simulator
@@ -401,40 +273,14 @@ def test_py_func( model_class, sim_class, opts ):
   print "Simulation done! Executed: {} cycles".format( sim.ncycles )
 
 #-------------------------------------------------------------------------
-# test_c_func
-#-------------------------------------------------------------------------
-def test_c_func( model_class, sim_class, opts ):
-
-  model = model_class( opts.nrouters, NMESSAGES, PAYLOAD_NBITS, NENTRIES )
-  print "Instantiation done..."
-
-  sim = translate( model )
-  print "Elaborate and Creation Simulator done..."
-  if opts.elaborate_only: return
-
-  run = verify_c if opts.verify else simulate_c
-
-  results = run ( #model,                 # model
-                  sim,
-                  sim,                   # simulator
-                  opts,                  # options
-                  # TODO: opts.dump_vcd,
-                  False,                 # dump_vcd
-                  opts.verbose )         # verbose
-
-  print "Simulation done! Executed: {} cycles".format( sim.ncycles )
-#-------------------------------------------------------------------------
 # main
 #-------------------------------------------------------------------------
-
 def main():
 
   # Parse commandline, set seed for reproducible results
   opts = parse_cmdline()
-  libc.srand( 0x4750 )
   #random.seed( 0x4750 )
-
-  # TODO: add BL?
+  libc.srand( 0x4750 )
 
   if opts.impl == "cl":
     from cffi_net_CL  import SimulationTool   as sim_class
@@ -445,9 +291,6 @@ def main():
     from cffi_net_BL  import Bits             as Bits
     from cffi_net_BL  import MeshNetworkBL    as model_class
 
-  if   opts.kernel == 'py':
-    test_py_func( model_class, sim_class, opts )
-  elif opts.kernel == 'c':
-    test_c_func ( model_class, sim_class, opts )
+  test_func( model_class, sim_class, opts )
 
 main()
