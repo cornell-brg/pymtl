@@ -28,7 +28,7 @@ import argparse
 import sys
 import random
 
-from new_pymtl.translation_tools import get_cpp
+from new_pymtl import get_cpp
 
 #-------------------------------------------------------------------------
 # Command line processing

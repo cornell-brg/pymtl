@@ -2,16 +2,13 @@
 # IntMul behavioral-level Test Suite
 #=========================================================================
 
-from new_pymtl import *
-from new_pmlib import TestSource, TestSink
-
+from new_pymtl  import *
+from new_pmlib  import TestSource, TestSink
 from muldiv_msg import BitStructIndex
 from muldiv_msg import createMulDivMessage
 from IntMulBL   import IntMulBL
 
 import random
-
-from new_pymtl.translation_tools.verilator_sim import get_verilated
 
 # Fix the random seed so results are reproducible
 random.seed(0xdeadbeef)
