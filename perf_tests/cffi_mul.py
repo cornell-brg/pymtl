@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 #=========================================================================
-# iter_mul.py [options] nmults
+# cffi_mul.py [options] nmults
 #=========================================================================
 #
 #  -h --help           Display this message
@@ -28,7 +28,7 @@ import argparse
 import sys
 import random
 
-from new_pymtl.c_sim             import get_cpp
+from new_pymtl.translation_tools import get_cpp
 
 #-------------------------------------------------------------------------
 # Command line processing
