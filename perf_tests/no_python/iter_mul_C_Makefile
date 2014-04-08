@@ -12,7 +12,7 @@ default : all
 
 srcdir = ../perf_tests/no_python
 libdir = .
-lib    = IterMul_0x791afe0d4d8c
+lib    = IterMul_0x791afe0d4d8c_cpp
 
 #--------------------------------------------------------------------
 # Sources
@@ -33,8 +33,6 @@ nmults ?= 10
 lib$(lib).so:
 	PYTHONPATH='..' python -B ../perf_tests/cffi_mul.py --kernel c \
 						             --elaborate_only --impl cl 1
-	mv $(lib).so lib$(lib).so
-
 gen: lib$(lib).so
 
 #--------------------------------------------------------------------
