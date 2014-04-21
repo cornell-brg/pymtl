@@ -7,7 +7,8 @@
 #  -v --verbose        Verbose mode
 #
 #  --kernel            Choose pymtl implementation (default v1)
-#                       v1 : pymtl v1
+#                       v1   : pymtl v1
+#                       jitv : verilog->verilator->cffi jit
 #
 #  --impl              Choose model implementation (default bl)
 #                       bl  : behavioral level
@@ -63,7 +64,7 @@ def parse_cmdline():
   p.add_argument( "--profile",        action="store_true" )
   p.add_argument( "--stats",          action="store_true" )
 
-  p.add_argument( "--kernel", default="v1", choices=["v1"] )
+  p.add_argument( "--kernel", default="v1", choices=["v1","jitv"] )
 
   p.add_argument( "--impl", default="bl", choices=["bl","cl","rtl"] )
 
@@ -88,7 +89,7 @@ def get_filename():
 #-------------------------------------------------------------------------
 # simulate
 #-------------------------------------------------------------------------
-def simulate( model, sim, opts ):
+def simulate( model, sim, opts,  ):
 
   # Simulation Variables
 
@@ -165,11 +166,12 @@ def simulate( model, sim, opts ):
 # test_func
 #-------------------------------------------------------------------------
 
-def test_func( model_class, sim_class, opts ):
+def test_func( model_class, sim_class, opts, get_verilated ):
 
   model = model_class( opts.nrouters, NMESSAGES, PAYLOAD_NBITS, NENTRIES )
   print "Instantiation done..."
 
+  model = get_verilated( model )
   model.elaborate()
   print "Elaboration done..."
   if opts.elaborate_only: return
@@ -201,6 +203,8 @@ def main():
   opts = parse_cmdline()
   random.seed( 0x4750 )
 
+  v = lambda x : x
+
   # Import proper model
   if   opts.kernel == "v1" and opts.impl == "bl":
     from mesh_net_BL_v1  import SimulationTool   as sim_class
@@ -214,6 +218,14 @@ def main():
     from mesh_net_RTL_v1 import SimulationTool   as sim_class
     from mesh_net_RTL_v1 import Bits             as Bits
     from mesh_net_RTL_v1 import MeshNetworkRTL   as model_class
+  elif opts.kernel == "jitv":
+    assert opts.impl == "rtl"
+    from mesh_net_RTL_v1 import SimulationTool   as sim_class
+    from mesh_net_RTL_v1 import Bits             as Bits
+    from mesh_net_RTL_v1 import MeshNetworkRTL   as model_class
+    from mesh_net_RTL_v1 import get_verilated    as v
+  else:
+    raise Exception("Invalid kernel+impl configuration!")
 
   # Run the test, profile if necessary
   if opts.profile:
@@ -223,6 +235,6 @@ def main():
     cProfile.runctx('test_func( model_class, sim_class, opts )',
                     globals(), locals(), filename=filename )
   else:
-    test_func( model_class, sim_class, opts )
+    test_func( model_class, sim_class, opts, v )
 
 main()
