@@ -12,6 +12,7 @@
 #  --impl              Choose model implementation (default bl)
 #                       bl  : behavioral level
 #                       cl  : cycle level
+#                       rtl : register-transfer level
 #
 #  --elaborate_only    Only perform elaboration.
 #
@@ -27,7 +28,7 @@ import sys
 import random
 
 from collections import deque
-#from new_pmlib   import NetMsg
+from new_pmlib   import NetMsg
 from NetObject   import NetObject
 
 #-------------------------------------------------------------------------
@@ -64,7 +65,7 @@ def parse_cmdline():
 
   p.add_argument( "--kernel", default="v1", choices=["v1"] )
 
-  p.add_argument( "--impl", default="rtl", choices=["bl","cl"] )
+  p.add_argument( "--impl", default="bl", choices=["bl","cl","rtl"] )
 
   p.add_argument( "nrouters",       type=int )
   p.add_argument( "injection_rate", type=int )
@@ -87,19 +88,25 @@ def get_filename():
 #-------------------------------------------------------------------------
 # simulate
 #-------------------------------------------------------------------------
-def simulate( model, sim, opts, dump_vcd, verbose ):
+def simulate( model, sim, opts ):
 
   # Simulation Variables
 
   packets_gen  = 0
   packets_recv = 0
   sim_done     = False
+  verbose      = opts.verbose
 
-  # Message generator and source queues
+  # Message generator
 
-  #mk_net_msg = NetMsg( opts.nrouters, NMESSAGES, PAYLOAD_NBITS ).mk_msg
-  mk_net_msg = NetObject
-  src        = [ deque() for x in xrange( opts.nrouters ) ]
+  if opts.impl == 'rtl':
+    mk_net_msg = NetMsg( opts.nrouters, NMESSAGES, PAYLOAD_NBITS ).mk_msg
+  else:
+    mk_net_msg = NetObject
+
+  # Source queues
+
+  src = [ deque() for x in xrange( opts.nrouters ) ]
 
   # Reset the simulator
 
@@ -174,9 +181,7 @@ def test_func( model_class, sim_class, opts ):
   results = simulate( model,                 # model
                       sim,                   # simulator
                       opts,                  # options
-                      # TODO: opts.dump_vcd,
-                      False,                 # dump_vcd
-                      opts.verbose )         # verbose
+                    )
 
   print "Simulation done! Executed: {} cycles".format( sim.ncycles )
 
@@ -205,10 +210,10 @@ def main():
     from mesh_net_CL_v1  import SimulationTool   as sim_class
     from mesh_net_CL_v1  import Bits             as Bits
     from mesh_net_CL_v1  import MeshNetworkCL    as model_class
-  #elif opts.kernel == "v1" and opts.impl == "rtl":
-  #  from mesh_net_RTL_v1 import SimulationTool   as sim_class
-  #  from mesh_net_RTL_v1 import Bits             as Bits
-  #  from mesh_net_RTL_v1 import IterMul          as model_class
+  elif opts.kernel == "v1" and opts.impl == "rtl":
+    from mesh_net_RTL_v1 import SimulationTool   as sim_class
+    from mesh_net_RTL_v1 import Bits             as Bits
+    from mesh_net_RTL_v1 import MeshNetworkRTL   as model_class
 
   # Run the test, profile if necessary
   if opts.profile:
