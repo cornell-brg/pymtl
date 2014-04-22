@@ -4,16 +4,12 @@
 
 from new_pymtl import *
 
-from new_pmlib.ValRdyBundle import InValRdyBundle, OutValRdyBundle
-import new_pmlib
+from new_pmlib    import InValRdyBundle, OutValRdyBundle
 from IntDivIterCL import IntDivIterCL
-from IntDivBL import IntDivBL
-from IntMulIterVarLat import IntMulIterVarLat
-from IntMulIterFixedLat import IntMulIterFixedLat
-from IntMulBL import IntMulBL
-from muldiv_msg import BitStructIndex
+from new_imul     import IntMulIterVarLat
+from muldiv_msg   import BitStructIndex
 
-
+import new_pmlib
 
 
 class IntMulDivCL (Model):
@@ -46,27 +42,26 @@ class IntMulDivCL (Model):
     @s.combinational
     def comblogic():
 
-      s.intMul.in_.msg.value = s.in_.msg.value 
-      s.intDiv.in_.msg.value = s.in_.msg.value 
-      s.intMul.out.rdy.value = s.out.rdy.value 
-      s.intDiv.out.rdy.value = s.out.rdy.value
+      s.intMul.in_.msg.value = s.in_.msg
+      s.intDiv.in_.msg.value = s.in_.msg
+      s.intMul.out.rdy.value = s.out.rdy
+      s.intDiv.out.rdy.value = s.out.rdy
 
-      s.in_.rdy.value= s.intDiv.in_.rdy.value and s.intMul.in_.rdy.value
-      s.out.val.value= s.intDiv.out.val.value or s.intMul.out.val.value
-      s.intMul.in_.val.value= s.in_.val.value and s.in_.rdy.value \
-                                                  and Bits(1,(s.in_.msg[s.idx.muldiv_op].value == s.idx.MUL_OP))
-      s.intDiv.in_.val.value= s.in_.val.value and s.in_.rdy.value \
-                                                  and Bits(1,(s.in_.msg[s.idx.muldiv_op].value == s.idx.DIV_OP  or
-                                                              s.in_.msg[s.idx.muldiv_op].value == s.idx.REM_OP  or
-                                                              s.in_.msg[s.idx.muldiv_op].value == s.idx.DIVU_OP or
-                                                              s.in_.msg[s.idx.muldiv_op].value == s.idx.REMU_OP ))
+      s.in_.rdy.value = s.intDiv.in_.rdy and s.intMul.in_.rdy
+      s.out.val.value = s.intDiv.out.val or  s.intMul.out.val
 
-      if (s.intMul.out.val == 1):
-        s.out.msg.value= s.intMul.out.msg.value
-      elif (s.intDiv.out.val == 1):
-        s.out.msg.value= s.intDiv.out.msg.value
-      else:
-        s.out.msg.value= 0
+      s.intMul.in_.val.value = s.in_.val and s.in_.rdy and \
+                               s.in_.msg[s.idx.muldiv_op] == s.idx.MUL_OP
+
+      s.intDiv.in_.val.value = s.in_.val and s.in_.rdy and \
+                             ( s.in_.msg[s.idx.muldiv_op] == s.idx.DIV_OP  or
+                               s.in_.msg[s.idx.muldiv_op] == s.idx.REM_OP  or
+                               s.in_.msg[s.idx.muldiv_op] == s.idx.DIVU_OP or
+                               s.in_.msg[s.idx.muldiv_op] == s.idx.REMU_OP )
+
+      if   (s.intMul.out.val == 1): s.out.msg.value= s.intMul.out.msg
+      elif (s.intDiv.out.val == 1): s.out.msg.value= s.intDiv.out.msg
+      else:                         s.out.msg.value= 0
 
   #-----------------------------------------------------------------------
   # Line tracing

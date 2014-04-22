@@ -7,10 +7,10 @@ from new_pymtl import *
 import new_pmlib
 import random
 
-from IntMulDivCL import IntMulDivCL
-from IntMulBL_test import createMulDivMessage
-from IntMulBL_test import B
-from IntMulBL_test import idx
+from IntMulDivCL            import IntMulDivCL
+from new_imul.IntMulBL_test import createMulDivMessage
+from new_imul.IntMulBL_test import B
+from new_imul.IntMulBL_test import idx
 
 # Fix the random seed so results are reproducible
 random.seed(0xdeadbeef)
@@ -96,7 +96,7 @@ def run_imuldiv_test( dump_vcd, vcd_file_name,
 # IntMulDivCL unit test for small positive * positive
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import mul_test_msgs_small_pp
+from new_imul.IntMulBL_test import mul_test_msgs_small_pp
 
 test_msgs_all.extend( mul_test_msgs_small_pp )
 
@@ -108,7 +108,7 @@ def test_mul_small_pp( dump_vcd ):
 # IntMulDivCL unit test for small negative * positive
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import mul_test_msgs_small_np
+from new_imul.IntMulBL_test import mul_test_msgs_small_np
 
 test_msgs_all.extend( mul_test_msgs_small_np )
 
@@ -120,7 +120,7 @@ def test_mul_small_np( dump_vcd ):
 # IntMulDivCL unit test for small positive * negative
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import mul_test_msgs_small_pn
+from new_imul.IntMulBL_test import mul_test_msgs_small_pn
 
 test_msgs_all.extend( mul_test_msgs_small_pn )
 
@@ -132,7 +132,7 @@ def test_mul_small_pn( dump_vcd ):
 # IntMulDivCL unit test for small negative * negative
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import mul_test_msgs_small_nn
+from new_imul.IntMulBL_test import mul_test_msgs_small_nn
 
 test_msgs_all.extend( mul_test_msgs_small_nn )
 
@@ -144,7 +144,7 @@ def test_mul_small_nn( dump_vcd ):
 # IntMulDivCL unit test for large positive * positive
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import mul_test_msgs_large_pp
+from new_imul.IntMulBL_test import mul_test_msgs_large_pp
 
 test_msgs_all.extend( mul_test_msgs_large_pp )
 
@@ -156,7 +156,7 @@ def test_mul_large_pp( dump_vcd ):
 # IntMulDivCL unit test for large negative * negative
 #-------------------------------------------------------------------------
 
-from IntMulBL_test import mul_test_msgs_large_nn
+from new_imul.IntMulBL_test import mul_test_msgs_large_nn
 
 test_msgs_all.extend( mul_test_msgs_large_nn )
 
@@ -188,7 +188,7 @@ def test_mul_delay10x5( dump_vcd ):
 # the reference outputs by two cycles since we are testing a cycle-level
 # model with a two-cycle latency.
 
-from IntMulBL_test import mul_test_msgs_random
+from new_imul.IntMulBL_test import mul_test_msgs_random
 
 def test_mul_random( dump_vcd ):
   run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_random.vcd",

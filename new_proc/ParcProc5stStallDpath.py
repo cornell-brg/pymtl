@@ -3,21 +3,19 @@
 #=========================================================================
 # parc processor 5 stage stalling pipeline control unit
 
-from   new_pymtl import *
+from new_pymtl          import *
+
+from muldiv.muldiv_msg  import BitStructIndex as md_msg
+from muldiv.IntMulDivCL import IntMulDivCL
+from RegisterFile       import RegisterFile
+from ALU                import ALU
+from SnoopUnit          import SnoopUnit
+from misc_units         import BranchTarget
+from misc_units         import JumpTarget
+from new_pmlib          import mem_msgs
+
 import new_pmlib
-import new_imul
-
 import ParcISA as isa
-
-from new_imul.muldiv_msg   import BitStructIndex as md_msg
-from new_imul.IntMulDivCL  import IntMulDivCL
-from RegisterFile            import RegisterFile
-from ALU                     import ALU
-from SnoopUnit               import SnoopUnit
-from misc_units              import BranchTarget
-from misc_units              import JumpTarget
-import new_pmlib.mem_msgs as mem_msgs
-#import plab2_proc_v1.mem_msgs as mem_msgs
 
 #-------------------------------------------------------------------------
 # Constants
