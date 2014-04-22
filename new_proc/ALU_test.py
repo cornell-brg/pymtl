@@ -8,7 +8,7 @@ import new_pmlib
 import ALU
 #from ALU import ALU
 
-def test_alu( dump_vcd ):
+def test_alu( dump_vcd, test_verilog ):
 
   # Test vectors
 
@@ -70,6 +70,8 @@ def test_alu( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = ALU.ALU( 32 )
+  if test_verilog:
+    model = get_verilated( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
