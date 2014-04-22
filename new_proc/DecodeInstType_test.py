@@ -1,18 +1,18 @@
-#=========================================================================
-# Decode Instruction Type Test
-#=========================================================================
+#=======================================================================
+# DecodeInstType_test.py
+#=======================================================================
 
-from new_pymtl import *
-import new_pmlib
-
+from new_pymtl      import *
+from new_pmlib      import TestVectorSimulator
 from DecodeInstType import DecodeInstType, DecodeException
+
 import ParcISA
 
-#-------------------------------------------------------------------------
+#-----------------------------------------------------------------------
 # Test Instruction Type Decoder
-#-------------------------------------------------------------------------
+#-----------------------------------------------------------------------
 
-def test_decodeinsttype( dump_vcd ):
+def test_decode( dump_vcd ):
 
   # Test vectors
 
@@ -84,40 +84,42 @@ def test_decodeinsttype( dump_vcd ):
 
   # Run the test
 
-  sim = new_pmlib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
+  sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
     sim.dump_vcd( "plab2-test_DecodeInstType.vcd" )
   sim.run_test()
 
 
-#-------------------------------------------------------------------------
+#-----------------------------------------------------------------------
 # Test Decode Exception
-#-------------------------------------------------------------------------
+#-----------------------------------------------------------------------
 
 import pytest
-with pytest.raises( DecodeException ):
+def test_decode_exception( dump_vcd ):
+  with pytest.raises( DecodeException ):
 
-  # Test vectors
-  test_vectors = [
-    # Bits                                Instruction
-    [ 0b00111100000000000000000000000000, ParcISA.LUI    ],
-    [ 0b00000000000000000000000000100001, ParcISA.ADDU   ],
-    [ 0b10001100000000000000000000000000, ParcISA.LW     ],
-    [ 0b11010100000000000000000000000000, ParcISA.BNE    ],
-  ]
+    # Test vectors
+    test_vectors = [
+      # Bits                                Instruction
+      [ 0b00111100000000000000000000000000, ParcISA.LUI    ],
+      [ 0b00000000000000000000000000100001, ParcISA.ADDU   ],
+      [ 0b10001100000000000000000000000000, ParcISA.LW     ],
+      [ 0b11010100000000000000000000000000, ParcISA.BNE    ],
+    ]
 
-  # Instantiate and elaborate the model
-  model = DecodeInstType()
-  model.elaborate()
-  # Define functions mapping the test vector to ports in model
+    # Instantiate and elaborate the model
+    model = DecodeInstType()
+    model.elaborate()
 
-  def tv_in( model, test_vector ):
-    model.in_.value = test_vector[0]
+    # Define functions mapping the test vector to ports in model
 
-  def tv_out( model, test_vector ):
-    assert model.out.value == test_vector[1]
+    def tv_in( model, test_vector ):
+      model.in_.value = test_vector[0]
 
-  # Run the test
+    def tv_out( model, test_vector ):
+      assert model.out.value == test_vector[1]
 
-  sim = new_pmlib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  sim.run_test()
+    # Run the test
+
+    sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
+    sim.run_test()
