@@ -7,7 +7,7 @@ from new_pymtl          import *
 
 from muldiv.muldiv_msg  import BitStructIndex as md_msg
 from muldiv.IntMulDivCL import IntMulDivCL
-from RegisterFile       import RegisterFile
+from new_pmlib          import RegisterFile
 from ALU                import ALU
 from SnoopUnit          import SnoopUnit
 from misc_units         import BranchTarget
@@ -236,9 +236,9 @@ class ParcProc5stStallDpath( Model ):
     s.connect( s.ir_reg_D.en,   s.pipe_en_D           )
     s.connect( s.ir_reg_D.out,  s.inst_D              )
 
-    # register file
+    # register file      # TODO: add test for writing to zero
 
-    s.rf = RegisterFile( nbits = 32, nregs = 32, rd_ports = 2 )
+    s.rf = RegisterFile( nbits=32, nregs=32, rd_ports=2, const_zero=True )
 
     s.connect( s.rf.rd_addr[0], s.ir_reg_D.out[ isa.RS ] )
     s.connect( s.rf.rd_addr[1], s.ir_reg_D.out[ isa.RT ] )
