@@ -86,9 +86,8 @@ class ALU( Model ):
         elif ~s.sign & ~s.diff[31]: s.out.value = 0
         elif ~s.sign &  s.diff[31]: s.out.value = 1
 
-      # TODO: allow translation to ignore Exception?
-      #else:
-      #  raise Exception("Unimplemented ALU operation!")
+      else:
+        raise Exception("Unimplemented ALU operation!")
 
   def line_trace( s ):
     return "{} ({}) {} = {}".format(s.in0, s.sel, s.in1, s.out)

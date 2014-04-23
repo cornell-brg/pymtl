@@ -12,7 +12,7 @@ import ParcISA
 # Test Instruction Type Decoder
 #-----------------------------------------------------------------------
 
-def test_decode( dump_vcd ):
+def test_decode( dump_vcd, test_verilog ):
 
   # Test vectors
 
@@ -71,6 +71,8 @@ def test_decode( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = DecodeInstType()
+  if test_verilog:
+    model = get_verilated( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
