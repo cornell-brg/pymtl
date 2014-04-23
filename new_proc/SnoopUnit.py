@@ -1,29 +1,9 @@
-#=========================================================================
-# Snoop Unit
-#=========================================================================
-# Snoop Unit snoops a transaction between any two models connected by using
-# the val-rdy handshake protocol. It receives a drop signal as an input and
-# if the drop signal is high, it will drop the next message it sees.
-#
-# Inputs
-# ------
-#
-# drop   : drop signal
-# in_msg : input msg
-# in_val : input val signal
-# in_rdy : input rdy signal
-#
-# Outputs
-# -------
-#
-# out_msg : output msg
-# out_val : output val signal
-# out_rdy : output rdy signal
+#=======================================================================
+# SnoopUnit.py
+#=======================================================================
 
 from new_pymtl import *
-
-from new_pmlib.ValRdyBundle import InValRdyBundle, OutValRdyBundle
-import new_pmlib
+from new_pmlib import InValRdyBundle, OutValRdyBundle, regs
 
 # State Constants
 
@@ -31,9 +11,12 @@ SNOOP = 0
 WAIT  = 1
 
 #-------------------------------------------------------------------------
-# Drop Unit
+# SnoopUnit
 #-------------------------------------------------------------------------
-
+# Snoop Unit snoops a transaction between any two models connected by
+# using the val-rdy handshake protocol. It receives a drop signal as an
+# input and if the drop signal is high, it will drop the next message
+# it sees.
 class SnoopUnit (Model):
 
   def __init__( s, nbits ):
@@ -44,44 +27,42 @@ class SnoopUnit (Model):
 
   def elaborate_logic( s ):
 
-    # connect in_msg and out_msg
-
     s.connect( s.in_.msg, s.out.msg )
 
-    # snoop state
+    s.snoop_state = regs.RegRst( 1, reset_value = 0 )
 
-    s.snoop_state = new_pmlib.regs.RegRst( 1, reset_value = 0 )
-
+    #------------------------------------------------------------------
+    # state_transitions
+    #------------------------------------------------------------------
     @s.combinational
-    def transitions():
+    def state_transitions():
 
       in_go = s.in_.rdy and s.in_.val
 
       if s.snoop_state.out.value == SNOOP:
 
-        if (    ( not s.drop and not in_go )
-             or ( not s.drop and     in_go )
-             or (     s.drop and     in_go ) ):
-          s.snoop_state.in_.value = SNOOP
-        elif    (     s.drop and not in_go ):
-          s.snoop_state.in_.value = WAIT
+        do_snoop =  (~s.drop and ~in_go ) \
+                 or (~s.drop and  in_go ) \
+                 or (~s.drop and  in_go )
 
-      if s.snoop_state.out.value == WAIT:
+        do_wait  =  ( s.drop and ~in_go )
 
-        if in_go:
-          s.snoop_state.in_.value = SNOOP
-        else:
-          s.snoop_state.in_.value = WAIT
+        if   do_snoop: s.snoop_state.in_.value = SNOOP
+        elif do_wait:  s.snoop_state.in_.value = WAIT
 
+      if s.snoop_state.out == WAIT:
+        if in_go: s.snoop_state.in_.value = SNOOP
+        else:     s.snoop_state.in_.value = WAIT
+
+    #------------------------------------------------------------------
+    # set_outputs
+    #------------------------------------------------------------------
     @s.combinational
-    def outputs():
+    def set_outputs():
 
-      if   s.snoop_state.out.value == SNOOP:
-
+      if   s.snoop_state.out == SNOOP:
         s.out.val.value = s.in_.val and not s.drop
         s.in_.rdy.value = s.out.rdy
-
       elif s.snoop_state.out == WAIT:
-
         s.out.val.value = 0
         s.in_.rdy.value = 1

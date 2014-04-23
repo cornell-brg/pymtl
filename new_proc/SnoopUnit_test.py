@@ -1,18 +1,15 @@
-#=========================================================================
-# Snoop Unit Test
-#=========================================================================
+#=======================================================================
+# SnoopUnit_test
+#=======================================================================
 
 from new_pymtl import *
-import new_pmlib
-
+from new_pmlib import TestVectorSimulator
 from SnoopUnit import SnoopUnit
 
-#-------------------------------------------------------------------------------
-# Snoop Test Vector Tests
-#-------------------------------------------------------------------------------
-# Directed performance tests
-
-def test_drop_unit_tv( dump_vcd ):
+#-----------------------------------------------------------------------
+# test_drop_unit_tv
+#-----------------------------------------------------------------------
+def test_drop_unit_tv( dump_vcd, test_verilog ):
 
   test_vectors = [
 
@@ -32,6 +29,8 @@ def test_drop_unit_tv( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = SnoopUnit( nbits=16 )
+  if test_verilog:
+    model = get_verilated( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -51,7 +50,7 @@ def test_drop_unit_tv( dump_vcd ):
 
   # Run the test
 
-  sim = new_pmlib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
+  sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
     sim.dump_vcd( "SnoopUnit_tv.vcd" )
   sim.run_test()
