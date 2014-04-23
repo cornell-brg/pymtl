@@ -1,5 +1,5 @@
 #=======================================================================
-# PARC Processor 5-stage Stalling Pipeline Test Harness
+# test_runner.py
 #=======================================================================
 
 from new_pymtl import *
@@ -9,6 +9,7 @@ from new_pmlib import mem_msgs
 
 from new_pmlib.TestProcManager import TestProcManager
 from ParcProc5stStall          import ParcProc5stStall
+from ParcProc5stBypass         import ParcProc5stBypass
 
 #-----------------------------------------------------------------------
 # TestHarness
@@ -63,10 +64,10 @@ class TestHarness( Model ):
            s.mem.line_trace()
 
 #-----------------------------------------------------------------------
-# run_stall_proc_test
+# run_proc_test
 #-----------------------------------------------------------------------
 # function to drive the unit tests
-def run_stall_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
+def run_proc_test( ModelType, test_verilog, dump_vcd, vcd_file, input_list ):
 
   # Instantiate and elaborate the model
 
@@ -81,7 +82,7 @@ def run_stall_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
 
   # Instantiate and elaborate test harness model
 
-  model = TestHarness( ParcProc5stStall, memreq_params, memresp_params,
+  model = TestHarness( ModelType, memreq_params, memresp_params,
                        mem_delay, sparse_mem_img, test_verilog )
   model.elaborate()
 
@@ -89,7 +90,7 @@ def run_stall_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
 
   sim = SimulationTool( model )
   if dump_vcd:
-    sim.dump_vcd( vcd_file_name )
+    sim.dump_vcd( vcd_file )
 
   # Run the simulation
 
@@ -109,3 +110,16 @@ def run_stall_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
   sim.cycle()
   sim.cycle()
 
+#-----------------------------------------------------------------------
+# run_stall_proc_test
+#-----------------------------------------------------------------------
+def run_stall_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
+  run_proc_test( ParcProc5stStall, test_verilog,
+                 dump_vcd, vcd_file_name, input_list )
+
+#-----------------------------------------------------------------------
+# run_bypass_proc_test
+#-----------------------------------------------------------------------
+def run_bypass_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
+  run_proc_test( ParcProc5stBypass, test_verilog,
+                 dump_vcd, vcd_file_name, input_list )
