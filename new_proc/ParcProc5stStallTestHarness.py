@@ -1,40 +1,35 @@
-#=========================================================================
+#=======================================================================
 # PARC Processor 5-stage Stalling Pipeline Test Harness
-#=========================================================================
+#=======================================================================
 
 from new_pymtl import *
-import new_pmlib
+from new_pmlib import SparseMemoryImage
+from new_pmlib import TestMemory
+from new_pmlib import mem_msgs
 
-from new_pmlib.SparseMemoryImage import SparseMemoryImage
-from new_pmlib.TestMemory        import TestMemory
-#from plab2_proc_v1.TestMemory        import TestMemory
-from new_pmlib.TestProcManager   import TestProcManager
-from ParcProc5stStall        import ParcProc5stStall
-import new_pmlib.mem_msgs as mem_msgs
-#import plab2_proc_v1.mem_msgs as mem_msgs
+from new_pmlib.TestProcManager import TestProcManager
+from ParcProc5stStall          import ParcProc5stStall
 
-#---------------------------------------------------------------------------
+#-----------------------------------------------------------------------
 # TestHarness
-#---------------------------------------------------------------------------
+#-----------------------------------------------------------------------
+class TestHarness( Model ):
 
-class TestHarness(Model):
-
-  #-------------------------------------------------------------------------
-  # Constructor
-  #-------------------------------------------------------------------------
-
+  #---------------------------------------------------------------------
+  # __init__
+  #---------------------------------------------------------------------
   def __init__( s, ModelType, memreq_params, memresp_params,
-                mem_delay, sparse_mem_img ):
+                mem_delay, sparse_mem_img, test_verilog ):
 
-    mem_delay = 0
-    # Instantiate models
+    mem_delay = 0    # TODO: why is this 0...
 
-    s.proc     = ModelType( reset_vector =0x00000400 )
-
+    s.proc     = ModelType( reset_vector=0x00000400 )
     s.mem      = TestMemory( memreq_params, memresp_params, 2,
                              mem_delay, mem_nbytes=2**24  )
-
     s.proc_mgr = TestProcManager( s.mem, sparse_mem_img )
+
+    if test_verilog:
+      s.proc = get_verilated( s.proc )
 
   def elaborate_logic( s ):
 
@@ -45,37 +40,33 @@ class TestHarness(Model):
 
     # Instruction Memory Request/Response Signals
 
-    s.connect( s.proc.imemreq  , s.mem.reqs[0]   )
-
-    s.connect( s.proc.imemresp  , s.mem.resps[0] )
+    s.connect( s.proc.imemreq,  s.mem.reqs[0]  )
+    s.connect( s.proc.imemresp, s.mem.resps[0] )
 
     # Data Memory Request/Response Signals
 
-    s.connect( s.proc.dmemreq  , s.mem.reqs[1]   )
-   
-    s.connect( s.proc.dmemresp  , s.mem.resps[1] )
+    s.connect( s.proc.dmemreq,  s.mem.reqs[1]  )
+    s.connect( s.proc.dmemresp, s.mem.resps[1] )
 
-  #-------------------------------------------------------------------------
-  # Done
-  #-------------------------------------------------------------------------
-
+  #---------------------------------------------------------------------
+  # done
+  #---------------------------------------------------------------------
   def done( s ):
     return s.proc_mgr.done.value
 
-  #-------------------------------------------------------------------------
-  # Line Trace
-  #-------------------------------------------------------------------------
-
+  #---------------------------------------------------------------------
+  # line_trace
+  #---------------------------------------------------------------------
   def line_trace( s ):
     return s.proc_mgr.line_trace() + \
            s.proc.line_trace() + \
            s.mem.line_trace()
 
-#---------------------------------------------------------------------------
-# run_stall_proc_test - function to drive the unit tests
-#---------------------------------------------------------------------------
-
-def run_stall_proc_test( dump_vcd, vcd_file_name, input_list ):
+#-----------------------------------------------------------------------
+# run_stall_proc_test
+#-----------------------------------------------------------------------
+# function to drive the unit tests
+def run_stall_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
 
   # Instantiate and elaborate the model
 
@@ -83,7 +74,7 @@ def run_stall_proc_test( dump_vcd, vcd_file_name, input_list ):
   memresp_params = mem_msgs.MemRespParams( 32 )
 
   # input_list parameters
-  
+
   mem_delay       = input_list[0]
   sparse_mem_img  = input_list[1]
   expected_result = input_list[2]
@@ -91,7 +82,7 @@ def run_stall_proc_test( dump_vcd, vcd_file_name, input_list ):
   # Instantiate and elaborate test harness model
 
   model = TestHarness( ParcProc5stStall, memreq_params, memresp_params,
-                       mem_delay, sparse_mem_img )
+                       mem_delay, sparse_mem_img, test_verilog )
   model.elaborate()
 
   # Create a simulator using the simulation tool
@@ -117,3 +108,4 @@ def run_stall_proc_test( dump_vcd, vcd_file_name, input_list ):
   sim.cycle()
   sim.cycle()
   sim.cycle()
+

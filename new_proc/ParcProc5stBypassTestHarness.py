@@ -3,21 +3,21 @@
 #=========================================================================
 
 from new_pymtl import *
-import new_pmlib
+from new_pmlib import mem_msgs
 
 from ParcProc5stStallTestHarness import TestHarness
 from ParcProc5stBypass           import ParcProc5stBypass
 
 #---------------------------------------------------------------------------
-# run_bypass_proc_test - function to drive the unit tests
+# run_bypass_proc_test
 #---------------------------------------------------------------------------
-
-def run_bypass_proc_test( dump_vcd, vcd_file_name, input_list ):
+# function to drive the unit tests
+def run_bypass_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
 
   # Instantiate and elaborate the model
 
-  memreq_params  = new_pmlib.mem_msgs.MemReqParams( 32, 32 )
-  memresp_params = new_pmlib.mem_msgs.MemRespParams( 32 )
+  memreq_params  = mem_msgs.MemReqParams( 32, 32 )
+  memresp_params = mem_msgs.MemRespParams( 32 )
 
   # input_list parameters
 
@@ -28,7 +28,7 @@ def run_bypass_proc_test( dump_vcd, vcd_file_name, input_list ):
   # Instantiate and elaborate test harness model
 
   model = TestHarness( ParcProc5stBypass, memreq_params, memresp_params,
-                       mem_delay, sparse_mem_img )
+                       mem_delay, sparse_mem_img, test_verilog )
   model.elaborate()
 
   # Create a simulator using the simulation tool
