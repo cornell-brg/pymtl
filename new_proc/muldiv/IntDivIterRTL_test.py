@@ -48,8 +48,10 @@ from IntDivBL_test import rem_test_msgs_random
 
 test_msgs_all.extend( div_test_msgs_small_pp )
 
-def test_small_pp( dump_vcd ):
+def test_small_pp( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_small_pp.vcd",
                     model, 0, 0, div_test_msgs_small_pp )
 
@@ -59,8 +61,10 @@ def test_small_pp( dump_vcd ):
 
 test_msgs_all.extend( div_test_msgs_small_np )
 
-def test_small_np( dump_vcd ):
+def test_small_np( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_small_np.vcd",
                     model, 0, 0, div_test_msgs_small_np )
 
@@ -70,8 +74,10 @@ def test_small_np( dump_vcd ):
 
 test_msgs_all.extend( div_test_msgs_small_pn )
 
-def test_small_pn( dump_vcd ):
+def test_small_pn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_small_pn.vcd",
                     model, 0, 0, div_test_msgs_small_pn )
 
@@ -81,8 +87,10 @@ def test_small_pn( dump_vcd ):
 
 test_msgs_all.extend( div_test_msgs_small_nn )
 
-def test_small_nn( dump_vcd ):
+def test_small_nn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_small_nn.vcd",
                     model, 0, 0, div_test_msgs_small_nn )
 
@@ -92,8 +100,10 @@ def test_small_nn( dump_vcd ):
 
 test_msgs_all.extend( div_test_msgs_legacy )
 
-def test_div_legacy( dump_vcd ):
+def test_div_legacy( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-legacy-IntDivBL_test.vcd",
                     model, 0, 0, div_test_msgs_legacy )
 
@@ -104,8 +114,10 @@ def test_div_legacy( dump_vcd ):
 
 test_msgs_all.extend( rem_test_msgs_legacy )
 
-def test_rem_legacy( dump_vcd ):
+def test_rem_legacy( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-irem-legacy-IntDivBL_test.vcd",
                     model, 0, 0, rem_test_msgs_legacy )
 
@@ -115,8 +127,10 @@ def test_rem_legacy( dump_vcd ):
 
 test_msgs_all.extend( divu_test_msgs_legacy )
 
-def test_divu_legacy( dump_vcd ):
+def test_divu_legacy( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idivu-legacy-IntDivBL_test.vcd",
                     model, 0, 0, divu_test_msgs_legacy )
 
@@ -126,8 +140,10 @@ def test_divu_legacy( dump_vcd ):
 
 test_msgs_all.extend( remu_test_msgs_legacy )
 
-def test_remu_legacy( dump_vcd ):
+def test_remu_legacy( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-iremu-legacy-IntDivBL_test.vcd",
                     model, 0, 0, remu_test_msgs_legacy )
 
@@ -137,8 +153,10 @@ def test_remu_legacy( dump_vcd ):
 
 test_msgs_all.extend( div_test_msgs_large_pp )
 
-def test_large_pp( dump_vcd ):
+def test_large_pp( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_large_pp.vcd",
                     model, 0, 0, div_test_msgs_large_pp )
 
@@ -148,8 +166,10 @@ def test_large_pp( dump_vcd ):
 
 test_msgs_all.extend( div_test_msgs_large_nn )
 
-def test_large_nn( dump_vcd ):
+def test_large_nn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_large_nn.vcd",
                     model, 0, 0, div_test_msgs_large_nn )
 
@@ -157,8 +177,10 @@ def test_large_nn( dump_vcd ):
 # div unit test with delay = 10 x 5 division
 #-------------------------------------------------------------------------
 
-def test_delay5x10( dump_vcd ):
+def test_delay5x10( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_delay5x10.vcd",
                     model, 5, 10, test_msgs_all )
 
@@ -166,8 +188,10 @@ def test_delay5x10( dump_vcd ):
 # div unit test with delay = 10 x 5 division
 #-------------------------------------------------------------------------
 
-def test_delay10x5( dump_vcd ):
+def test_delay10x5( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_delay10x5.vcd",
                     model, 10, 5, test_msgs_all )
 
@@ -176,18 +200,24 @@ def test_delay10x5( dump_vcd ):
 #-------------------------------------------------------------------------
 # Create random inputs with reference outputs.
 
-def test_random( dump_vcd ):
+def test_random( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_random.vcd",
                     model, 0, 0, div_test_msgs_random )
 
-def test_random_delay5x10( dump_vcd ):
+def test_random_delay5x10( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_random_delay5x10.vcd",
                     model, 5, 10, div_test_msgs_random )
 
-def test_random_delay10x5( dump_vcd ):
+def test_random_delay10x5( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_random_delay10x5.vcd",
                     model, 10, 5, div_test_msgs_random )
 
@@ -197,8 +227,10 @@ def test_random_delay10x5( dump_vcd ):
 
 test_msgs_all.extend( rem_test_msgs_small_pp )
 
-def test_remainder_small_pp( dump_vcd ):
+def test_remainder_small_pp( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_small_pp.vcd",
                     model, 0, 0, rem_test_msgs_small_pp )
 
@@ -209,8 +241,10 @@ def test_remainder_small_pp( dump_vcd ):
 
 test_msgs_all.extend( rem_test_msgs_small_pn )
 
-def test_remainder_small_pn( dump_vcd ):
+def test_remainder_small_pn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_small_pn.vcd",
                     model, 0, 0, rem_test_msgs_small_pn )
 
@@ -220,8 +254,10 @@ def test_remainder_small_pn( dump_vcd ):
 
 test_msgs_all.extend( rem_test_msgs_small_np )
 
-def test_remainder_small_np( dump_vcd ):
+def test_remainder_small_np( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_small_np.vcd",
                     model, 0, 0, rem_test_msgs_small_np )
 
@@ -231,8 +267,10 @@ def test_remainder_small_np( dump_vcd ):
 
 test_msgs_all.extend( rem_test_msgs_small_nn )
 
-def test_remainder_small_nn( dump_vcd ):
+def test_remainder_small_nn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_small_nn.vcd",
                     model, 0, 0, rem_test_msgs_small_nn )
 
@@ -242,8 +280,10 @@ def test_remainder_small_nn( dump_vcd ):
 
 test_msgs_all.extend( rem_test_msgs_large_pp )
 
-def test_remainder_large_pp( dump_vcd ):
+def test_remainder_large_pp( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-irem-IntDivIterRTL_test_large_pp.vcd",
                     model, 0, 0, rem_test_msgs_large_pp )
 
@@ -253,8 +293,10 @@ def test_remainder_large_pp( dump_vcd ):
 
 test_msgs_all.extend( rem_test_msgs_large_nn )
 
-def test_remainder_large_nn( dump_vcd ):
+def test_remainder_large_nn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-irem-IntDivIterRTL_test_large_nn.vcd",
                     model, 0, 0, rem_test_msgs_large_nn )
 
@@ -263,13 +305,17 @@ def test_remainder_large_nn( dump_vcd ):
 #-------------------------------------------------------------------------
 # Create random inputs with reference outputs.
 
-def test_remainder_random( dump_vcd ):
+def test_remainder_random( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_random.vcd",
                     model, 0, 0, rem_test_msgs_random )
 
-def test_remainder_random_delay5x10( dump_vcd ):
+def test_remainder_random_delay5x10( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
+  if test_verilog:
+    model = get_verilated( model )
   run_idivrem_test( dump_vcd, "pex-idiv-IntDivIterRTL_test_random_delay5x10.vcd",
                     model, 5, 10, rem_test_msgs_random )
 

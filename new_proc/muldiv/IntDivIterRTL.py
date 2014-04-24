@@ -90,11 +90,17 @@ class IntDivIterDpath( Model ):
     s.a_mux_out       = Wire( 65 )
     s.b_in            = Wire( 65 )
 
+    s.a               = Wire( 32 )
+    s.b               = Wire( 32 )
+
     @s.combinational
     def pre_flop_comb_logic():
 
-      a = s.in_.msg[ s.idx.arg_A ]
-      b = s.in_.msg[ s.idx.arg_B ]
+      # TODO: temporary inference when RHS is a slice of width > 1!
+      #a = s.in_.msg[ s.idx.arg_A ]
+      #b = s.in_.msg[ s.idx.arg_B ]
+      s.a.value = s.in_.msg[ s.idx.arg_A ]
+      s.b.value = s.in_.msg[ s.idx.arg_B ]
 
       # Counter Mux
 
@@ -109,27 +115,24 @@ class IntDivIterDpath( Model ):
 
       # Sign of Result
 
-      s.div_sign_next.value = a[31] ^ b[31]
-      s.rem_sign_next.value = a[31]
+      s.div_sign_next.value = s.a[31] ^ s.b[31]
+      s.rem_sign_next.value = s.a[31]
 
       s.c2d.div_sign.value  = s.div_sign_reg
       s.c2d.rem_sign.value  = s.rem_sign_reg
 
       # Unsigned Operands
 
-      if a[31] & s.c2d.is_op_signed: s.unsigned_a.value = ~a + 1
-      else:                          s.unsigned_a.value =  a
+      if s.a[31] & s.c2d.is_op_signed: s.unsigned_a.value = ~s.a + 1
+      else:                            s.unsigned_a.value =  s.a
 
-      if b[31] & s.c2d.is_op_signed: s.unsigned_b.value = ~b + 1
-      else:                          s.unsigned_b.value =  b
-
+      if s.b[31] & s.c2d.is_op_signed: s.unsigned_b.value = ~s.b + 1
+      else:                            s.unsigned_b.value =  s.b
 
       # Operand Muxes
 
-      if   s.c2d.a_mux_sel == op_load:
-        s.a_mux_out.value = s.unsigned_a
-      elif s.c2d.a_mux_sel == op_next:
-        s.a_mux_out.value = s.sub_mux_out
+      if   s.c2d.a_mux_sel == op_load: s.a_mux_out.value = s.unsigned_a
+      elif s.c2d.a_mux_sel == op_next: s.a_mux_out.value = s.sub_mux_out
       else:                            s.a_mux_out.value = 0
 
       s.b_in.value = concat( Bits(1,0), s.unsigned_b, Bits(32,0) )
