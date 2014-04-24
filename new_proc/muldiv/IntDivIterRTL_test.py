@@ -16,18 +16,6 @@ import random
 
 idx = BitStructIndex()
 
-def B( num ):
-  """Helper function to create 32bit Bits objects"""
-  return Bits( 32, num )
-
-def Op( num ):
-  """Helper function to create 2bit Bits objects"""
-  return Bits( 2, num )
-
-def BitsMessage(op, a, b):
-  """Helper function to create a MulDiv message"""
-  return concat([ Op(op), B(  a ), B(  b ) ])
-
 # Accumulate all test messages for use when doing random delay testing
 test_msgs_all = []
 

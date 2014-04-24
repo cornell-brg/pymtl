@@ -247,8 +247,10 @@ class IntDivIterCtrl( Model ):
     # state_update
     #-------------------------------------------------------------------
 
+    fn_nbits = s.idx.muldiv_op.stop - s.idx.muldiv_op.start
+
     s.state  = Wire( 2 )
-    s.fn_reg = Wire( 1 )
+    s.fn_reg = Wire( fn_nbits )
 
     @s.posedge_clk
     def state_update():
@@ -257,6 +259,8 @@ class IntDivIterCtrl( Model ):
         s.state.next = IDLE
       else:
         if s.fn_en:
+          print s.idx.muldiv_op
+          print s.in_.msg[ s.idx.muldiv_op ]
           s.fn_reg.next = s.in_.msg[ s.idx.muldiv_op ]
         s.state.next = s.state_next
 
