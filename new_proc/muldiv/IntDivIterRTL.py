@@ -213,8 +213,6 @@ class IntDivIterDpath( Model ):
       if s.c2d.result_mux_sel: s.out.msg.value = s.div_mux_out
       else:                    s.out.msg.value = s.rem_mux_out
 
-      #s.divresp_msg_result.value = concat( s.rem_mux_out, s.div_mux_out )
-
 #-----------------------------------------------------------------------
 # IntDivIterCtrl
 #-----------------------------------------------------------------------
@@ -259,8 +257,6 @@ class IntDivIterCtrl( Model ):
         s.state.next = IDLE
       else:
         if s.fn_en:
-          print s.idx.muldiv_op
-          print s.in_.msg[ s.idx.muldiv_op ]
           s.fn_reg.next = s.in_.msg[ s.idx.muldiv_op ]
         s.state.next = s.state_next
 
@@ -305,7 +301,7 @@ class IntDivIterCtrl( Model ):
 
       # Function
 
-      fn = s.in_.msg[ s.idx.muldiv_op ]
+      fn = s.fn_reg
 
       # Signal Parsing
 
