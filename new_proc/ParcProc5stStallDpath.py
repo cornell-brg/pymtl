@@ -3,16 +3,15 @@
 #=========================================================================
 # parc processor 5 stage stalling pipeline control unit
 
-from new_pymtl          import *
-
-from muldiv.muldiv_msg  import BitStructIndex as md_msg
-from muldiv.IntMulDivCL import IntMulDivCL
-from new_pmlib          import RegisterFile
-from ALU                import ALU
-from SnoopUnit          import SnoopUnit
-from misc_units         import BranchTarget
-from misc_units         import JumpTarget
-from new_pmlib          import mem_msgs
+from new_pymtl           import *
+from muldiv.muldiv_msg   import BitStructIndex as md_msg
+from muldiv.IntMulDivRTL import IntMulDivRTL
+from new_pmlib           import RegisterFile
+from ALU                 import ALU
+from SnoopUnit           import SnoopUnit
+from misc_units          import BranchTarget
+from misc_units          import JumpTarget
+from new_pmlib           import mem_msgs
 
 import new_pmlib
 import ParcISA as isa
@@ -343,7 +342,7 @@ class ParcProc5stStallDpath( Model ):
 
     # muldiv_X
 
-    s.muldiv_X = IntMulDivCL()
+    s.muldiv_X = IntMulDivRTL()
 
     s.connect( s.muldiv_X.in_.val,                     s.muldivreq_val_D )
     s.connect( s.muldiv_X.in_.rdy,                     s.muldivreq_rdy_D )
