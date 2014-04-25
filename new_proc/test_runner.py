@@ -97,7 +97,7 @@ def run_proc_test( ModelType, test_verilog, dump_vcd, vcd_file, input_list ):
   print ""
 
   sim.reset()
-  while not model.done() and sim.ncycles < 3000:
+  while not model.done() and sim.ncycles < 300:
     sim.print_line_trace()
     sim.cycle()
 
