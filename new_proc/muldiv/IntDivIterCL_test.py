@@ -6,7 +6,7 @@ from new_pymtl     import *
 from new_pmlib     import TestSource, TestSink
 from muldiv_msg    import BitStructIndex
 from IntDivBL_test import run_idivrem_test
-from IntDivIterCL import IntDivIterCL
+from IntDivIterCL  import IntDivIterCL
 
 import random
 

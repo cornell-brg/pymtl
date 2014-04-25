@@ -1,9 +1,8 @@
-#=========================================================================
-# IntMulDiv behavorial-level model
-#=========================================================================
+#=======================================================================
+# IntMulDivCL.py
+#=======================================================================
 
-from new_pymtl import *
-
+from new_pymtl    import *
 from new_pmlib    import InValRdyBundle, OutValRdyBundle
 from IntDivIterCL import IntDivIterCL
 from new_imul     import IntMulIterVarLat
@@ -11,33 +10,32 @@ from muldiv_msg   import BitStructIndex
 
 import new_pmlib
 
+#-----------------------------------------------------------------------
+# IntMulDivCL
+#-----------------------------------------------------------------------
+class IntMulDivCL( Model ):
 
-class IntMulDivCL (Model):
   # Constants
-  idx= BitStructIndex()
+  idx = BitStructIndex()
 
-  #-----------------------------------------------------------------------
-  # Constructor
-  #-----------------------------------------------------------------------
-
+  #---------------------------------------------------------------------
+  # __init__
+  #---------------------------------------------------------------------
   def __init__( s ):
 
-    s.in_ = InValRdyBundle( s.idx.length )
+    s.in_ = InValRdyBundle ( s.idx.length )
     s.out = OutValRdyBundle( 32 )
 
+  #---------------------------------------------------------------------
+  # elaborate_logic
+  #---------------------------------------------------------------------
   def elaborate_logic( s ):
 
-    s.in_op   = Wire    ( 1  )  # determines mul/div
-    s.op      = Wire    ( 1  )
+    s.in_op  = Wire( 1 )  # determines mul/div
+    s.op     = Wire( 1 )
 
-    s.intMul= IntMulIterVarLat()
-    s.intDiv= IntDivIterCL()
-
-    #s.connect(s.in_.msg, s.intMul.in_.msg)
-    #s.connect(s.in_.msg, s.intDiv.in_.msg)
-    #s.connect(s.intMul.out.rdy, s.out.rdy)
-    #s.connect(s.intDiv.out.rdy, s.out.rdy)
-
+    s.intMul = IntMulIterVarLat()
+    s.intDiv = IntDivIterCL()
 
     @s.combinational
     def comblogic():
@@ -59,30 +57,16 @@ class IntMulDivCL (Model):
                                s.in_.msg[s.idx.muldiv_op] == s.idx.DIVU_OP or
                                s.in_.msg[s.idx.muldiv_op] == s.idx.REMU_OP )
 
-      if   (s.intMul.out.val == 1): s.out.msg.value= s.intMul.out.msg
-      elif (s.intDiv.out.val == 1): s.out.msg.value= s.intDiv.out.msg
-      else:                         s.out.msg.value= 0
+      if   (s.intMul.out.val == 1): s.out.msg.value = s.intMul.out.msg
+      elif (s.intDiv.out.val == 1): s.out.msg.value = s.intDiv.out.msg
+      else:                         s.out.msg.value = 0
 
-  #-----------------------------------------------------------------------
-  # Line tracing
-  #-----------------------------------------------------------------------
-
+  #---------------------------------------------------------------------
+  # line_trace
+  #---------------------------------------------------------------------
   def line_trace( s ):
 
-    memtrace_str = ''
-
-    in_str = \
-      new_pmlib.valrdy.valrdy_to_str( s.in_.msg.value,
-        s.in_.val.value, s.in_.rdy.value )
-
-    out_str = \
-      new_pmlib.valrdy.valrdy_to_str( s.out.msg.value,
-        s.out.val.value, s.out.rdy.value )
-
-    memtrace_str += "|{} () {}" \
-        .format( in_str, out_str )
-
-    return memtrace_str
+    return "|{} () {}".format( s.in_, s.out )
 
     #if (s.in_.msg[s.idx.muldiv_op] == s.idx.MUL_OP):
     #  op= "mul "
