@@ -44,10 +44,8 @@ class ALU( Model ):
 
     s.ones  = Wire( s.nbits )
     s.mask  = Wire( s.nbits )
-    s.sign  = Wire( s.nbits )
+    s.sign  = Wire( 1 )
     s.diff  = Wire( s.nbits )
-
-    s.connect( s.ones, 0xFFFFFFFF )
 
     @s.combinational
     def comb_logic():
@@ -63,8 +61,7 @@ class ALU( Model ):
 
       elif s.sel == SRA:
         # TODO: this is not scalable by nbits!!!
-        # TODO: really want s.ones to be Bits( 32, value )
-        s.mask.value  = s.ones << (32 - s.in0[0:5])
+        s.mask.value  = Bits( 32, 0xffffffff ) << (32 - s.in0[0:5])
         if s.in1[31]:
           if s.in0[0:5] == 0: s.out.value = s.in1
           else:               s.out.value =(s.in1 >> s.in0[0:5]) | s.mask
