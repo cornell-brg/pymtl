@@ -288,6 +288,7 @@ class IntDivIterCtrl( Model ):
     # set_outputs
     #-------------------------------------------------------------------
 
+    s.fn           = Wire( fn_nbits )
     s.fn_en        = Wire( 1 )
     s.divreq_go    = Wire( 1 )
     s.divresp_go   = Wire( 1 )
@@ -304,7 +305,8 @@ class IntDivIterCtrl( Model ):
 
       # Function
 
-      fn = s.fn_reg
+      if cs[5]: s.fn.value = s.in_.msg[ s.idx.muldiv_op ]
+      else:     s.fn.value = s.fn_reg
 
       # Signal Parsing
 
@@ -315,12 +317,12 @@ class IntDivIterCtrl( Model ):
       s.c2d.b_en.value             = cs[3]
       s.fn_en.value                = cs[2]
       s.c2d.cntr_mux_sel.value     = cs[1]
-      s.c2d.is_op_signed.value     = fn == s.idx.DIV_OP or fn == s.idx.REM_OP
+      s.c2d.is_op_signed.value     = s.fn == s.idx.DIV_OP or s.fn == s.idx.REM_OP
       s.c2d.a_mux_sel.value        = cs[0]
       s.c2d.sub_mux_sel.value      = s.c2d.diff_msb
       s.c2d.div_sign_mux_sel.value = s.c2d.div_sign and s.c2d.is_op_signed
       s.c2d.rem_sign_mux_sel.value = s.c2d.rem_sign and s.c2d.is_op_signed
-      s.c2d.result_mux_sel.value   = fn == s.idx.DIV_OP or fn == s.idx.DIVU_OP
+      s.c2d.result_mux_sel.value   = s.fn == s.idx.DIV_OP or s.fn == s.idx.DIVU_OP
 
       # Transition Triggers
 
