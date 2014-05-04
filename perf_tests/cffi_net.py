@@ -244,6 +244,8 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
     #                                           packets_gen,
     #                                           packets_recv )
 
+  print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
+
 #-------------------------------------------------------------------------
 # test_py_func
 #-------------------------------------------------------------------------

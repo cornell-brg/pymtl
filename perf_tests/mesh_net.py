@@ -28,6 +28,7 @@ import argparse
 import sys
 import random
 
+from cffi        import FFI
 from collections import deque
 from new_pmlib   import NetMsg
 from NetObject   import NetObject
@@ -87,6 +88,17 @@ def get_filename():
   return splitext( basename( __file__ ) )[0]
 
 #-------------------------------------------------------------------------
+# srand/rand
+#-------------------------------------------------------------------------
+# Using C random allows verification against C implementations.
+ffi = FFI()
+ffi.cdef("""
+  void srand( unsigned int seed );
+  int  rand ( void );
+""")
+libc = ffi.dlopen(None)
+
+#-------------------------------------------------------------------------
 # simulate
 #-------------------------------------------------------------------------
 def simulate( model, sim, opts,  ):
@@ -123,10 +135,12 @@ def simulate( model, sim, opts,  ):
       # Generate packet and insert into source queue
       #if ( packets_gen < opts.npackets and
       #     random.randint( 0, 100 ) < opts.injection_rate ):
-      if ( random.randint( 0, 100 ) < opts.injection_rate ):
+      #if ( random.randint( 0, 100 ) < opts.injection_rate ):
+      if ( (libc.rand() % 100) < opts.injection_rate ):
 
         # Create uniform random traffic
-        dest = random.randint( 0, opts.nrouters-1 )
+        #dest = random.randint( 0, opts.nrouters-1 )
+        dest = libc.rand() % opts.nrouters
         msg  = mk_net_msg( dest, i, 0, INVALID_TIMESTAMP )
         src[i].append( msg )
         packets_gen += 1
@@ -161,6 +175,7 @@ def simulate( model, sim, opts,  ):
     #  print "{:4}: gen {:5} recv {:5}".format( sim.ncycles,
     #                                           packets_gen,
     #                                           packets_recv )
+  print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
 
 #-------------------------------------------------------------------------
 # test_func
@@ -201,7 +216,8 @@ def main():
 
   # Parse commandline, set seed for reproducible results
   opts = parse_cmdline()
-  random.seed( 0x4750 )
+  #random.seed( 0x4750 )
+  libc.srand( 0x4750 )
 
   v = lambda x : x
 
