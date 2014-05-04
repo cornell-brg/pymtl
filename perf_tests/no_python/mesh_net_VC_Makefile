@@ -1,0 +1,81 @@
+#=======================================================================
+# mesh_net_C_Makefile
+#=======================================================================
+#
+# From the build directory run:
+#
+#   make run -f ../perf_tests/no_python/mesh_net_C_Makefile ncycles=10
+#
+#
+
+default : all
+
+srcdir = ../perf_tests/no_python
+lib    = MeshNetworkRTL_0x30a9abddbd5c969
+libdir = obj_dir_$(lib)
+
+#--------------------------------------------------------------------
+# Sources
+#--------------------------------------------------------------------
+
+run_harness   = $(srcdir)/mesh_net_benchmark_jitv.cpp
+
+ENV  = LD_LIBRARY_PATH=$(libdir):${LD_LIBRARY_PATH}
+CC   = g++ -O1 -fstrict-aliasing
+LIB  = -I $(libdir) -I $(VERILATOR_ROOT)/include
+SRC  = $(libdir)/V$(lib).cpp \
+       $(libdir)/V$(lib)__Syms.cpp \
+       $(VERILATOR_ROOT)/include/verilated.cpp
+
+TIME = /usr/bin/time -p
+
+inj_rate ?= 15
+ncycles  ?= 10
+
+#--------------------------------------------------------------------
+# Generate Verilog
+#--------------------------------------------------------------------
+
+#$(lib).v:
+#	PYTHONPATH='..' python -B ../perf_tests/mesh_net.py --kernel jitv \
+#						             --elaborate_only --impl rtl 16 1 1
+#
+#gen: $(lib).v
+
+#--------------------------------------------------------------------
+# Run Verilator
+#--------------------------------------------------------------------
+
+$(libdir):
+	$(VERILATOR_ROOT)/bin/verilator -cc $(lib).v -top-module $(lib) \
+		--Mdir $(libdir) -Wno-lint -Wno-UNOPTFLAT
+
+verilate: $(libdir)
+
+#--------------------------------------------------------------------
+# Run verilator
+#--------------------------------------------------------------------
+
+out = mesh_rtl
+$(out) : $(libdir)
+	$(CC) $(LIB) $(run_harness) $(SRC) -o $(out)
+
+build: $(out)
+
+#--------------------------------------------------------------------
+# Default make target
+#--------------------------------------------------------------------
+
+#.PHONY: run
+
+run: $(out)
+	$(ENV) $(TIME) ./$(out) 16 $(inj_rate) $(ncycles)
+
+#--------------------------------------------------------------------
+# Clean up
+#--------------------------------------------------------------------
+
+junk += $(out) $(libdir)
+
+clean :
+	rm -rf $(junk) *~

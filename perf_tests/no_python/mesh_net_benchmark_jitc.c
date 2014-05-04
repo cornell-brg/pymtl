@@ -218,6 +218,7 @@ void doSim( int nrouters, int inject_rate, int sim_cycles ) {
   for(int j = 0; j<2; j++ ) {
     cycle( clk, reset, &top);
   }
+  reset = 0;
 
   int i       = 0;
   int idx     = 0;
