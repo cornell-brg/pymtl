@@ -36,11 +36,11 @@ ncycles  ?= 10
 # Generate Verilog
 #--------------------------------------------------------------------
 
-#$(lib).v:
-#	PYTHONPATH='..' python -B ../perf_tests/mesh_net.py --kernel jitv \
-#						             --elaborate_only --impl rtl 16 1 1
-#
-#gen: $(lib).v
+$(lib).v:
+	PYTHONPATH='..' python -B ../perf_tests/mesh_net.py --kernel jitv \
+						             --elaborate_only --impl rtl 16 1 1
+
+gen: $(lib).v
 
 #--------------------------------------------------------------------
 # Run Verilator
