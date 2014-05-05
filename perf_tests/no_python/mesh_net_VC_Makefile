@@ -57,7 +57,7 @@ verilate: $(libdir)
 #--------------------------------------------------------------------
 
 out = mesh_rtl
-$(out) : $(libdir)
+$(out) : $(libdir) $(run_harness)
 	$(CC) $(LIB) $(run_harness) $(SRC) -o $(out)
 
 build: $(out)
