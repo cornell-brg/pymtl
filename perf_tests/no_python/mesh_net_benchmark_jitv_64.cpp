@@ -26,7 +26,7 @@ void doSim( int nrouters, int inject_rate, int sim_cycles ) {
   int packets_recv = 0;
 
   // Message generator and source queues
-  std::vector< std::queue<int> > src(nrouters, std::queue<int>());
+  std::vector< std::queue<long> > src(nrouters, std::queue<long>());
   QData * in_msg[] = {
     &top->in___024000_msg,
     &top->in___024001_msg,
@@ -455,9 +455,8 @@ void doSim( int nrouters, int inject_rate, int sim_cycles ) {
       if ( (rand() % 100) < inject_rate ) {
 
         // Create uniform random traffic
-        int dest = rand() % nrouters;
+        long dest = rand() % nrouters;
         long msg  = dest << 27;
-        printf("%9x\n", msg );
         src[i].push( msg );
         packets_gen += 1;
       }
