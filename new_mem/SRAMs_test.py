@@ -1,6 +1,6 @@
-#=========================================================================
-# SRAMs Unit Tests
-#=========================================================================
+#=======================================================================
+# SRAMs_test.py
+#=======================================================================
 # Unit Tests for SRAM collections
 
 from   new_pymtl import *
@@ -11,11 +11,10 @@ from   SRAMs import SRAMBytesComb_rst_1rw
 from   SRAMs import SRAMBitsSync_rst_1rw
 from   SRAMs import SRAMBytesSync_rst_1rw
 
-#-------------------------------------------------------------------------
+#-----------------------------------------------------------------------
 # SRAMBitsComb_rst_1rw
-#-------------------------------------------------------------------------
-
-def test_SRAMBitsComb_rst_1rw( dump_vcd ):
+#-----------------------------------------------------------------------
+def test_SRAMBitsComb_rst_1rw( dump_vcd, test_verilog ):
 
   # Test vectors
 
@@ -42,6 +41,8 @@ def test_SRAMBitsComb_rst_1rw( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = SRAMBitsComb_rst_1rw( 16, 26, reset_value = 0xa0a0a0 )
+  if test_verilog:
+    model = get_verilated( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -62,11 +63,10 @@ def test_SRAMBitsComb_rst_1rw( dump_vcd ):
     sim.dump_vcd( "SRAMBitsComb_rst_1rw.vcd" )
   sim.run_test()
 
-#-------------------------------------------------------------------------
+#-----------------------------------------------------------------------
 # SRAMBytesComb_rst_1rw
-#-------------------------------------------------------------------------
-
-def test_SRAMBytesComb_rst_1rw( dump_vcd ):
+#-----------------------------------------------------------------------
+def test_SRAMBytesComb_rst_1rw( dump_vcd, test_verilog ):
 
   # Test vectors
 
@@ -93,6 +93,8 @@ def test_SRAMBytesComb_rst_1rw( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = SRAMBytesComb_rst_1rw( 16, 4, reset_value = 0xa0a0a0a0 )
+  if test_verilog:
+    model = get_verilated( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -114,11 +116,10 @@ def test_SRAMBytesComb_rst_1rw( dump_vcd ):
     sim.dump_vcd( "SRAMBytesComb_rst_1rw.vcd" )
   sim.run_test()
 
-#-------------------------------------------------------------------------
+#-----------------------------------------------------------------------
 # SRAMBitsSync_rst_1rw
-#-------------------------------------------------------------------------
-
-def test_SRAMBitsSync_rst_1rw( dump_vcd ):
+#-----------------------------------------------------------------------
+def test_SRAMBitsSync_rst_1rw( dump_vcd, test_verilog ):
 
   # Test vectors
 
@@ -154,6 +155,8 @@ def test_SRAMBitsSync_rst_1rw( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = SRAMBitsSync_rst_1rw( 16, 26, reset_value = 0xa0a0a0 )
+  if test_verilog:
+    model = get_verilated( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -174,11 +177,10 @@ def test_SRAMBitsSync_rst_1rw( dump_vcd ):
     sim.dump_vcd( "SRAMBitsSync_rst_1rw.vcd" )
   sim.run_test()
 
-#-------------------------------------------------------------------------
+#-----------------------------------------------------------------------
 # SRAMBytesSync_rst_1rw
-#-------------------------------------------------------------------------
-
-def test_SRAMBytesSync_rst_1rw( dump_vcd ):
+#-----------------------------------------------------------------------
+def test_SRAMBytesSync_rst_1rw( dump_vcd, test_verilog ):
 
   # Test vectors
 
@@ -214,6 +216,8 @@ def test_SRAMBytesSync_rst_1rw( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = SRAMBytesSync_rst_1rw( 16, 4, reset_value = 0xa0a0a0a0 )
+  if test_verilog:
+    model = get_verilated( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
