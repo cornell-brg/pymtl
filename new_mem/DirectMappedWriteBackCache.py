@@ -72,24 +72,6 @@ class DirectMappedWriteBackCacheCtrl (Model):
     s.cachereq_off    = InPort ( 4 )
     s.tag_match       = InPort ( 1 )
 
-  # Control Output Table Helper Function
-
-  def c( s, cachereq_rdy, cachereq_en, cacheresp_val, memreq_val,
-         memreq_type, memresp_rdy, valid_wen, dirty_wen ):
-
-    cs = Bits( 8 )
-
-    cs[ 0 ] = cachereq_rdy
-    cs[ 1 ] = cachereq_en
-    cs[ 2 ] = cacheresp_val
-    cs[ 3 ] = memreq_val
-    cs[ 4 ] = memreq_type
-    cs[ 5 ] = memresp_rdy
-    cs[ 6 ] = valid_wen
-    cs[ 7 ] = dirty_wen
-
-    return cs
-
   def elaborate_logic( s ):
 
     #---------------------------------------------------------------------
@@ -128,6 +110,8 @@ class DirectMappedWriteBackCacheCtrl (Model):
     s.state = new_pmlib.regs.RegRst( s.ST_NBITS,
                                     reset_value = s.ST_IDLE )
 
+    s.match = Wire(1)
+
     #-----------------------------------------------------------------------
     # State transitions
     #-----------------------------------------------------------------------
@@ -135,66 +119,66 @@ class DirectMappedWriteBackCacheCtrl (Model):
     @s.combinational
     def state_transitions():
 
-      current_state = s.state.out.value
-      next_state    = s.state.out.value
+      current_state = s.state.out
+      next_state    = s.state.out
 
       # Transitions out of IDLE
 
-      if ( s.state.out.value == s.ST_IDLE ):
-        if ( s.cachereq_val.value ):
+      if s.state.out == s.ST_IDLE:
+        if s.cachereq_val:
           next_state = s.ST_TAG_CHECK
 
       # Transitions out of TAG CHECK
 
-      match = s.valid_bits.rdata.value & s.tag_match.value
-      dirty = s.dirty_bits.rdata.value
+      s.match = s.valid_bits.rdata & s.tag_match
+      dirty   = s.dirty_bits.rdata
 
-      if ( s.state.out.value == s.ST_TAG_CHECK ):
-        if   match:
+      if s.state.out == s.ST_TAG_CHECK:
+        if   s.match:
           next_state = s.ST_DATA_ACCESS
-        elif (  ~dirty & ~match ):
+        elif ~dirty & ~s.match:
           next_state = s.ST_REFILL_REQ
-        elif (  dirty  & ~match ):
+        elif  dirty & ~s.match:
           next_state = s.ST_EVICT_REQ
 
       # Transitions out of DATA ACCESS
 
-      if ( s.state.out.value == s.ST_DATA_ACCESS ):
+      if s.state.out == s.ST_DATA_ACCESS:
         next_state = s.ST_WAIT
 
       # Transitions out of WAIT
 
-      if ( s.state.out.value == s.ST_WAIT ):
-        if ( s.cacheresp_rdy.value ):
+      if s.state.out == s.ST_WAIT:
+        if s.cacheresp_rdy:
           next_state = s.ST_IDLE
 
       # Transitions out of REFILL REQUEST
 
-      if ( s.state.out.value == s.ST_REFILL_REQ ):
-        if ( s.memreq_rdy.value ):
+      if s.state.out == s.ST_REFILL_REQ:
+        if s.memreq_rdy:
           next_state = s.ST_REFILL_WAIT
 
       # Transitions out of REFILL WAIT
 
-      if ( s.state.out.value == s.ST_REFILL_WAIT ):
-        if ( s.memresp_val.value ):
+      if s.state.out == s.ST_REFILL_WAIT:
+        if s.memresp_val:
           next_state = s.ST_REFILL_DO
 
       # Transitions out of REFILL DO
 
-      if ( s.state.out.value == s.ST_REFILL_DO ):
+      if s.state.out == s.ST_REFILL_DO:
         next_state = s.ST_DATA_ACCESS
 
       # Transitions out of EVICT REQUEST
 
-      if ( s.state.out.value == s.ST_EVICT_REQ ):
-        if ( s.memreq_rdy.value ):
+      if s.state.out == s.ST_EVICT_REQ:
+        if s.memreq_rdy:
           next_state = s.ST_EVICT_WAIT
 
       # Transitions out of EVICT WAIT
 
-      if ( s.state.out.value == s.ST_EVICT_WAIT ):
-        if ( s.memresp_val.value ):
+      if s.state.out == s.ST_EVICT_WAIT:
+        if s.memresp_val:
           next_state = s.ST_REFILL_REQ
 
       s.state.in_.value = next_state
@@ -205,11 +189,14 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
     # State Ouputs
 
+    s.is_match           = Wire( 1 )
+    s.cachereq_off_shift = Wire( 5 )
+
     @s.combinational
     def state_outputs():
 
-      st = s.state.out.value # Helper Signal
-      #c  = s.c               # Helper Function
+      st = s.state.out # Helper Signal
+      #c  = s.c        # Helper Function
 
       # Short Names for Signals
 
@@ -225,52 +212,50 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
       # Local Constants
 
-      n = 0
-      y = 1
+      n = Bits(1,0)
+      y = Bits(1,1)
 
-      r = 0
-      w = 1
+      r = Bits(1,0)
+      w = Bits(1,1)
 
       # Write request enable helper signal
 
-      w_h = s.cachereq_type.value
+      w_h = s.cachereq_type
 
-      #                   creq creq cresp mreq mreq mresp valid dirty
-      #                   val  en   val   val  type rdy   wen   wen
-      if   st == I :cs=s.c( y,   y,   n,    n,   n,   n,    n,    n    )
-      elif st == TC:cs=s.c( n,   n,   n,    n,   n,   n,    n,    n    )
-      elif st == DA:cs=s.c( n,   n,   n,    n,   n,   n,    n,    w_h  )
-      elif st == W :cs=s.c( n,   n,   y,    n,   n,   n,    n,    n    )
-      elif st == RR:cs=s.c( n,   n,   n,    y,   r,   n,    n,    n    )
-      elif st == RW:cs=s.c( n,   n,   n,    n,   n,   y,    n,    n    )
-      elif st == RD:cs=s.c( n,   n,   n,    n,   n,   n,    y,    y    )
-      elif st == ER:cs=s.c( n,   n,   n,    y,   w,   n,    n,    n    )
-      elif st == EW:cs=s.c( n,   n,   n,    n,   n,   y,    n,    n    )
+      #                        creq creq cresp mreq mreq mresp valid dirty
+      #                        val  en   val   val  type rdy   wen   wen
+      if   st == I :cs=concat( y,   y,   n,    n,   n,   n,    n,    n   )
+      elif st == TC:cs=concat( n,   n,   n,    n,   n,   n,    n,    n   )
+      elif st == DA:cs=concat( n,   n,   n,    n,   n,   n,    n,    w_h )
+      elif st == W :cs=concat( n,   n,   y,    n,   n,   n,    n,    n   )
+      elif st == RR:cs=concat( n,   n,   n,    y,   r,   n,    n,    n   )
+      elif st == RW:cs=concat( n,   n,   n,    n,   n,   y,    n,    n   )
+      elif st == RD:cs=concat( n,   n,   n,    n,   n,   n,    y,    y   )
+      elif st == ER:cs=concat( n,   n,   n,    y,   w,   n,    n,    n   )
+      elif st == EW:cs=concat( n,   n,   n,    n,   n,   y,    n,    n   )
 
       # Moore Output Signals
 
-      s.cachereq_rdy.value   = cs[ 0 ]
-      s.cachereq_en.value    = cs[ 1 ]
-      s.cacheresp_val.value  = cs[ 2 ]
-      s.memreq_val.value     = cs[ 3 ]
-      s.memreq_type.value    = cs[ 4 ]
-      s.memresp_rdy.value    = cs[ 5 ]
-      s.valid_bits.wen.value = cs[ 6 ]
-      s.dirty_bits.wen.value = cs[ 7 ]
+      s.cachereq_rdy.value   = cs[ 7 ]
+      s.cachereq_en.value    = cs[ 6 ]
+      s.cacheresp_val.value  = cs[ 5 ]
+      s.memreq_val.value     = cs[ 4 ]
+      s.memreq_type.value    = cs[ 3 ]
+      s.memresp_rdy.value    = cs[ 2 ]
+      s.valid_bits.wen.value = cs[ 1 ]
+      s.dirty_bits.wen.value = cs[ 0 ]
 
       # Mealy Output Signals
 
-      match = s.valid_bits.rdata.value & s.tag_match.value
+      s.is_match = s.valid_bits.rdata & s.tag_match
 
-      if ( s.state.out.value == s.ST_REFILL_DO ):
+      if   ( s.state.out == s.ST_REFILL_DO ):
         s.tag_array_wen.value  = 0
         s.data_array_wen.value = w_h
-      elif (  ( s.state.out.value == s.ST_TAG_CHECK )
-            & match ):
+      elif ( s.state.out == s.ST_TAG_CHECK ) & s.is_match:
         s.tag_array_wen.value  = 0
         s.data_array_wen.value = w_h
-      elif (  ( s.state.out.value == s.ST_REFILL_WAIT )
-            & s.memresp_val.value ):
+      elif ( s.state.out == s.ST_REFILL_WAIT ) & s.memresp_val:
         s.tag_array_wen.value  = y
         s.data_array_wen.value = y
       else:
@@ -279,34 +264,33 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
       # valid wdata calculations
 
-      s.valid_bits.wdata.value =  \
-        ( s.state.out.value == s.ST_REFILL_DO )
+      s.valid_bits.wdata.value = ( s.state.out == s.ST_REFILL_DO )
 
       # dirty wdata calculations
 
-      if   s.state.out.value == s.ST_DATA_ACCESS:
-        s.dirty_bits.wdata.value = s.cachereq_type.value
-      elif s.state.out.value == s.ST_REFILL_DO:
+      if   s.state.out == s.ST_DATA_ACCESS:
+        s.dirty_bits.wdata.value = s.cachereq_type
+      elif s.state.out == s.ST_REFILL_DO:
         s.dirty_bits.wdata.value = 0
 
       # is_refill calculation
 
-      s.is_refill.value = ( s.state.out.value == s.ST_REFILL_WAIT )
+      s.is_refill.value = ( s.state.out == s.ST_REFILL_WAIT )
 
       # is_search calculation
 
-      s.is_search.value = ( s.state.out.value == s.ST_IDLE )
+      s.is_search.value = ( s.state.out == s.ST_IDLE )
 
       # data array wben, rd_shamt, wr_shamt calculations
 
-      if s.state.out.value == s.ST_REFILL_WAIT:
+      if s.state.out == s.ST_REFILL_WAIT:
         s.data_array_wben.value = 0xffff
 
-      elif s.cachereq_len.value == 0:
+      elif s.cachereq_len == 0:
 
         # for word operations
 
-        s.data_array_wben.value = ( 0b1111 << s.cachereq_off.value.uint() )
+        s.data_array_wben.value = Bits(16,0b1111) << s.cachereq_off
         s.rd_shamt.value        = 0
         s.wr_shamt.value        = 0
 
@@ -314,17 +298,15 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
         # for subword operations
 
-        s.data_array_wben.value = \
-          ( ( ( 1 << s.cachereq_len.value.uint() ) - 1 )
-            << s.cachereq_off.value.uint() )
-        s.rd_shamt.value        = \
-          s.cachereq_off[0:2].value.uint() << 3
-        s.wr_shamt.value        = \
-          s.cachereq_off[0:2].value.uint() << 3
+        s.data_array_wben.value = (((Bits(16,1) << s.cachereq_len) - 1)
+                                   << s.cachereq_off )
+        s.rd_shamt.value        = concat( s.cachereq_off[0:2], Bits(3,0) )
+        s.wr_shamt.value        = concat( s.cachereq_off[0:2], Bits(3,0) )
+        s.wr_shamt.value        = concat( s.cachereq_off[0:2], Bits(3,0) )
 
       # word_offset
 
-      s.word_offset.value = s.cachereq_off[2:4].value
+      s.word_offset.value = s.cachereq_off[2:4]
 
 #--- gen-harness : end cut ---------------------------------------------
 
@@ -344,16 +326,17 @@ class AddrGen (Model):
     s.tag        = InPort  ( tag_nbits )
     s.idx        = InPort  ( idx_nbits )
     s.addr       = OutPort ( addr_nbits )
- 
+
+    s.idx_start = s.addr_nbits - s.tag_nbits - s.idx_nbits
+    s.tag_start = s.addr_nbits - s.tag_nbits
+
   def elaborate_logic( s ):
     @s.combinational
     def comb():
 
-      s.addr[0:(s.addr_nbits - s.tag_nbits - s.idx_nbits)].value = 0
-      s.addr[(s.addr_nbits - s.tag_nbits - s.idx_nbits ):(s.addr_nbits - s.tag_nbits)].value = \
-        s.idx.value
-      s.addr[(s.addr_nbits - s.tag_nbits):s.addr_nbits].value = \
-        s.tag.value
+      s.addr[          0:s. idx_start].value = 0
+      s.addr[s.idx_start:s. tag_start].value = s.idx
+      s.addr[s.tag_start:s.addr_nbits].value = s.tag
 
 class Replicate (Model):
 
@@ -369,7 +352,7 @@ class Replicate (Model):
     @s.combinational
     def comb():
       for i in xrange( s.out_nbits/s.in_nbits ):
-        s.out[ i*s.in_nbits : i*s.in_nbits + s.in_nbits ].value = s.in_.value
+        s.out[ i*s.in_nbits : i*s.in_nbits + s.in_nbits ].value = s.in_
 #--- gen-harness : end cut ---------------------------------------------
 
 # DirectMappedWriteBackCacheDpath
@@ -780,39 +763,30 @@ class DirectMappedWriteBackCache (Model):
 
     cachereq_str = \
       new_pmlib.valrdy.valrdy_to_str( s.cachereq_trace.line_trace(),
-        s.cachereq.val.value, s.cachereq.rdy.value )
+        s.cachereq.val, s.cachereq.rdy )
 
     cacheresp_str = \
       new_pmlib.valrdy.valrdy_to_str( s.cacheresp_trace.line_trace(),
-        s.cacheresp.val.value, s.cacheresp.rdy.value )
+        s.cacheresp.val, s.cacheresp.rdy )
 
     memreq_str = \
       new_pmlib.valrdy.valrdy_to_str( s.memreq_trace.line_trace(),
-        s.memreq.val.value, s.memreq.rdy.value )
+        s.memreq.val, s.memreq.rdy )
 
     memresp_str = \
       new_pmlib.valrdy.valrdy_to_str( s.memresp_trace.line_trace(),
-        s.memresp.val.value, s.memresp.rdy.value )
+        s.memresp.val, s.memresp.rdy )
 
     state_str = "? "
-    if s.ctrl.state.out.value == s.ctrl.ST_IDLE:
-      state_str = "I "
-    if s.ctrl.state.out.value == s.ctrl.ST_TAG_CHECK:
-      state_str = "TC"
-    if s.ctrl.state.out.value == s.ctrl.ST_DATA_ACCESS:
-      state_str = "DA"
-    if s.ctrl.state.out.value == s.ctrl.ST_WAIT:
-      state_str = "W "
-    if s.ctrl.state.out.value == s.ctrl.ST_REFILL_REQ:
-      state_str = "RR"
-    if s.ctrl.state.out.value == s.ctrl.ST_REFILL_WAIT:
-      state_str = "RW"
-    if s.ctrl.state.out.value == s.ctrl.ST_REFILL_DO:
-      state_str = "RD"
-    if s.ctrl.state.out.value == s.ctrl.ST_EVICT_REQ:
-      state_str = "ER"
-    if s.ctrl.state.out.value == s.ctrl.ST_EVICT_WAIT:
-      state_str = "EW"
+    if s.ctrl.state.out == s.ctrl.ST_IDLE:        state_str = "I "
+    if s.ctrl.state.out == s.ctrl.ST_TAG_CHECK:   state_str = "TC"
+    if s.ctrl.state.out == s.ctrl.ST_DATA_ACCESS: state_str = "DA"
+    if s.ctrl.state.out == s.ctrl.ST_WAIT:        state_str = "W "
+    if s.ctrl.state.out == s.ctrl.ST_REFILL_REQ:  state_str = "RR"
+    if s.ctrl.state.out == s.ctrl.ST_REFILL_WAIT: state_str = "RW"
+    if s.ctrl.state.out == s.ctrl.ST_REFILL_DO:   state_str = "RD"
+    if s.ctrl.state.out == s.ctrl.ST_EVICT_REQ:   state_str = "ER"
+    if s.ctrl.state.out == s.ctrl.ST_EVICT_WAIT:  state_str = "EW"
 
     return "{}({}){}|{}|{}" \
         .format( cachereq_str, state_str, cacheresp_str,

@@ -19,7 +19,7 @@ from DirectMappedWriteBackCache import DirectMappedWriteBackCache
 class TestHarness (Model):
 
   def __init__( s, src_msgs, sink_msgs, src_delay, sink_delay, mem_delay,
-                mem_nbytes, addr_nbits, data_nbits, line_nbits ):
+                mem_nbytes, addr_nbits, data_nbits, line_nbits, test_verilog ):
 
     creq_params  = mem_msgs.MemReqParams ( addr_nbits, data_nbits )
     cresp_params = mem_msgs.MemRespParams( data_nbits )
@@ -34,6 +34,9 @@ class TestHarness (Model):
                                              data_nbits, line_nbits )
     s.mem   = TestMemory( mreq_params, mresp_params, 1, mem_delay )
     s.sink  = TestCacheResp32Sink(  cresp_params, sink_msgs, sink_delay )
+
+    if test_verilog:
+      s.cache = get_verilated( s.cache )
 
   def elaborate_logic( s ):
 
@@ -56,7 +59,7 @@ class TestHarness (Model):
 # DirectMappedWriteBackCache Unit Test
 #-------------------------------------------------------------------------
 
-def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
+def run_DirectMappedWriteBackCache_test( dump_vcd, test_verilog, vcd_file_name,
                                          src_delay, sink_delay, mem_delay ):
 
   # Parameters
@@ -96,9 +99,9 @@ def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
     # Throw Away tests
     #-----------------------------------------------------------------------
 
-    mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeec ),
-    mk_req( wr,   0x000fff00, 0,  0xaaaa0000 ), mk_resp( wr,   0,   0x00000000 ),
-    mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xaaaa0000 ),
+    #mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xdeadbeec ),
+    #mk_req( wr,   0x000fff00, 0,  0xaaaa0000 ), mk_resp( wr,   0,   0x00000000 ),
+    #mk_req( rd,   0x000fff00, 0,  0x00000000 ), mk_resp( rd,   0,   0xaaaa0000 ),
 
     # Simple Test, write word and read word back
 
@@ -171,7 +174,7 @@ def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
 
   model = TestHarness( src_msgs, sink_msgs, src_delay, sink_delay,
                        mem_delay, mem_nbytes, addr_nbits, data_nbits,
-                       line_nbits )
+                       line_nbits, test_verilog )
   model.elaborate()
 
   # Create a simulator using the simulation tool
@@ -194,14 +197,14 @@ def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
   # Intialize cache line 0
   # You can initialize more locations here
 
-  model.cache.ctrl.valid_bits.mem[ 0 ].value = 1
-  model.cache.ctrl.dirty_bits.mem[ 0 ].value = 0
+  #model.cache.ctrl.valid_bits.mem[ 0 ].value = 1
+  #model.cache.ctrl.dirty_bits.mem[ 0 ].value = 0
 
-  model.cache.dpath.tag_array.SRAM.mem[ 0 ].value = \
-    0x000fff
+  #model.cache.dpath.tag_array.SRAM.mem[ 0 ].value = \
+  #  0x000fff
 
-  model.cache.dpath.data_array.SRAM.mem[ 0 ].value = \
-    0xdeadbeefdeadbeeedeadbeeddeadbeec
+  #model.cache.dpath.data_array.SRAM.mem[ 0 ].value = \
+  #  0xdeadbeefdeadbeeedeadbeeddeadbeec
 
   # Begin Simulation
 
@@ -219,32 +222,32 @@ def run_DirectMappedWriteBackCache_test( dump_vcd, vcd_file_name,
 # DirectMappedWriteBackCache src_delay = 0, sink_delay = 0, mem_delay = 0
 #-------------------------------------------------------------------------
 
-def test_cache_delay_0x0_0( dump_vcd ):
-  run_DirectMappedWriteBackCache_test( dump_vcd,
+def test_cache_delay_0x0_0( dump_vcd, test_verilog ):
+  run_DirectMappedWriteBackCache_test( dump_vcd, test_verilog,
     "DirectMappedWriteBackCache_test_delay_0x0_0.vcd", 0, 0, 0 )
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCache src_delay = 4, sink_delay = 0, mem_delay = 10
 #-------------------------------------------------------------------------
 
-def test_cache_delay_4x0_10( dump_vcd ):
-  run_DirectMappedWriteBackCache_test( dump_vcd,
+def test_cache_delay_4x0_10( dump_vcd, test_verilog ):
+  run_DirectMappedWriteBackCache_test( dump_vcd, test_verilog,
     "DirectMappedWriteBackCache_test_delay_4x0_10.vcd", 4, 0, 10 )
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCache src_delay = 0, sink_delay = 6, mem_delay = 10
 #-------------------------------------------------------------------------
 
-def test_cache_delay_0x6_10( dump_vcd ):
-  run_DirectMappedWriteBackCache_test( dump_vcd,
+def test_cache_delay_0x6_10( dump_vcd, test_verilog ):
+  run_DirectMappedWriteBackCache_test( dump_vcd, test_verilog,
     "DirectMappedWriteBackCache_test_delay_0x6_10.vcd", 0, 6, 10 )
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCache src_delay = 8, sink_delay = 6, mem_delay = 12
 #-------------------------------------------------------------------------
 
-def test_cache_delay_8x6_12( dump_vcd ):
-  run_DirectMappedWriteBackCache_test( dump_vcd,
+def test_cache_delay_8x6_12( dump_vcd, test_verilog ):
+  run_DirectMappedWriteBackCache_test( dump_vcd, test_verilog,
     "DirectMappedWriteBackCache_test_delay_8x6_12.vcd", 8, 6, 12 )
 
 
