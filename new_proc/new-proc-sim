@@ -7,11 +7,11 @@
 #  -v --verbose        Verbose mode
 #
 #  --impl <impl>        Choose model implementation (default stall)
-#                        stall  : 5-stage PARCv2 Stalling Processor 
+#                        stall  : 5-stage PARCv2 Stalling Processor
 #                        bypass : 5-stage PARCv2 Bypassing Processor
 #
-#  --bmark <bmark-name> Choose benchmark to run 
-#                        vvadd    : vector-vector addition 
+#  --bmark <bmark-name> Choose benchmark to run
+#                        vvadd    : vector-vector addition
 #                        bsearch  : binary search
 #                        cmult    : complex multiplication
 #                        mfilter  : masked filter
@@ -21,6 +21,8 @@
 #
 #  --stats             Dump stats standard out
 #  --stats <fname>     Dump stats to given file name <fname>
+#
+#  --test-verilog      Use verilog translated version of processor
 #
 # The processor simulator. Provide the benchmark name to run the selected
 # benchmark by choosing the processor implementation. Use --stats to
@@ -69,13 +71,15 @@ def parse_cmdline():
   p.add_argument( "--impl", default="stall",
     choices=["stall","bypass"] )
 
-  p.add_argument( "--bmark", 
+  p.add_argument( "--bmark",
     choices=["vvadd","bsearch","cmult","mfilter"] )
 
   p.add_argument( "--dump-vcd", nargs='?',
                   default=False, const="dump.vcd" )
 
   p.add_argument( "--stats",    nargs='?', default=False, const="-" )
+
+  p.add_argument( "--test-verilog", action="store_true" )
 
   opts = p.parse_args()
   if opts.help: p.error()
@@ -85,9 +89,9 @@ def parse_cmdline():
 # Simulation harness
 #-------------------------------------------------------------------------
 
-class SimHarness (Model):
+class SimHarness( Model ):
 
-  def __init__( s, ModelType, input_params ):
+  def __init__( s, ModelType, input_params, test_verilog ):
 
     # input_list parameters
 
@@ -106,6 +110,9 @@ class SimHarness (Model):
 
     s.proc_mgr = TestProcManager( s.mem, sparse_mem_img )
 
+    if test_verilog:
+      s.proc = get_verilated( s.proc )
+
   def elaborate_logic( s ):
 
     # Connect Manager Signals
@@ -122,7 +129,7 @@ class SimHarness (Model):
     # Data Memory Request/Response Signals
 
     s.connect( s.proc.dmemreq  , s.mem.reqs[1]   )
-   
+
     s.connect( s.proc.dmemresp  , s.mem.resps[1] )
 
   def done( s ):
@@ -133,7 +140,7 @@ class SimHarness (Model):
            s.mem.line_trace()
 
 #-------------------------------------------------------------------------
-# Benchmarks 
+# Benchmarks
 #-------------------------------------------------------------------------------
 
 vmh_dir = '../ubmark/build/vmh/'
@@ -146,7 +153,7 @@ def ubmark_vvadd():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( vmh_filename = bmark_file )
-  
+
   return [ mem_delay, sparse_mem_img ]
 
 # ubmark bsearch
@@ -157,7 +164,7 @@ def ubmark_bsearch():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( vmh_filename = bmark_file )
-  
+
   return [ mem_delay, sparse_mem_img ]
 
 # ubmark cmult
@@ -168,7 +175,7 @@ def ubmark_cmult():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( vmh_filename = bmark_file )
-  
+
   return [ mem_delay, sparse_mem_img ]
 
 # ubmark mfilter
@@ -179,7 +186,7 @@ def ubmark_mfilter():
 
   mem_delay       = 0
   sparse_mem_img  = SparseMemoryImage( vmh_filename = bmark_file )
-  
+
   return [ mem_delay, sparse_mem_img ]
 
 #-------------------------------------------------------------------------
@@ -197,7 +204,7 @@ def main():
   }
 
   # Determine which bmark to run
- 
+
   bmarks_dict = {
     'vvadd'   : ubmark_vvadd(),
     'bsearch' : ubmark_bsearch(),
@@ -207,7 +214,8 @@ def main():
 
   # Instantiate and elaborate the model
 
-  model = SimHarness( impl_dict[ opts.impl ], bmarks_dict[ opts.bmark ] )
+  model = SimHarness( impl_dict[ opts.impl ], bmarks_dict[ opts.bmark ],
+                      opts.test_verilog )
   model.elaborate()
 
   # Create a simulator using the simulation tool
