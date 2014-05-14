@@ -37,20 +37,14 @@ class SnoopUnit (Model):
     @s.combinational
     def state_transitions():
 
-      in_go = s.in_.rdy and s.in_.val
+      in_go   = s.in_.rdy and s.in_.val
+      do_wait = s.drop    and not in_go
 
       if s.snoop_state.out.value == SNOOP:
+        if do_wait: s.snoop_state.in_.value = WAIT
+        else:       s.snoop_state.in_.value = SNOOP
 
-        do_snoop =  (~s.drop and ~in_go ) \
-                 or (~s.drop and  in_go ) \
-                 or (~s.drop and  in_go )
-
-        do_wait  =  ( s.drop and ~in_go )
-
-        if   do_snoop: s.snoop_state.in_.value = SNOOP
-        elif do_wait:  s.snoop_state.in_.value = WAIT
-
-      if s.snoop_state.out == WAIT:
+      elif s.snoop_state.out == WAIT:
         if in_go: s.snoop_state.in_.value = SNOOP
         else:     s.snoop_state.in_.value = WAIT
 
@@ -63,6 +57,7 @@ class SnoopUnit (Model):
       if   s.snoop_state.out == SNOOP:
         s.out.val.value = s.in_.val and not s.drop
         s.in_.rdy.value = s.out.rdy
+
       elif s.snoop_state.out == WAIT:
         s.out.val.value = 0
         s.in_.rdy.value = 1
