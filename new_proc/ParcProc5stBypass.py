@@ -49,8 +49,13 @@ class ParcProc5stBypass( Model ):
     s.dmemreq = OutValRdyBundle( mreq.nbits )
 
     # Data Memory Response Port
- 
+
     s.dmemresp = InValRdyBundle( mresp.nbits )
+
+    # Coprocessor Interface
+
+    s.to_cp2   = OutValRdyBundle( 5+32 )
+    s.from_cp2 = InPort( 1 )
 
   #-----------------------------------------------------------------------
   # Connectivity and Logic
@@ -75,6 +80,10 @@ class ParcProc5stBypass( Model ):
     s.connect( s.ctrl.dmemresp_val, s.dmemresp.val )
     s.connect( s.ctrl.dmemresp_rdy, s.dmemresp.rdy )
 
+    s.connect( s.ctrl.to_cp2_val,   s.to_cp2.val   )
+    s.connect( s.ctrl.to_cp2_rdy,   s.to_cp2.rdy   )
+    s.connect( s.ctrl.from_cp2,     s.from_cp2     )
+
     # Connect dpath
 
     s.connect( s.dpath.status,       s.status       )
@@ -85,6 +94,8 @@ class ParcProc5stBypass( Model ):
     s.connect( s.dpath.imemresp_msg, s.imemresp.msg )
     s.connect( s.dpath.dmemreq_msg,  s.dmemreq.msg  )
     s.connect( s.dpath.dmemresp_msg, s.dmemresp.msg )
+
+    s.connect( s.dpath.to_cp2_msg,   s.to_cp2.msg   )
 
     # Connect control signals (ctrl -> dpath)
 
@@ -126,6 +137,7 @@ class ParcProc5stBypass( Model ):
     s.connect( s.ctrl.br_cond_neg_X,        s.dpath.br_cond_neg_X       )
     s.connect( s.ctrl.muldivresp_val_X,     s.dpath.muldivresp_val_X    )
     s.connect( s.ctrl.stats_en,             s.dpath.stats_en            )
+    s.connect( s.ctrl.cp2_go_D,             s.dpath.cp2_go_D            )
 
   #-----------------------------------------------------------------------
   # Line tracing

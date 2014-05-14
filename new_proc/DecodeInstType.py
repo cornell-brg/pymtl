@@ -40,6 +40,9 @@ class DecodeInstType( Model ):
         if   s.in_[ isa.RS ]  == 0b00100:  s.out.value = isa.MTC0
         elif s.in_[ isa.RS ]  == 0b00000:  s.out.value = isa.MFC0
         else: raise DecodeException("Unknown opcode encountered!")
+      elif   s.in_[ isa.OP ]  == 0b010010:
+        if   s.in_[ isa.RS ]  == 0b00100:  s.out.value = isa.MTC2
+        else: raise DecodeException("Unknown opcode encountered!")
       elif   s.in_[ isa.OP ]     == 0b000000:
         if   s.in_[ isa.FUNC ] == 0b100001: s.out.value = isa.ADDU
         elif s.in_[ isa.FUNC ] == 0b001000: s.out.value = isa.JR

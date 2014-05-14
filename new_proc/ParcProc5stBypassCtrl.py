@@ -21,25 +21,26 @@ CS_WIDTH = 46            # TODO: this should really be 45!
 
 # Control Signal Bus Definition
 
-RS_EN        = slice( 44, 45 )  # 1
-RS_RADDR     = slice( 39, 44 )  # 5
-RT_EN        = slice( 38, 39 )  # 1
-RT_RADDR     = slice( 33, 38 )  # 5
-RF_WEN       = slice( 32, 33 )  # 1
-RF_WADDR     = slice( 27, 32 )  # 5
-OP0_MUX_SEL  = slice( 25, 27 )  # 2
-OP1_MUX_SEL  = slice( 23, 25 )  # 2
-ALU_FN       = slice( 19, 23 )  # 4
-MD_EN        = slice( 18, 19 )  # 1
-MD_FN        = slice( 15, 18 )  # 3
-EX_MUX_SEL   = slice( 14, 15 )  # 1
-MEM_REQ_EN   = slice( 13, 14 )  # 1
-MEM_REQ_TYPE = slice( 12, 13 )  # 1
-MEM_REQ_LEN  = slice( 10, 12 )  # 2
-MEM_RESP_SEL = slice(  7, 10 )  # 3
-WB_MUX_SEL   = slice(  6,  7 )  # 1
-CPR_WEN      = slice(  5,  6 )  # 1
-CPR_WADDR    = slice(  0,  5 )  # 5
+RS_EN        = slice( 45, 46 )  # 1
+RS_RADDR     = slice( 40, 45 )  # 5
+RT_EN        = slice( 39, 40 )  # 1
+RT_RADDR     = slice( 34, 39 )  # 5
+RF_WEN       = slice( 33, 34 )  # 1
+RF_WADDR     = slice( 28, 33 )  # 5
+OP0_MUX_SEL  = slice( 26, 28 )  # 2
+OP1_MUX_SEL  = slice( 24, 26 )  # 2
+ALU_FN       = slice( 20, 24 )  # 4
+MD_EN        = slice( 19, 20 )  # 1
+MD_FN        = slice( 16, 19 )  # 3
+EX_MUX_SEL   = slice( 15, 16 )  # 1
+MEM_REQ_EN   = slice( 14, 15 )  # 1
+MEM_REQ_TYPE = slice( 13, 14 )  # 1
+MEM_REQ_LEN  = slice( 11, 13 )  # 2
+MEM_RESP_SEL = slice(  8, 11 )  # 3
+WB_MUX_SEL   = slice(  7,  8 )  # 1
+CPR_WEN      = slice(  6,  7 )  # 1
+CPR_WADDR    = slice(  1,  6 )  # 5
+CP2_WEN      = slice(  0,  1 )  # 1
 
 # Control Signal Value Encoding
 
@@ -99,6 +100,10 @@ class ParcProc5stBypassCtrl( Model ):
     s.dmemresp_rdy         = OutPort ( 1  )
     s.num_insts            = OutPort ( 32 )
 
+    s.to_cp2_val           = OutPort ( 1  )
+    s.to_cp2_rdy           = InPort  ( 1  )
+    s.from_cp2             = InPort  ( 1  )
+
     #-------------------------------------------------------------------
     # Control Signals (ctrl -> dpath)
     #-------------------------------------------------------------------
@@ -148,6 +153,7 @@ class ParcProc5stBypassCtrl( Model ):
     s.br_cond_neg_X        = InPort ( 1  )
     s.muldivresp_val_X     = InPort ( 1  )
     s.stats_en             = InPort ( 1  )
+    s.cp2_go_D             = InPort ( 1  )
 
   #---------------------------------------------------------------------
   # elaborate_logic
@@ -392,6 +398,10 @@ class ParcProc5stBypassCtrl( Model ):
     @s.combinational
     def comb_D():
 
+      # coprocessor 2
+
+      s.to_cp2_val.value = s.pipe_decode_ctrl_D.cs[ CP2_WEN ]
+
       # idempotent control signals
 
       s.op0_mux_sel_D.value = s.pipe_decode_ctrl_D.cs[ OP0_MUX_SEL ].value
@@ -533,11 +543,16 @@ class ParcProc5stBypassCtrl( Model ):
 #         or data_hazard_stall_W
         )
 
-      struct_hazard_mult_X = \
-        (     s.pipe_ctrl_D.pipereg_val.value
-          and not s.muldivreq_rdy_D.value
+      struct_hazard_mult_X = (
+        s.pipe_ctrl_D.pipereg_val.value and (
+        # Multiplier Unit
+        ( not s.muldivreq_rdy_D.value
           and s.pipe_decode_ctrl_D.cs[ MD_EN ].value
-        )
+        ) or
+        # Coprocessor Write (mtc2)
+        ( not s.to_cp2_rdy
+          and s.to_cp2_val
+        )))
 
       # aggregate stall signal
 
@@ -582,15 +597,19 @@ class ParcProc5stBypassCtrl( Model ):
     #-------------------------------------------------------------------
     # control signal register at the start of X stage
 
+    s.cp2_go_X = Wire( 1 )
+
     @s.posedge_clk
     def seq_DX():
 
       if s.pipe_ctrl_X.pipereg_en.value:
         s.pipe_cs_X.next = s.pipe_decode_ctrl_D.cs.value
         s.inst_X.next    = s.pipe_decode_ctrl_D.inst.value
+        s.cp2_go_X.next  = s.to_cp2_val and s.cp2_go_D
       else:
         s.pipe_cs_X.next = s.pipe_cs_X.value
         s.inst_X.next    = s.inst_X.value
+        s.cp2_go_X.next  = s.cp2_go_X
 
     #-------------------------------------------------------------------
     # X Stage
@@ -677,6 +696,12 @@ class ParcProc5stBypassCtrl( Model ):
 
       # ostall signal
 
+      cp2_busy_stall_X = \
+        ( s.pipe_ctrl_X.pipereg_val
+          and not s.from_cp2
+          and s.cp2_go_X
+        )
+
       muldiv_busy_stall_X = \
         ( s.pipe_ctrl_X.pipereg_val.value
           and not s.muldivresp_val_X.value
@@ -690,7 +715,9 @@ class ParcProc5stBypassCtrl( Model ):
         )
 
       s.pipe_ctrl_X.ostall.value  \
-      = ( dmemreq_busy_stall_X or muldiv_busy_stall_X )
+      = ( dmemreq_busy_stall_X or
+          muldiv_busy_stall_X  or
+          cp2_busy_stall_X )
 
       # muldivresp_rdy calculations
 

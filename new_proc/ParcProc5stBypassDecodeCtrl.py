@@ -17,25 +17,49 @@ CS_WIDTH = 46
 
 # Control Signal Bus Definition
 
-RS_EN        = slice(  0, 1  ) # 1
-RS_RADDR     = slice(  1, 6  ) # 5
-RT_EN        = slice(  6, 7  ) # 1
-RT_RADDR     = slice(  7, 12 ) # 5
-RF_WEN       = slice( 12, 13 ) # 1
-RF_WADDR     = slice( 13, 18 ) # 5
-OP0_MUX_SEL  = slice( 18, 20 ) # 2
-OP1_MUX_SEL  = slice( 20, 22 ) # 2
-ALU_FN       = slice( 22, 26 ) # 4
-MD_EN        = slice( 26, 27 ) # 1
-MD_FN        = slice( 27, 30 ) # 3
-EX_MUX_SEL   = slice( 30, 31 ) # 1
-MEM_REQ_EN   = slice( 31, 32 ) # 1
-MEM_REQ_TYPE = slice( 33, 34 ) # 1
-MEM_REQ_LEN  = slice( 34, 36 ) # 2
-MEM_RESP_SEL = slice( 36, 39 ) # 3
-WB_MUX_SEL   = slice( 39, 40 ) # 1
-CPR_WEN      = slice( 40, 41 ) # 1
-CPR_WADDR    = slice( 41, 46 ) # 5
+# For use with cs function
+#RS_EN        = slice(  0, 1  ) # 1
+#RS_RADDR     = slice(  1, 6  ) # 5
+#RT_EN        = slice(  6, 7  ) # 1
+#RT_RADDR     = slice(  7, 12 ) # 5
+#RF_WEN       = slice( 12, 13 ) # 1
+#RF_WADDR     = slice( 13, 18 ) # 5
+#OP0_MUX_SEL  = slice( 18, 20 ) # 2
+#OP1_MUX_SEL  = slice( 20, 22 ) # 2
+#ALU_FN       = slice( 22, 26 ) # 4
+#MD_EN        = slice( 26, 27 ) # 1
+#MD_FN        = slice( 27, 30 ) # 3
+#EX_MUX_SEL   = slice( 30, 31 ) # 1
+#MEM_REQ_EN   = slice( 31, 32 ) # 1
+#MEM_REQ_TYPE = slice( 33, 34 ) # 1
+#MEM_REQ_LEN  = slice( 34, 36 ) # 2
+#MEM_RESP_SEL = slice( 36, 39 ) # 3
+#WB_MUX_SEL   = slice( 39, 40 ) # 1
+#CPR_WEN      = slice( 40, 41 ) # 1
+#CPR_WADDR    = slice( 41, 46 ) # 5
+#CP2_WEN      = slice( 46, 47 ) # 1
+
+# Concat definition
+#RS_EN        = slice( 45, 46 )  # 1
+#RS_RADDR     = slice( 40, 45 )  # 5
+#RT_EN        = slice( 39, 40 )  # 1
+#RT_RADDR     = slice( 34, 39 )  # 5
+#RF_WEN       = slice( 33, 34 )  # 1
+#RF_WADDR     = slice( 28, 33 )  # 5
+#OP0_MUX_SEL  = slice( 26, 28 )  # 2
+#OP1_MUX_SEL  = slice( 24, 26 )  # 2
+#ALU_FN       = slice( 20, 24 )  # 4
+#MD_EN        = slice( 19, 20 )  # 1
+#MD_FN        = slice( 16, 19 )  # 3
+#EX_MUX_SEL   = slice( 15, 16 )  # 1
+#MEM_REQ_EN   = slice( 14, 15 )  # 1
+#MEM_REQ_TYPE = slice( 13, 14 )  # 1
+#MEM_REQ_LEN  = slice( 11, 13 )  # 2
+#MEM_RESP_SEL = slice(  8, 11 )  # 3
+#WB_MUX_SEL   = slice(  7,  8 )  # 1
+#CPR_WEN      = slice(  6,  7 )  # 1
+#CPR_WADDR    = slice(  1,  6 )  # 5
+#CP2_WEN      = slice(  0,  1 )  # 1
 
 # Control Signal Value Encoding
 
@@ -175,54 +199,55 @@ class ParcProc5stBypassDecodeCtrl( Model ):
 
       inst = s.inst_type.out.value
 
-                                  #  rs rs   rt rt   rf  rf   op0_mux op1_mux   alu       md  md       ex_mux memreq  memreq  memreq memresp wb_mux  cpr cpr
-                                  #  en addr en addr wen addr sel     sel       fn        en  fn       sel    en      type    len    sel     sel     en  waddr
-      if   inst == NOP  :cs= concat( x, x5,  x, x5,  x,  x5,  x2,     x2,       x4,       x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5  )
-      elif inst == ADDIU:cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == ORI  :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_zext, alu_or,   x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == LUI  :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_16, rd1_zext, alu_sll,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == ADDU :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_add,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == MTC0 :cs= concat( x, x5,  y, rt,  x,  x5,  rd0_0,  rd1_rf,   alu_add,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, y,  rd  )
-      elif inst == LW   :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_lw, word,  x3,     wr_mem, x,  x5  )
-      elif inst == SW   :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_sw, word,  x3,     x,      x,  x5  )
-      elif inst == BNE  :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_xor,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5  )
-      elif inst == JAL  :cs= concat( x, x5,  x, x5,  y,  ra,  rd0_0,  rd1_pc4,  alu_add,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == JR   :cs= concat( y, rs,  x, x5,  x,  x5,  x2,     x2,       x4,       x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5  )
-      elif inst == ANDI :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_zext, alu_and,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == XORI :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_zext, alu_xor,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SLTI :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_slt,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SLTIU:cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_sltu, x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SLL  :cs= concat( x, x5,  y, rt,  y,  rd,  rd0_sh, rd1_rf,   alu_sll,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SRL  :cs= concat( x, x5,  y, rt,  y,  rd,  rd0_sh, rd1_rf,   alu_srl,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SRA  :cs= concat( x, x5,  y, rt,  y,  rd,  rd0_sh, rd1_rf,   alu_sra,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SLLV :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sll,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SRLV :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_srl,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SRAV :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sra,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SUBU :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sub,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == AND  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_and,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == OR   :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_or,   x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == XOR  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_xor,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == NOR  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_nor,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SLT  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_slt,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == SLTU :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sltu, x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == MUL  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   x4,       y,  md_mul,  md,    x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == DIV  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   x4,       y,  md_div,  md,    x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == DIVU :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   x4,       y,  md_divu, md,    x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == REM  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   x4,       y,  md_rem,  md,    x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == REMU :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   x4,       y,  md_remu, md,    x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == LB   :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_lw, byte_, sbyte,  wr_mem, x,  x5  )
-      elif inst == LBU  :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_lw, byte_, ubyte,  wr_mem, x,  x5  )
-      elif inst == LH   :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_lw, hword, shword, wr_mem, x,  x5  )
-      elif inst == LHU  :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_lw, hword, uhword, wr_mem, x,  x5  )
-      elif inst == SB   :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_sw, byte_, x3,     x,      x,  x5  )
-      elif inst == SH   :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_sw, hword, x3,     x,      x,  x5  )
-      elif inst == J    :cs= concat( x, x5,  x, x5,  x,  x5,  x2,     x2,       x4,       x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5  )
-      elif inst == JALR :cs= concat( y, rs,  x, x5,  y,  rd,  rd0_0,  rd1_pc4,  alu_add,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5  )
-      elif inst == BEQ  :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_xor,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5  )
-      elif inst == BLEZ :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_sub,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5  )
-      elif inst == BGTZ :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_sub,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5  )
-      elif inst == BLTZ :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_sub,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5  )
-      elif inst == BGEZ :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_sub,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5  )
+                                  #  rs rs   rt rt   rf  rf   op0_mux op1_mux   alu       md  md       ex_mux memreq  memreq  memreq memresp wb_mux  cpr cpr   cp2
+                                  #  en addr en addr wen addr sel     sel       fn        en  fn       sel    en      type    len    sel     sel     en  waddr en
+      if   inst == NOP  :cs= concat( x, x5,  x, x5,  x,  x5,  x2,     x2,       x4,       x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5,   x  )
+      elif inst == ADDIU:cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == ORI  :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_zext, alu_or,   x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == LUI  :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_16, rd1_zext, alu_sll,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == ADDU :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_add,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == MTC0 :cs= concat( x, x5,  y, rt,  x,  x5,  rd0_0,  rd1_rf,   alu_add,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, y,  rd,   x  )
+      elif inst == LW   :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_lw, word,  x3,     wr_mem, x,  x5,   x  )
+      elif inst == SW   :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_sw, word,  x3,     x,      x,  x5,   x  )
+      elif inst == BNE  :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_xor,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5,   x  )
+      elif inst == JAL  :cs= concat( x, x5,  x, x5,  y,  ra,  rd0_0,  rd1_pc4,  alu_add,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == JR   :cs= concat( y, rs,  x, x5,  x,  x5,  x2,     x2,       x4,       x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5,   x  )
+      elif inst == ANDI :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_zext, alu_and,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == XORI :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_zext, alu_xor,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SLTI :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_slt,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SLTIU:cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_sltu, x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SLL  :cs= concat( x, x5,  y, rt,  y,  rd,  rd0_sh, rd1_rf,   alu_sll,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SRL  :cs= concat( x, x5,  y, rt,  y,  rd,  rd0_sh, rd1_rf,   alu_srl,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SRA  :cs= concat( x, x5,  y, rt,  y,  rd,  rd0_sh, rd1_rf,   alu_sra,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SLLV :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sll,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SRLV :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_srl,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SRAV :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sra,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SUBU :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sub,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == AND  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_and,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == OR   :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_or,   x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == XOR  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_xor,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == NOR  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_nor,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SLT  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_slt,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == SLTU :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   alu_sltu, x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == MUL  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   x4,       y,  md_mul,  md,    x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == DIV  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   x4,       y,  md_div,  md,    x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == DIVU :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   x4,       y,  md_divu, md,    x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == REM  :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   x4,       y,  md_rem,  md,    x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == REMU :cs= concat( y, rs,  y, rt,  y,  rd,  rd0_rf, rd1_rf,   x4,       y,  md_remu, md,    x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == LB   :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_lw, byte_, sbyte,  wr_mem, x,  x5,   x  )
+      elif inst == LBU  :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_lw, byte_, ubyte,  wr_mem, x,  x5,   x  )
+      elif inst == LH   :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_lw, hword, shword, wr_mem, x,  x5,   x  )
+      elif inst == LHU  :cs= concat( y, rs,  x, x5,  y,  rt,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_lw, hword, uhword, wr_mem, x,  x5,   x  )
+      elif inst == SB   :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_sw, byte_, x3,     x,      x,  x5,   x  )
+      elif inst == SH   :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_sext, alu_add,  x,  x3,      alu,   mem_en, mem_sw, hword, x3,     x,      x,  x5,   x  )
+      elif inst == J    :cs= concat( x, x5,  x, x5,  x,  x5,  x2,     x2,       x4,       x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5,   x  )
+      elif inst == JALR :cs= concat( y, rs,  x, x5,  y,  rd,  rd0_0,  rd1_pc4,  alu_add,  x,  x3,      alu,   x,      x,      x2,    x3,     wr_alu, x,  x5,   x  )
+      elif inst == BEQ  :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_xor,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5,   x  )
+      elif inst == BLEZ :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_sub,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5,   x  )
+      elif inst == BGTZ :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_sub,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5,   x  )
+      elif inst == BLTZ :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_sub,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5,   x  )
+      elif inst == BGEZ :cs= concat( y, rs,  y, rt,  x,  x5,  rd0_rf, rd1_rf,   alu_sub,  x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  x5,   x  )
+      elif inst == MTC2 :cs= concat( x, x5,  y, rt,  x,  x5,  x2,     rd1_rf,   x4,       x,  x3,      x,     x,      x,      x2,    x3,     x,      x,  rd,   y  )
 
       # Unsupported Inst Type
       else:

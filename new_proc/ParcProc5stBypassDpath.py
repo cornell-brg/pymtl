@@ -106,6 +106,8 @@ class ParcProc5stBypassDpath( Model ):
     s.dmemreq_msg          = OutPort ( s.mreq.nbits  )
     s.dmemresp_msg         = InPort  ( s.mresp.nbits )
 
+    s.to_cp2_msg           = OutPort ( 5+32 )
+
     #---------------------------------------------------------------------
     # Control Signals (ctrl -> dpath)
     #---------------------------------------------------------------------
@@ -154,7 +156,7 @@ class ParcProc5stBypassDpath( Model ):
     s.br_cond_zero_X       = OutPort ( 1  )
     s.br_cond_neg_X        = OutPort ( 1  )
     s.muldivresp_val_X     = OutPort ( 1  )
-    s.stats_en             = OutPort ( 1  )
+    s.cp2_go_D             = OutPort ( 1  )
 
   #-----------------------------------------------------------------------
   # Connectivity and Logic
@@ -338,6 +340,15 @@ class ParcProc5stBypassDpath( Model ):
     # jump register target s.connection
 
     s.connect( s.pc_jmp_reg_tgt_D, s.op0_byp_mux_D.out )
+
+    # coprocessor 2 interface
+
+    s.connect( s.to_cp2_msg[32:37], s.ir_reg_D.out[isa.RD] )  # addr
+    s.connect( s.to_cp2_msg[ 0:32], s.op1_byp_mux_D.out    )  # data
+
+    @s.combinational
+    def cp2_go():
+      s.cp2_go_D.value = s.to_cp2_msg[32:37] == 0 and s.to_cp2_msg[ 0:32] == 1
 
     #---------------------------------------------------------------------
     # X Stage
