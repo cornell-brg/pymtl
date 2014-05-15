@@ -253,6 +253,10 @@ class ParcProc5stStallCtrl( Model ):
     # go_bit register at the start of P stage and pc_reg_full_P bit
     # calculations
 
+    s.do_deq    = Wire( 1 )
+    s.do_enq    = Wire( 1 )
+    s.do_bypass = Wire( 1 )
+
     @s.posedge_clk
     def seq_P():
 
@@ -265,17 +269,11 @@ class ParcProc5stStallCtrl( Model ):
       else:
         s.go_bit.next = s.go_bit.value
 
-      # pc_reg_full_P calculations
-
-      do_deq    = s.imemreq_rdy.value and s.imemreq_val.value
-      do_enq    = s.imemreq_enq_rdy_P.value and s.imemreq_enq_val_P.value
-      do_bypass = ~s.pc_reg_full_P.value and do_deq and do_enq
-
       if   s.reset.value:
         s.pc_reg_full_P.next = 1
-      elif do_deq:
+      elif s.do_deq:
         s.pc_reg_full_P.next = 0
-      elif do_enq and not do_bypass:
+      elif s.do_enq and not s.do_bypass:
         s.pc_reg_full_P.next = 1
       else:
         s.pc_reg_full_P.next = s.pc_reg_full_P.value
@@ -331,6 +329,12 @@ class ParcProc5stStallCtrl( Model ):
 
       s.valid_next_F.value = ( s.imemreq_val.value and
                                   s.imemreq_rdy.value )
+
+      # pc_reg_full_P calculations
+
+      s.do_deq.value    = s.imemreq_rdy       and s.imemreq_val
+      s.do_enq.value    = s.imemreq_enq_rdy_P and s.imemreq_enq_val_P
+      s.do_bypass.value = ~s.pc_reg_full_P    and s.do_deq and s.do_enq
 
     #-------------------------------------------------------------------
     # F <- P

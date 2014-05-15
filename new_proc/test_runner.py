@@ -22,8 +22,6 @@ class TestHarness( Model ):
   def __init__( s, ModelType, memreq_params, memresp_params,
                 mem_delay, sparse_mem_img, test_verilog ):
 
-    mem_delay = 0    # TODO: why is this 0...
-
     s.proc     = ModelType( reset_vector=0x00000400 )
     s.mem      = TestMemory( memreq_params, memresp_params, 2,
                              mem_delay, mem_nbytes=2**24  )
