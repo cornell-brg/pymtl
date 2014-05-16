@@ -72,7 +72,7 @@ def parse_cmdline():
     choices=["stall","bypass"] )
 
   p.add_argument( "--bmark",
-    choices=["vvadd","bsearch","cmult","mfilter"] )
+    choices=["vvadd","bsearch","cmult","mfilter","mvmult"] )
 
   p.add_argument( "--dump-vcd", nargs='?',
                   default=False, const="dump.vcd" )
@@ -189,6 +189,17 @@ def ubmark_mfilter():
 
   return [ mem_delay, sparse_mem_img ]
 
+# ubmark mvmult
+
+def ubmark_mvmult():
+
+  bmark_file = vmh_dir + 'ubmark-mvmult.vmh'
+
+  mem_delay       = 0
+  sparse_mem_img  = SparseMemoryImage( vmh_filename = bmark_file )
+
+  return [ mem_delay, sparse_mem_img ]
+
 #-------------------------------------------------------------------------
 # Main
 #-------------------------------------------------------------------------------
@@ -210,6 +221,7 @@ def main():
     'bsearch' : ubmark_bsearch(),
     'cmult'   : ubmark_cmult(),
     'mfilter' : ubmark_mfilter(),
+    'mvmult'  : ubmark_mvmult(),
   }
 
   # Instantiate and elaborate the model
