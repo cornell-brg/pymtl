@@ -476,20 +476,21 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     s.cachereq_addr_reg = m = new_pmlib.regs.RegEn( s.creq.addr_nbits )
     s.connect_dict({
-      m.in_ : s.cachereq_msg[ s.creq.addr_slice ],
+      #m.in_ : s.cachereq_msg[ s.creq.addr_slice ],
       m.en  : s.cachereq_en
     })
 
-    s.connect( s.cachereq_off, s.cachereq_addr_reg.out[0:4] )
 
-    s.connect( s.cachereq_addr_reg.out[ s.creq_idx ], s.valid_idx )
-    s.connect( s.cachereq_addr_reg.out[ s.creq_idx ], s.dirty_idx )
+    #s.connect( s.cachereq_off, s.cachereq_addr_reg.out[0:4] )
+
+    #s.connect( s.cachereq_addr_reg.out[ s.creq_idx ], s.valid_idx )
+    #s.connect( s.cachereq_addr_reg.out[ s.creq_idx ], s.dirty_idx )
 
     # cachereq_type_reg
 
     s.cachereq_type_reg = m = new_pmlib.regs.RegEn( s.creq.type_nbits )
     s.connect_dict({
-      m.in_ : s.cachereq_msg[ s.creq.type_slice ],
+      #m.in_ : s.cachereq_msg[ s.creq.type_slice ],
       m.en  : s.cachereq_en
     })
 
@@ -499,7 +500,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     s.cachereq_data_reg = m = new_pmlib.regs.RegEn( s.creq.data_nbits )
     s.connect_dict({
-      m.in_ : s.cachereq_msg[ s.creq.data_slice ],
+      #m.in_ : s.cachereq_msg[ s.creq.data_slice ],
       m.en  : s.cachereq_en
     })
 
@@ -507,7 +508,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     s.cachereq_len_reg = m = new_pmlib.regs.RegEn( s.creq.len_nbits )
     s.connect_dict({
-      m.in_ : s.cachereq_msg[ s.creq.len_slice ],
+      #m.in_ : s.cachereq_msg[ s.creq.len_slice ],
       m.en  : s.cachereq_en
     })
 
@@ -517,8 +518,8 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     s.cachereq_addr_mux = m = new_pmlib.Mux( s.addr_nbits, 2 )
     s.connect_dict({
-      m.in_[SEARCH] : s.cachereq_msg[ s.creq.addr_slice ],
-      m.in_[ACCESS] : s.cachereq_addr_reg.out,
+      #m.in_[SEARCH] : s.cachereq_msg[ s.creq.addr_slice ],
+      #m.in_[ACCESS] : s.cachereq_addr_reg.out,
       m.sel         : s.is_search
     })
 
@@ -527,15 +528,15 @@ class DirectMappedWriteBackCacheDpath (Model):
     s.tag_array = m = SRAMBitsSync_rst_1rw( s.num_lines, s.tag_nbits )
     s.connect_dict({
       m.wen   : s.tag_array_wen,
-      m.wdata : s.cachereq_addr_mux.out[ s.creq_tag ],
-      m.addr  : s.cachereq_addr_mux.out[ s.creq_idx ]
+      #m.wdata : s.cachereq_addr_mux.out[ s.creq_tag ],
+      #m.addr  : s.cachereq_addr_mux.out[ s.creq_idx ]
     })
 
     # tag compare
 
     s.tag_cmp = m = new_pmlib.arith.EqComparator( s.tag_nbits )
     s.connect_dict({
-      m.in0 : s.cachereq_addr_reg.out[ s.creq_tag ],
+      #m.in0 : s.cachereq_addr_reg.out[ s.creq_tag ],
       m.in1 : s.tag_array.rdata,
       m.out : s.tag_match
     })
@@ -558,7 +559,7 @@ class DirectMappedWriteBackCacheDpath (Model):
     s.wdata_mux = m = new_pmlib.Mux( 128, 2 )
     s.connect_dict({
       m.in_[0] : s.replicate.out,
-      m.in_[1] : s.memresp_msg[ s.mresp.data_slice ],
+      #m.in_[1] : s.memresp_msg[ s.mresp.data_slice ],
       m.sel    : s.is_refill
     })
 
@@ -568,24 +569,24 @@ class DirectMappedWriteBackCacheDpath (Model):
     s.connect_dict({
       m.wen    : s.data_array_wen,
       m.wben   : s.data_array_wben,
-      m.addr   : s.cachereq_addr_reg.out[ s.creq_idx ],
+      #m.addr   : s.cachereq_addr_reg.out[ s.creq_idx ],
       m.wdata  : s.wdata_mux.out
     })
 
     # refill_addr_gen
 
     s.refill_addr_gen = m = AddrGen( s.tag_nbits, s.idx_nbits, s.addr_nbits )
-    s.connect_dict({
-      m.tag : s.cachereq_addr_reg.out[ s.creq_tag ],
-      m.idx : s.cachereq_addr_reg.out[ s.creq_idx ]
-    })
+    #s.connect_dict({
+    #  m.tag : s.cachereq_addr_reg.out[ s.creq_tag ],
+    #  m.idx : s.cachereq_addr_reg.out[ s.creq_idx ]
+    #})
 
     # evict_addr_gen
 
     s.evict_addr_gen = m = AddrGen( s.tag_nbits, s.idx_nbits, s.addr_nbits )
     s.connect_dict({
       m.tag : s.tag_array.rdata,
-      m.idx : s.cachereq_addr_reg.out[ s.creq_idx ]
+      #m.idx : s.cachereq_addr_reg.out[ s.creq_idx ]
     })
 
     # memreq_addr_mux
@@ -608,10 +609,10 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     s.outresp_mux = m = new_pmlib.Mux( s.data_nbits, 4 )
     s.connect_dict({
-      m.in_[0] : s.data_array.rdata[0:32  ],
-      m.in_[1] : s.data_array.rdata[32:64 ],
-      m.in_[2] : s.data_array.rdata[64:96 ],
-      m.in_[3] : s.data_array.rdata[96:128],
+      #m.in_[0] : s.data_array.rdata[0:32  ],
+      #m.in_[1] : s.data_array.rdata[32:64 ],
+      #m.in_[2] : s.data_array.rdata[64:96 ],
+      #m.in_[3] : s.data_array.rdata[96:128],
       m.sel    : s.word_offset
     })
 
@@ -625,9 +626,45 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # cache resp s.connections
 
-    s.connect( s.cacheresp_msg[ s.cresp.type_slice ], s.cacheresp_type )
-    s.connect( s.cacheresp_msg[ s.cresp.len_slice ],  s.cacheresp_len  )
-    s.connect( s.cacheresp_msg[ s.cresp.data_slice ], s.out_data_shifter.out )
+    #s.connect( s.cacheresp_msg[ s.cresp.type_slice ], s.cacheresp_type )
+    #s.connect( s.cacheresp_msg[ s.cresp.len_slice ],  s.cacheresp_len  )
+    #s.connect( s.cacheresp_msg[ s.cresp.data_slice ], s.out_data_shifter.out )
+
+    # TODO: temporary hack to work around issue #79
+    @s.combinational
+    def temp():
+      s.cachereq_addr_reg.in_.value = s.cachereq_msg[ s.creq.addr_slice ]
+      s.cachereq_off         .value = s.cachereq_addr_reg.out[0:4]
+      s.valid_idx            .value = s.cachereq_addr_reg.out[ s.creq_idx ]
+      s.dirty_idx            .value = s.cachereq_addr_reg.out[ s.creq_idx ]
+      s.cachereq_type_reg.in_.value = s.cachereq_msg[ s.creq.type_slice ]
+      s.cachereq_len_reg.in_ .value = s.cachereq_msg[ s.creq.len_slice ]
+      s.cachereq_data_reg.in_.value = s.cachereq_msg[ s.creq.data_slice ]
+
+      s.cachereq_addr_mux.in_[SEARCH].value = s.cachereq_msg[ s.creq.addr_slice ]
+      s.cachereq_addr_mux.in_[ACCESS].value = s.cachereq_addr_reg.out
+
+      s.tag_array.wdata      .value = s.cachereq_addr_mux.out[ s.creq_tag ]
+      s.tag_array.addr       .value = s.cachereq_addr_mux.out[ s.creq_idx ]
+
+      s.tag_cmp.in0          .value = s.cachereq_addr_reg.out[ s.creq_tag ]
+
+      s.wdata_mux.in_[1]     .value = s.memresp_msg[ s.mresp.data_slice ]
+
+      s.data_array.addr      .value = s.cachereq_addr_reg.out[ s.creq_idx ]
+      s.refill_addr_gen.tag  .value = s.cachereq_addr_reg.out[ s.creq_tag ]
+      s.refill_addr_gen.idx  .value = s.cachereq_addr_reg.out[ s.creq_idx ]
+      s.evict_addr_gen.idx   .value = s.cachereq_addr_reg.out[ s.creq_idx ]
+
+      s.outresp_mux.in_[0]   .value = s.data_array.rdata[0:32  ]
+      s.outresp_mux.in_[1]   .value = s.data_array.rdata[32:64 ]
+      s.outresp_mux.in_[2]   .value = s.data_array.rdata[64:96 ]
+      s.outresp_mux.in_[3]   .value = s.data_array.rdata[96:128]
+
+      s.cacheresp_msg[ s.cresp.type_slice ].value = s.cacheresp_type
+      s.cacheresp_msg[ s.cresp.len_slice ] .value =  s.cacheresp_len
+      s.cacheresp_msg[ s.cresp.data_slice ].value = s.out_data_shifter.out
+
 
 #--- gen-harness : end cut ---------------------------------------------
 
@@ -642,6 +679,10 @@ class DirectMappedWriteBackCache (Model):
     #---------------------------------------------------------------------
     # Local Constants
     #---------------------------------------------------------------------
+
+    # TODO: certain things are hardcoded in the implementation right now
+    #       fix!  for now throw an assert
+    assert line_nbits == 128
 
     # cache/memory request/response message parameters
 
