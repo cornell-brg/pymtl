@@ -190,7 +190,6 @@ class ParcProc5stBypassCtrl( Model ):
 
     s.connect( s.pipe_ctrl_F.pvalid,     s.valid_next_F )
     s.connect( s.pipe_ctrl_F.pipereg_en, s.pipe_en_F    )
-    s.connect( s.pipe_ctrl_F.psquash,    s.drop_resp_F  )
 
     #-------------------------------------------------------------------
     # D stage
@@ -316,20 +315,21 @@ class ParcProc5stBypassCtrl( Model ):
       # imemreq_enq_val
 
       s.imemreq_enq_val_P.value = ( s.go_bit.value
-                    and (   s.pipe_ctrl_F.psquash.value
-                    or  (    not s.pipe_ctrl_F.psquash.value
-                         and not s.pipe_ctrl_F.pstall.value ) ) )
+                    and (    not s.pipe_ctrl_F.psquash.value
+                         and not s.pipe_ctrl_F.pstall.value ) )
 
       # pc_bypass_mux_sel
 
       s.pc_bypass_mux_sel_P.value = ( s.go_bit.value and
-                                         not s.pc_reg_full_P.value )
+                                    ( s.pipe_ctrl_F.psquash.value
+                                      or not s.pc_reg_full_P.value ))
 
       # pc_reg_wen_P
 
       s.pc_reg_wen_P.value = ( s.go_bit.value and
-                                  ( not s.pc_reg_full_P.value and
-                                    s.imemreq_enq_val_P.value ) )
+                             (          s.pipe_ctrl_F.psquash.value
+                               or ( not s.pc_reg_full_P.value and
+                                    s.imemreq_enq_val_P.value ) ) )
 
       # imemreq_enq_rdy_P
 
@@ -339,6 +339,7 @@ class ParcProc5stBypassCtrl( Model ):
 
       s.imemreq_val.value =  ( s.go_bit.value and
                                   ( s.pc_reg_full_P.value or
+                                    s.pipe_ctrl_F.psquash or
                                   ( not s.pc_reg_full_P.value and
                                     s.imemreq_enq_val_P.value ) ) )
 
@@ -350,7 +351,8 @@ class ParcProc5stBypassCtrl( Model ):
       # pc_reg_full_P calculations
 
       s.do_deq.value    = s.imemreq_rdy       and s.imemreq_val
-      s.do_enq.value    = s.imemreq_enq_rdy_P and s.imemreq_enq_val_P
+      s.do_enq.value    = s.imemreq_enq_rdy_P and \
+                         (s.imemreq_enq_val_P or s.pipe_ctrl_F.psquash)
       s.do_bypass.value = ~s.pc_reg_full_P    and s.do_deq and s.do_enq
 
     #-------------------------------------------------------------------
@@ -381,6 +383,9 @@ class ParcProc5stBypassCtrl( Model ):
         s.imemresp_rdy_F.value = 1
       else:
         s.imemresp_rdy_F.value = 0
+
+      # drop response
+      s.drop_resp_F.value = s.pipe_ctrl_F.psquash and s.pipe_ctrl_F.pipereg_val
 
     #-------------------------------------------------------------------
     # D <- F
