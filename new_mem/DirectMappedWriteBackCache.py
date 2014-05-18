@@ -559,7 +559,7 @@ class DirectMappedWriteBackCacheDpath (Model):
     s.wdata_mux = m = new_pmlib.Mux( 128, 2 )
     s.connect_dict({
       m.in_[0] : s.replicate.out,
-      #m.in_[1] : s.memresp_msg[ s.mresp.data_slice ],
+      m.in_[1] : s.memresp_msg[ s.mresp.data_slice ],
       m.sel    : s.is_refill
     })
 
@@ -648,8 +648,6 @@ class DirectMappedWriteBackCacheDpath (Model):
       s.tag_array.addr       .value = s.cachereq_addr_mux.out[ s.creq_idx ]
 
       s.tag_cmp.in0          .value = s.cachereq_addr_reg.out[ s.creq_tag ]
-
-      s.wdata_mux.in_[1]     .value = s.memresp_msg[ s.mresp.data_slice ]
 
       s.data_array.addr      .value = s.cachereq_addr_reg.out[ s.creq_idx ]
       s.refill_addr_gen.tag  .value = s.cachereq_addr_reg.out[ s.creq_tag ]
