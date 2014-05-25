@@ -9,7 +9,7 @@ import new_pmlib
 
 import ParcISA as isa
 
-from ParcProc5stBypassCtrl     import ParcProc5stBypassCtrl
+from ParcProcPipelinedMulCtrl  import ParcProcPipelinedMulCtrl
 from ParcProcPipelinedMulDpath import ParcProcPipelinedMulDpath
 
 #-------------------------------------------------------------------------
@@ -66,7 +66,7 @@ class ParcProcPipelinedMul( Model ):
     # Static elaboration
     #---------------------------------------------------------------------
 
-    s.ctrl  = ParcProc5stBypassCtrl    ( )
+    s.ctrl  = ParcProcPipelinedMulCtrl ( )
     s.dpath = ParcProcPipelinedMulDpath( reset_vector = s.reset_vector )
 
     # Connect ctrl
@@ -124,8 +124,10 @@ class ParcProcPipelinedMul( Model ):
     s.connect( s.ctrl.pipe_en_W,            s.dpath.pipe_en_W           )
     s.connect( s.ctrl.cp0_status_wen_W,     s.dpath.cp0_status_wen_W    )
     s.connect( s.ctrl.cp0_stats_wen_W,      s.dpath.cp0_stats_wen_W     )
-    s.connect( s.ctrl.rf_wen_W,             s.dpath.rf_wen_W            )
-    s.connect( s.ctrl.rf_waddr_W,           s.dpath.rf_waddr_W          )
+    s.connect( s.ctrl.rf_wen_W  [0],        s.dpath.rf_wen_W  [0]       )
+    s.connect( s.ctrl.rf_waddr_W[0],        s.dpath.rf_waddr_W[0]       )
+    s.connect( s.ctrl.rf_wen_W  [1],        s.dpath.rf_wen_W  [1]       )
+    s.connect( s.ctrl.rf_waddr_W[1],        s.dpath.rf_waddr_W[1]       )
 
     # Connect status signals (ctrl <- dpath)
 

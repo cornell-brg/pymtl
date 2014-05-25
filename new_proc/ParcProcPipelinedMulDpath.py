@@ -141,8 +141,9 @@ class ParcProcPipelinedMulDpath( Model ):
     s.pipe_en_W            = InPort ( 1 )
     s.cp0_status_wen_W     = InPort ( 1 )
     s.cp0_stats_wen_W      = InPort ( 1 )
-    s.rf_wen_W             = InPort ( 1 )
-    s.rf_waddr_W           = InPort ( 5 )
+
+    s.rf_wen_W             = InPort[2]( 1 )
+    s.rf_waddr_W           = InPort[2]( 5 )
 
     #---------------------------------------------------------------------
     # Status Signals  (ctrl <- dpath)
@@ -515,9 +516,12 @@ class ParcProcPipelinedMulDpath( Model ):
     s.connect( s.res_reg_W.in_, s.wb_mux_M.out  )
     s.connect( s.res_reg_W.en,  s.pipe_en_W     )
 
-    s.connect( s.rf.wr_en[0],      s.rf_wen_W      )
-    s.connect( s.rf.wr_addr[0],    s.rf_waddr_W    )
-    s.connect( s.rf.wr_data[0],    s.res_reg_W.out )
+    s.connect( s.rf.wr_en,      s.rf_wen_W  [0] )
+    s.connect( s.rf.wr_addr,    s.rf_waddr_W[0] )
+    s.connect( s.rf.wr_data,    s.res_reg_W.out )
+    s.connect( s.rf.wr_en2,     s.rf_wen_W  [1] )
+    s.connect( s.rf.wr_addr2,   s.rf_waddr_W[1] )
+    #s.connect( s.rf.wr_data2,    s.res_reg_W.out )
 
     s.connect( s.res_reg_W.out, s.op_byp_W      )
 
