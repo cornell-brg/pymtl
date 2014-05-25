@@ -9,8 +9,8 @@ import new_pmlib
 
 import ParcISA as isa
 
-from ParcProc5stBypassCtrl  import ParcProc5stBypassCtrl
-from ParcProc5stBypassDpath import ParcProc5stBypassDpath
+from ParcProc5stBypassCtrl     import ParcProc5stBypassCtrl
+from ParcProcPipelinedMulDpath import ParcProcPipelinedMulDpath
 
 #-------------------------------------------------------------------------
 # parc processor 5 stage stalling pipeline
@@ -66,8 +66,8 @@ class ParcProcPipelinedMul( Model ):
     # Static elaboration
     #---------------------------------------------------------------------
 
-    s.ctrl  = ParcProc5stBypassCtrl  ( )
-    s.dpath = ParcProc5stBypassDpath ( reset_vector = s.reset_vector )
+    s.ctrl  = ParcProc5stBypassCtrl    ( )
+    s.dpath = ParcProcPipelinedMulDpath( reset_vector = s.reset_vector )
 
     # Connect ctrl
 
