@@ -162,109 +162,6 @@ class ParcProcPipelinedMulCtrl( Model ):
   def elaborate_logic( s ):
 
     #-------------------------------------------------------------------
-    # P Stage
-    #-------------------------------------------------------------------
-
-    # branch/jump resolutions
-
-    s.branch_X_taken    = Wire( 1 )
-    s.jmp_D_taken       = Wire( 1 )
-    s.jmp_reg_D_taken   = Wire( 1 )
-
-    # pc_reg_full_P bit
-
-    s.pc_reg_full_P     = Wire( 1 )
-
-    s.imemreq_enq_val_P = Wire( 1 )
-    s.imemreq_enq_rdy_P = Wire( 1 )
-
-    s.go_bit            = Wire( 1 )
-    s.valid_next_F      = Wire( 1 )
-
-    #-------------------------------------------------------------------
-    # F stage
-    #-------------------------------------------------------------------
-
-    # pipe_ctrl_F
-
-    s.pipe_ctrl_F = PipeCtrl()
-
-    s.connect( s.pipe_ctrl_F.pvalid,     s.valid_next_F )
-    s.connect( s.pipe_ctrl_F.pipereg_en, s.pipe_en_F    )
-
-    #-------------------------------------------------------------------
-    # D stage
-    #-------------------------------------------------------------------
-
-    # pipe_ctrl_D
-
-    s.pipe_ctrl_D = PipeCtrl()
-
-    s.connect( s.pipe_ctrl_D.pvalid,     s.pipe_ctrl_F.nvalid  )
-    s.connect( s.pipe_ctrl_D.pstall,     s.pipe_ctrl_F.nstall  )
-    s.connect( s.pipe_ctrl_D.psquash,    s.pipe_ctrl_F.nsquash )
-    s.connect( s.pipe_ctrl_D.pipereg_en, s.pipe_en_D           )
-
-    s.pipe_decode_ctrl_D = ParcProc5stBypassDecodeCtrl()
-
-    s.decode_inst_mux = Mux( 32, 2 )
-
-    s.connect( s.decode_inst_mux.in_[NVAL], UNOP                      )
-    s.connect( s.decode_inst_mux.in_[VAL],  s.inst_D                  )
-    s.connect( s.decode_inst_mux.sel,       s.pipe_ctrl_D.pipereg_val )
-
-    s.connect( s.pipe_decode_ctrl_D.inst_bits, s.decode_inst_mux.out )
-
-
-    #-------------------------------------------------------------------
-    # X stage
-    #-------------------------------------------------------------------
-
-    # pipe_ctrl_X
-
-    s.pipe_ctrl_X = PipeCtrl()
-
-    s.connect( s.pipe_ctrl_X.pvalid,     s.pipe_ctrl_D.nvalid  )
-    s.connect( s.pipe_ctrl_X.pstall,     s.pipe_ctrl_D.nstall  )
-    s.connect( s.pipe_ctrl_X.psquash,    s.pipe_ctrl_D.nsquash )
-    s.connect( s.pipe_ctrl_X.pipereg_en, s.pipe_en_X           )
-
-    s.pipe_cs_X = Wire( CS_WIDTH )
-    s.inst_X    = Wire( 8 )
-
-    #-------------------------------------------------------------------
-    # M stage
-    #-------------------------------------------------------------------
-
-    # pipe_ctrl_M
-
-    s.pipe_ctrl_M = PipeCtrl()
-
-    s.connect( s.pipe_ctrl_M.pvalid,     s.pipe_ctrl_X.nvalid  )
-    s.connect( s.pipe_ctrl_M.pstall,     s.pipe_ctrl_X.nstall  )
-    s.connect( s.pipe_ctrl_M.psquash,    s.pipe_ctrl_X.nsquash )
-    s.connect( s.pipe_ctrl_M.pipereg_en, s.pipe_en_M           )
-
-    s.pipe_cs_M = Wire( CS_WIDTH )
-    s.inst_M    = Wire( 8 )
-
-    #-------------------------------------------------------------------
-    # W stage
-    #-------------------------------------------------------------------
-
-    # pipe_ctrl_W
-
-    s.pipe_ctrl_W = PipeCtrl()
-
-    s.connect( s.pipe_ctrl_W.pvalid,     s.pipe_ctrl_M.nvalid  )
-    s.connect( s.pipe_ctrl_W.pstall,     s.pipe_ctrl_M.nstall  )
-    s.connect( s.pipe_ctrl_W.psquash,    s.pipe_ctrl_M.nsquash )
-    s.connect( s.pipe_ctrl_W.pipereg_en, s.pipe_en_W           )
-
-    s.pipe_cs_W = Wire( CS_WIDTH )
-    s.inst_W    = Wire( 8 )
-
-    #-------------------------------------------------------------------
     # Pipeline Start
     #-------------------------------------------------------------------
     # go_bit register at the start of P stage and pc_reg_full_P bit
@@ -298,6 +195,22 @@ class ParcProcPipelinedMulCtrl( Model ):
     #-------------------------------------------------------------------
     # P Stage
     #-------------------------------------------------------------------
+
+    # branch/jump resolutions
+
+    s.branch_X_taken    = Wire( 1 )
+    s.jmp_D_taken       = Wire( 1 )
+    s.jmp_reg_D_taken   = Wire( 1 )
+
+    # pc_reg_full_P bit
+
+    s.pc_reg_full_P     = Wire( 1 )
+
+    s.imemreq_enq_val_P = Wire( 1 )
+    s.imemreq_enq_rdy_P = Wire( 1 )
+
+    s.go_bit            = Wire( 1 )
+    s.valid_next_F      = Wire( 1 )
 
     @s.combinational
     def comb_P():
@@ -366,6 +279,11 @@ class ParcProcPipelinedMulCtrl( Model ):
     # F Stage
     #-------------------------------------------------------------------
 
+    s.pipe_ctrl_F = PipeCtrl()
+
+    s.connect( s.pipe_ctrl_F.pvalid,     s.valid_next_F )
+    s.connect( s.pipe_ctrl_F.pipereg_en, s.pipe_en_F    )
+
     @s.combinational
     def comb_F():
 
@@ -404,6 +322,25 @@ class ParcProcPipelinedMulCtrl( Model ):
     #-------------------------------------------------------------------
     # D Stage
     #-------------------------------------------------------------------
+
+    # pipe_ctrl_D
+
+    s.pipe_ctrl_D = PipeCtrl()
+
+    s.connect( s.pipe_ctrl_D.pvalid,     s.pipe_ctrl_F.nvalid  )
+    s.connect( s.pipe_ctrl_D.pstall,     s.pipe_ctrl_F.nstall  )
+    s.connect( s.pipe_ctrl_D.psquash,    s.pipe_ctrl_F.nsquash )
+    s.connect( s.pipe_ctrl_D.pipereg_en, s.pipe_en_D           )
+
+    s.pipe_decode_ctrl_D = ParcProc5stBypassDecodeCtrl()
+
+    s.decode_inst_mux = Mux( 32, 2 )
+
+    s.connect( s.decode_inst_mux.in_[NVAL], UNOP                      )
+    s.connect( s.decode_inst_mux.in_[VAL],  s.inst_D                  )
+    s.connect( s.decode_inst_mux.sel,       s.pipe_ctrl_D.pipereg_val )
+
+    s.connect( s.pipe_decode_ctrl_D.inst_bits, s.decode_inst_mux.out )
 
     @s.combinational
     def comb_D():
@@ -509,48 +446,8 @@ class ParcProcPipelinedMulCtrl( Model ):
           )
         )
 
-#      data_hazard_stall_M =  \
-#        ( s.pipe_ctrl_D.pipereg_val.value and
-#          ( (     s.pipe_decode_ctrl_D.cs[ RS_EN ].value
-#              and s.pipe_ctrl_M.pipereg_val.value
-#              and s.pipe_cs_M[ RF_WEN ].value
-#              and ( s.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
-#                    ==  s.pipe_cs_M[ RF_WADDR ].value )
-#              and s.pipe_cs_M[ RF_WADDR ].value != 0 )
-#          or
-#            (     s.pipe_decode_ctrl_D.cs[ RT_EN ].value
-#              and s.pipe_ctrl_M.pipereg_val.value
-#              and s.pipe_cs_M[ RF_WEN ].value
-#              and ( s.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
-#                    ==  s.pipe_cs_M[ RF_WADDR ].value )
-#              and s.pipe_cs_M[ RF_WADDR ].value != 0 )
-#
-#          )
-#        )
-#
-#      data_hazard_stall_W =  \
-#        ( s.pipe_ctrl_D.pipereg_val.value and
-#          ( (     s.pipe_decode_ctrl_D.cs[ RS_EN ].value
-#              and s.pipe_ctrl_W.pipereg_val.value
-#              and s.pipe_cs_W[ RF_WEN ].value
-#              and ( s.pipe_decode_ctrl_D.cs[ RS_RADDR ].value
-#                    ==  s.pipe_cs_W[ RF_WADDR ].value )
-#              and ( s.pipe_cs_W[ RF_WADDR ].value != 0 ) )
-#          or
-#            (     s.pipe_decode_ctrl_D.cs[ RT_EN ].value
-#              and s.pipe_ctrl_W.pipereg_val.value
-#              and s.pipe_cs_W[ RF_WEN ].value
-#              and ( s.pipe_decode_ctrl_D.cs[ RT_RADDR ].value
-#                    ==  s.pipe_cs_W[ RF_WADDR ].value )
-#              and ( s.pipe_cs_W[ RF_WADDR ].value != 0 ) )
-#
-#          )
-#        )
-
       data_hazard_stall = \
         (   data_hazard_stall_X
-#         or data_hazard_stall_M
-#         or data_hazard_stall_W
         )
 
       struct_hazard_mult_X = (
@@ -624,6 +521,16 @@ class ParcProcPipelinedMulCtrl( Model ):
     #-------------------------------------------------------------------
     # X Stage
     #-------------------------------------------------------------------
+
+    s.pipe_ctrl_X = PipeCtrl()
+
+    s.connect( s.pipe_ctrl_X.pvalid,     s.pipe_ctrl_D.nvalid  )
+    s.connect( s.pipe_ctrl_X.pstall,     s.pipe_ctrl_D.nstall  )
+    s.connect( s.pipe_ctrl_X.psquash,    s.pipe_ctrl_D.nsquash )
+    s.connect( s.pipe_ctrl_X.pipereg_en, s.pipe_en_X           )
+
+    s.pipe_cs_X = Wire( CS_WIDTH )
+    s.inst_X    = Wire( 8 )
 
     @s.combinational
     def comb_X():
@@ -766,6 +673,18 @@ class ParcProcPipelinedMulCtrl( Model ):
     # M Stage
     #-------------------------------------------------------------------
 
+    # pipe_ctrl_M
+
+    s.pipe_ctrl_M = PipeCtrl()
+
+    s.connect( s.pipe_ctrl_M.pvalid,     s.pipe_ctrl_X.nvalid  )
+    s.connect( s.pipe_ctrl_M.pstall,     s.pipe_ctrl_X.nstall  )
+    s.connect( s.pipe_ctrl_M.psquash,    s.pipe_ctrl_X.nsquash )
+    s.connect( s.pipe_ctrl_M.pipereg_en, s.pipe_en_M           )
+
+    s.pipe_cs_M = Wire( CS_WIDTH )
+    s.inst_M    = Wire( 8 )
+
     @s.combinational
     def comb_M():
 
@@ -811,6 +730,18 @@ class ParcProcPipelinedMulCtrl( Model ):
     #-------------------------------------------------------------------
     # W Stage
     #-------------------------------------------------------------------
+
+    # pipe_ctrl_W
+
+    s.pipe_ctrl_W = PipeCtrl()
+
+    s.connect( s.pipe_ctrl_W.pvalid,     s.pipe_ctrl_M.nvalid  )
+    s.connect( s.pipe_ctrl_W.pstall,     s.pipe_ctrl_M.nstall  )
+    s.connect( s.pipe_ctrl_W.psquash,    s.pipe_ctrl_M.nsquash )
+    s.connect( s.pipe_ctrl_W.pipereg_en, s.pipe_en_W           )
+
+    s.pipe_cs_W = Wire( CS_WIDTH )
+    s.inst_W    = Wire( 8 )
 
     @s.combinational
     def comb_W():
