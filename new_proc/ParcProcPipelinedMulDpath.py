@@ -258,7 +258,11 @@ class ParcProcPipelinedMulDpath( Model ):
 
     # register file      # TODO: add test for writing to zero
 
-    s.rf = RegisterFile( nbits=32, nregs=32, rd_ports=2, const_zero=True )
+    s.rf = RegisterFile( nbits     = 32,
+                         nregs     = 32,
+                         rd_ports  = 2,
+                         wr_ports  = 2,
+                         const_zero= True )
 
     s.connect( s.rf.rd_addr[0], s.ir_reg_D.out[ isa.RS ] )
     s.connect( s.rf.rd_addr[1], s.ir_reg_D.out[ isa.RT ] )
@@ -511,9 +515,9 @@ class ParcProcPipelinedMulDpath( Model ):
     s.connect( s.res_reg_W.in_, s.wb_mux_M.out  )
     s.connect( s.res_reg_W.en,  s.pipe_en_W     )
 
-    s.connect( s.rf.wr_en,      s.rf_wen_W      )
-    s.connect( s.rf.wr_addr,    s.rf_waddr_W    )
-    s.connect( s.rf.wr_data,    s.res_reg_W.out )
+    s.connect( s.rf.wr_en[0],      s.rf_wen_W      )
+    s.connect( s.rf.wr_addr[0],    s.rf_waddr_W    )
+    s.connect( s.rf.wr_data[0],    s.res_reg_W.out )
 
     s.connect( s.res_reg_W.out, s.op_byp_W      )
 
