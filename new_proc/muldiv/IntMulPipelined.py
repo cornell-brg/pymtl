@@ -82,7 +82,12 @@ class Multiplier( Model ):
 
   def elaborate_logic( s ):
 
-    s.regs = [ Wire( s.nbits ) for x in range( s.nstages ) ]
+    s.regs    = [ Wire( s.nbits ) for x in range( s.nstages ) ]
+    s.mul_out = Wire( 2*s.nbits )
+
+    @s.combinational
+    def mult_logic():
+      s.mul_out.value = s.a * s.b
 
     @s.posedge_clk
     def mult_logic():
@@ -92,7 +97,7 @@ class Multiplier( Model ):
 
       else:
         if s.enables[0]:
-          s.regs[0].next = (s.a * s.b)[:32]
+          s.regs[0].next = s.mul_out[0:32]
 
         for i in range( 1, s.nstages ):
           if s.enables[i]:
