@@ -70,6 +70,12 @@ def mul_pipeline_addi_waw():
       addiu $1, $0,  2
       mul   $3, $2, $1
       addiu $3, $2,  1
+      nop
+      nop
+      nop
+      nop
+      nop
+      nop
       mtc0  $3, $1
   """
     + test_end )
@@ -87,6 +93,11 @@ def mul_pipeline_add_waw():
       addiu $1, $0,  3
       mul   $3, $2, $1
       addu  $3, $2, $2
+      nop
+      nop
+      nop
+      nop
+      nop
       mtc0  $3, $1
   """
     + test_end )
