@@ -253,10 +253,12 @@ class ParcProcPipelinedMulCtrl( Model ):
       # imemreq_val
 
       s.imemreq_val.value =  ( s.go_bit.value and
-                                  ( s.pc_reg_full_P.value or
-                                    s.pipe_ctrl_F.psquash or
-                                  ( not s.pc_reg_full_P.value and
-                                    s.imemreq_enq_val_P.value ) ) )
+                               (  ( s.pc_reg_full_P.value and
+                                    not s.pipe_ctrl_F.pstall )
+                               or ( s.pipe_ctrl_F.psquash )
+                               or ( not s.pc_reg_full_P.value and
+                                    s.imemreq_enq_val_P.value )
+                             ))
 
       # next valid bit for F stage
 
