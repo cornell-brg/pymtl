@@ -558,44 +558,55 @@ class ParcProcPipelinedMulCtrl( Model ):
     @s.posedge_clk
     def seq_Y():
 
-      cp2_busy_stall_X = \
+      cp2_stall_X = \
         ( s.pipe_ctrl_X.pipereg_val
           and not s.from_cp2
           and s.cp2_go_X
         )
 
-      mult_enq = s.muldivreq_val_D  and s.muldivreq_rdy_D and \
-                 s.pipe_decode_ctrl_D.cs[ MD_FN ] == md_mul
-
-      mult_deq = s.muldivresp_val_X and s.muldivresp_rdy_X and s.pipe_val_Y[3]
-
       #if not WB stall
-      if not cp2_busy_stall_X:
+      if not cp2_stall_X:
 
-        s.pipe_val_Y[0].next = mult_enq
+        s.pipe_val_Y[0].next = s.mul_enq
         s.pipe_val_Y[1].next = s.pipe_val_Y[0]
         s.pipe_val_Y[2].next = s.pipe_val_Y[1]
         s.pipe_val_Y[3].next = s.pipe_val_Y[2]
 
-        s.pipe_cs_Y[0].next = s.pipe_decode_ctrl_D.cs if mult_enq else 0
+        s.pipe_cs_Y[0].next = s.pipe_decode_ctrl_D.cs if s.mul_enq else 0
         s.pipe_cs_Y[1].next = s.pipe_cs_Y[0]
         s.pipe_cs_Y[2].next = s.pipe_cs_Y[1]
         s.pipe_cs_Y[3].next = s.pipe_cs_Y[2]
 
-        enq_waddr           = s.pipe_decode_ctrl_D.cs[ RF_WADDR ]
-        deq_waddr           = s.pipe_cs_Y[3]         [ RF_WADDR ]
-        scoreboard_conflict = enq_waddr == deq_waddr
+        if       s.mul_enq and not s.mul_deq:
+          s.scoreboard_Y[ s.mul_enq_waddr ].next = 1
+        elif not s.mul_enq and     s.mul_deq:
+          s.scoreboard_Y[ s.mul_deq_waddr ].next = 0
+        elif     s.mul_enq and     s.mul_deq and not s.scoreboard_hzd:
+          s.scoreboard_Y[ s.mul_enq_waddr ].next = 1
+          s.scoreboard_Y[ s.mul_deq_waddr ].next = 0
 
-        if       mult_enq and not mult_deq:
-          s.scoreboard_Y[ enq_waddr ].next = 1
-        elif not mult_enq and     mult_deq:
-          s.scoreboard_Y[ deq_waddr ].next = 0
-        elif     mult_enq and     mult_deq and not scoreboard_conflict:
-          s.scoreboard_Y[ enq_waddr ].next = 1
-          s.scoreboard_Y[ deq_waddr ].next = 0
+    s.mul_enq        = Wire( 1 )
+    s.mul_enq_waddr  = Wire( 5 )
+    s.scoreboard_hzd = Wire( 1 )
+
+    @s.combinational
+    def comb_Y1():
+      s.mul_enq.value = s.muldivreq_val_D  and s.muldivreq_rdy_D and \
+                        s.pipe_decode_ctrl_D.cs[ MD_FN ] == md_mul
+
+      s.mul_enq_waddr.value  = s.pipe_decode_ctrl_D.cs[ RF_WADDR ]
+      s.scoreboard_hzd.value = s.mul_enq_waddr == s.mul_deq_waddr
+
+    s.mul_deq       = Wire( 1 )
+    s.mul_deq_waddr = Wire( 5 )
 
     @s.combinational
     def comb_Y3():
+
+      s.mul_deq.value = s.muldivresp_val_X and s.muldivresp_rdy_X and \
+                        s.pipe_val_Y[3]
+
+      s.mul_deq_waddr.value = s.pipe_cs_Y[3][ RF_WADDR ]
       s.rf_waddr_W[1].value = s.pipe_cs_Y[3][ RF_WADDR ]
       s.rf_wen_W  [1].value = s.pipe_val_Y[3]  and \
                               s.muldivresp_val_X and s.muldivresp_rdy_X
