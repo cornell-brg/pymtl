@@ -8,6 +8,7 @@ from new_pmlib import Mux
 
 from new_pmlib.PipeCtrl          import PipeCtrl
 from ParcProc5stBypassDecodeCtrl import ParcProc5stBypassDecodeCtrl
+from ParcProc5stBypassDecodeCtrl import md_mul
 
 import ParcISA as isa
 
@@ -342,6 +343,8 @@ class ParcProcPipelinedMulCtrl( Model ):
 
     s.connect( s.pipe_decode_ctrl_D.inst_bits, s.decode_inst_mux.out )
 
+    s.enable_x_stage_D = Wire( 1 )
+
     @s.combinational
     def comb_D():
 
@@ -446,8 +449,28 @@ class ParcProcPipelinedMulCtrl( Model ):
           )
         )
 
+      data_hazard_stall_Y =  \
+        ( s.pipe_ctrl_D.pipereg_val.value and
+        # read-after-write rs
+          ( (     s.pipe_decode_ctrl_D.cs[ RS_EN ]
+              and s.scoreboard_Y[ s.pipe_decode_ctrl_D.cs[ RS_RADDR ] ]
+            )
+          or
+        # read-after-write rt
+            (     s.pipe_decode_ctrl_D.cs[ RT_EN ]
+              and s.scoreboard_Y[ s.pipe_decode_ctrl_D.cs[ RT_RADDR ] ]
+            )
+          or
+        # write-after-write rf
+            (     s.pipe_decode_ctrl_D.cs[ RF_WEN ]
+              and s.scoreboard_Y[ s.pipe_decode_ctrl_D.cs[ RF_WADDR ] ]
+            )
+          )
+        )
+
       data_hazard_stall = \
         (   data_hazard_stall_X
+         or data_hazard_stall_Y
         )
 
       struct_hazard_mult_X = (
@@ -497,6 +520,12 @@ class ParcProcPipelinedMulCtrl( Model ):
       else:
         s.muldivreq_val_D.value = 0
 
+      # don't enable X stage if this is a multiply, use Y stage instead
+
+      #s.enable_x_stage_D.value = s.pipe_ctrl_D.nvalid
+      s.enable_x_stage_D.value = s.pipe_ctrl_D.nvalid and \
+          s.pipe_decode_ctrl_D.cs[ MD_FN ] != md_mul
+
       # no architectural state modifications
 
     #-------------------------------------------------------------------
@@ -519,12 +548,66 @@ class ParcProcPipelinedMulCtrl( Model ):
         s.cp2_go_X.next  = s.cp2_go_X
 
     #-------------------------------------------------------------------
+    # Y Stage
+    #-------------------------------------------------------------------
+
+    s.pipe_val_Y    = Wire[4]( 1 )
+    s.pipe_cs_Y     = Wire[4]( CS_WIDTH )
+    s.scoreboard_Y  = Wire( 32 )
+
+    @s.posedge_clk
+    def seq_Y():
+
+      cp2_busy_stall_X = \
+        ( s.pipe_ctrl_X.pipereg_val
+          and not s.from_cp2
+          and s.cp2_go_X
+        )
+
+      mult_enq = s.muldivreq_val_D  and s.muldivreq_rdy_D and \
+                 s.pipe_decode_ctrl_D.cs[ MD_FN ] == md_mul
+
+      mult_deq = s.muldivresp_val_X and s.muldivresp_rdy_X and s.pipe_val_Y[3]
+
+      #if not WB stall
+      if not cp2_busy_stall_X:
+
+        s.pipe_val_Y[0].next = mult_enq
+        s.pipe_val_Y[1].next = s.pipe_val_Y[0]
+        s.pipe_val_Y[2].next = s.pipe_val_Y[1]
+        s.pipe_val_Y[3].next = s.pipe_val_Y[2]
+
+        s.pipe_cs_Y[0].next = s.pipe_decode_ctrl_D.cs if mult_enq else 0
+        s.pipe_cs_Y[1].next = s.pipe_cs_Y[0]
+        s.pipe_cs_Y[2].next = s.pipe_cs_Y[1]
+        s.pipe_cs_Y[3].next = s.pipe_cs_Y[2]
+
+        enq_waddr           = s.pipe_decode_ctrl_D.cs[ RF_WADDR ]
+        deq_waddr           = s.pipe_cs_Y[3]         [ RF_WADDR ]
+        scoreboard_conflict = enq_waddr == deq_waddr
+
+        if       mult_enq and not mult_deq:
+          s.scoreboard_Y[ enq_waddr ].next = 1
+        elif not mult_enq and     mult_deq:
+          s.scoreboard_Y[ deq_waddr ].next = 0
+        elif     mult_enq and     mult_deq and not scoreboard_conflict:
+          s.scoreboard_Y[ enq_waddr ].next = 1
+          s.scoreboard_Y[ deq_waddr ].next = 0
+
+    @s.combinational
+    def comb_Y3():
+      s.rf_waddr_W[1].value = s.pipe_cs_Y[3][ RF_WADDR ]
+      s.rf_wen_W  [1].value = s.pipe_val_Y[3]  and \
+                              s.muldivresp_val_X and s.muldivresp_rdy_X
+
+    #-------------------------------------------------------------------
     # X Stage
     #-------------------------------------------------------------------
 
     s.pipe_ctrl_X = PipeCtrl()
 
-    s.connect( s.pipe_ctrl_X.pvalid,     s.pipe_ctrl_D.nvalid  )
+    #s.connect( s.pipe_ctrl_X.pvalid,     s.pipe_ctrl_D.nvalid  )
+    s.connect( s.pipe_ctrl_X.pvalid,     s.enable_x_stage_D    )
     s.connect( s.pipe_ctrl_X.pstall,     s.pipe_ctrl_D.nstall  )
     s.connect( s.pipe_ctrl_X.psquash,    s.pipe_ctrl_D.nsquash )
     s.connect( s.pipe_ctrl_X.pipereg_en, s.pipe_en_X           )
@@ -638,12 +721,7 @@ class ParcProcPipelinedMulCtrl( Model ):
 
       # muldivresp_rdy calculations
 
-      if (    s.pipe_ctrl_X.pipereg_val.value
-          and not s.pipe_ctrl_X.nstall.value
-          and s.pipe_cs_X[ MD_EN ].value ):
-        s.muldivresp_rdy_X.value = 1
-      else:
-        s.muldivresp_rdy_X.value = 0
+      s.muldivresp_rdy_X.value = not s.pipe_ctrl_X.nstall
 
       # dmemreq_val calculations
 

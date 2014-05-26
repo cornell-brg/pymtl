@@ -257,13 +257,13 @@ class ParcProcPipelinedMulDpath( Model ):
     s.connect( s.ir_reg_D.en,   s.pipe_en_D           )
     s.connect( s.ir_reg_D.out,  s.inst_D              )
 
-    # register file      # TODO: add test for writing to zero
+    # register file
 
-    s.rf = RegisterFile( nbits     = 32,
-                         nregs     = 32,
-                         rd_ports  = 2,
-                         wr_ports  = 2,
-                         const_zero= True )
+    s.rf = RegisterFile( nbits      = 32,
+                         nregs      = 32,
+                         rd_ports   = 2,
+                         wr_ports   = 2,
+                         const_zero = True )
 
     s.connect( s.rf.rd_addr[0], s.ir_reg_D.out[ isa.RS ] )
     s.connect( s.rf.rd_addr[1], s.ir_reg_D.out[ isa.RT ] )
@@ -516,12 +516,12 @@ class ParcProcPipelinedMulDpath( Model ):
     s.connect( s.res_reg_W.in_, s.wb_mux_M.out  )
     s.connect( s.res_reg_W.en,  s.pipe_en_W     )
 
-    s.connect( s.rf.wr_en,      s.rf_wen_W  [0] )
-    s.connect( s.rf.wr_addr,    s.rf_waddr_W[0] )
-    s.connect( s.rf.wr_data,    s.res_reg_W.out )
-    s.connect( s.rf.wr_en2,     s.rf_wen_W  [1] )
-    s.connect( s.rf.wr_addr2,   s.rf_waddr_W[1] )
-    #s.connect( s.rf.wr_data2,    s.res_reg_W.out )
+    s.connect( s.rf.wr_en,      s.rf_wen_W  [0]    )
+    s.connect( s.rf.wr_addr,    s.rf_waddr_W[0]    )
+    s.connect( s.rf.wr_data,    s.res_reg_W.out    )
+    s.connect( s.rf.wr_en2,     s.rf_wen_W  [1]    )
+    s.connect( s.rf.wr_addr2,   s.rf_waddr_W[1]    )
+    s.connect( s.rf.wr_data2,   s.muldiv_X.out.msg )
 
     s.connect( s.res_reg_W.out, s.op_byp_W      )
 

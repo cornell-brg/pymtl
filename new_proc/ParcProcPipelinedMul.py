@@ -184,6 +184,13 @@ class ParcProcPipelinedMul( Model ):
       D_str = "{:^5s}".format(
          isa.inst_to_str[s.ctrl.pipe_decode_ctrl_D.inst.value.uint()] )
 
+    # Y stage
+
+    Y_str  = ''.join([ [' ','*'][x] for x in s.ctrl.pipe_val_Y ])
+    #Y_str += '{} '.format( s.ctrl.scoreboard_Y )
+    Y_str += "{:2}".format( s.ctrl.rf_waddr_W[1].uint() if
+                            s.ctrl.rf_wen_W[1] else ' ' )
+
     # X stage
 
     if not s.ctrl.pipe_ctrl_X.pipereg_val.value:
@@ -221,7 +228,8 @@ class ParcProcPipelinedMul( Model ):
          isa.inst_to_str[s.ctrl.inst_W.value.uint()] )
 
     pipeline_str = ( P_str + "|" + F_str + "|" + D_str + "|"
-                   + X_str + "|" + M_str + "|"
-                   + W_str )
+                   + Y_str + " " + X_str + "|" + M_str + "|"
+                   + W_str
+                   )
 
     return pipeline_str
