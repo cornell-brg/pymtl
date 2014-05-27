@@ -842,7 +842,6 @@ class ParcProcPipelinedMulCtrl( Model ):
       # idempotent control signals
 
       s.rf_waddr_W[0].value = s.pipe_cs_W[ RF_WADDR ].value
-      s.rf_waddr_W[1].value = 0
 
       # osquash signal
 
@@ -869,10 +868,8 @@ class ParcProcPipelinedMulCtrl( Model ):
         )
 
         s.rf_wen_W[0].value = s.pipe_cs_W[ RF_WEN ].value
-        s.rf_wen_W[1].value = 0
 
       else:
         s.cp0_status_wen_W.value = 0
         s.cp0_stats_wen_W.value  = 0
         s.rf_wen_W[0].value = 0
-        s.rf_wen_W[1].value = 0
