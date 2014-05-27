@@ -735,7 +735,8 @@ class ParcProcPipelinedMulCtrl( Model ):
 
       # muldivresp_rdy calculations
 
-      s.muldivresp_rdy_X.value = not s.pipe_ctrl_X.nstall
+      s.muldivresp_rdy_X.value = not s.pipe_ctrl_X.nstall \
+                                 or  s.pipe_val_Y[3]
 
       # dmemreq_val calculations
 
