@@ -1,11 +1,15 @@
 #=======================================================================
 
-from new_pymtl                  import *
-from new_pmlib                  import mem_msgs
-from new_pmlib                  import InValRdyBundle, OutValRdyBundle
-from new_proc.ParcProc5stBypass import ParcProc5stBypass
-from new_mem                    import DirectMappedWriteBackCache
-from MatrixVecCOP               import MatrixVecCOP
+from new_pymtl                     import *
+from new_pmlib                     import mem_msgs
+from new_pmlib                     import InValRdyBundle, OutValRdyBundle
+from new_proc.ParcProcPipelinedMul import ParcProcPipelinedMul
+from MatrixVecCOP                  import MatrixVecCOP
+
+# Cache with single-cycle hit lantency
+from new_cache.DirectMappedWriteBackCache import DirectMappedWriteBackCache
+
+Processor = ParcProcPipelinedMul
 
 #-----------------------------------------------------------------------
 # Tile
@@ -39,7 +43,7 @@ class Tile( Model ):
     nlanes      = 1
     nmul_stages = 4
 
-    s.proc     = ParcProc5stBypass( reset_vector=0x00000400 )
+    s.proc     = Processor( reset_vector=0x00000400 )
     s.cp2      = MatrixVecCOP( nlanes, nmul_stages,
                                cop_addr_nbits=5,
                                cop_data_nbits=32,
@@ -142,9 +146,7 @@ class Tile( Model ):
   #---------------------------------------------------------------------
   def line_trace( s ):
     return s.proc.line_trace() + s.cp2.line_trace()
-  #  return s.proc.line_trace() + \
-  #"[] {} {} {} []".format( s.proc.dpath.snoop_unit_F.in_, s.proc.dpath.snoop_unit_F.out, s.proc.dpath.imemresp_msg ) + \
-  #"{} {}".format(s.proc.imemreq, s.proc.imemresp)
-  ##"{} {}".format(s.proc.imemresp, s.icache.cacheresp) + \
-  ##s.icache.line_trace()
+    #return s.proc.line_trace() + \
+    #    " I$ {} {}".format(s.proc.imemreq, s.proc.imemresp) + \
+    #    " D$ {} {}".format(s.proc.dmemreq, s.proc.dmemresp)
 

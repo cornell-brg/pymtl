@@ -2,11 +2,12 @@
 # IntMulDivRTL.py
 #=======================================================================
 
-from new_pymtl     import *
-from new_pmlib     import InValRdyBundle, OutValRdyBundle
-from IntDivIterRTL import IntDivIterRTL
-from new_imul      import IntMulIterVarLat
-from muldiv_msg    import BitStructIndex
+from new_pymtl       import *
+from new_pmlib       import InValRdyBundle, OutValRdyBundle
+from IntDivIterRTL   import IntDivIterRTL
+from new_imul        import IntMulIterVarLat
+from IntMulPipelined import IntMulPipelined
+from muldiv_msg      import BitStructIndex
 
 import new_pmlib
 
@@ -21,10 +22,11 @@ class IntMulDivRTL( Model ):
   #---------------------------------------------------------------------
   # __init__
   #---------------------------------------------------------------------
-  def __init__( s ):
+  def __init__( s, mult_nstages=0 ):
 
     s.in_ = InValRdyBundle ( s.idx.length )
     s.out = OutValRdyBundle( 32 )
+    s.mult_nstages = mult_nstages
 
   #---------------------------------------------------------------------
   # elaborate_logic
@@ -34,7 +36,10 @@ class IntMulDivRTL( Model ):
     s.in_op  = Wire( 1 )  # determines mul/div
     s.op     = Wire( 1 )
 
-    s.intMul = IntMulIterVarLat()
+    if   s.mult_nstages == 0:
+      s.intMul = IntMulIterVarLat()
+    else:
+      s.intMul = IntMulPipelined( nstages = s.mult_nstages )
     s.intDiv = IntDivIterRTL()
 
     @s.combinational
