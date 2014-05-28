@@ -245,6 +245,7 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
     #                                           packets_recv )
 
   print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
+  return [sim.ncycles, packets_gen, packets_recv]
 
 #-------------------------------------------------------------------------
 # test_py_func
@@ -273,6 +274,7 @@ def test_func( model_class, sim_class, opts ):
                   opts.verbose )         # verbose
 
   print "Simulation done! Executed: {} cycles".format( sim.ncycles )
+  return results
 
 #-------------------------------------------------------------------------
 # main
@@ -295,4 +297,5 @@ def main():
 
   test_func( model_class, sim_class, opts )
 
-main()
+if __name__ == "__main__":
+  main()
