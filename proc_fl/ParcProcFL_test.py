@@ -954,6 +954,10 @@ import pisa.pisa_inst_mtc2_test
 def test_mtc2_fl( name, test ):
   run_test( test )
 
+#-------------------------------------------------------------------------
+# mtc2 (with cycle-level mvmult impl)
+#-------------------------------------------------------------------------
+
 @pytest.mark.parametrize( "name,test", [
   asm_test( pisa.pisa_inst_mtc2_test.gen_basic_test ),
 ])

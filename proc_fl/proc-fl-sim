@@ -8,8 +8,8 @@
 #     --trace    Turn on line tracing
 #
 #     --impl     Choose MatrixVec implementation (default fl)
-#                 fl : functional-level model
-#                 cl : cycle-level model
+#                  fl : functional-level model
+#                  cl : cycle-level model
 #
 # The simulator will load the given ELF file. Assumes that the program
 # has been compiled such that the start of the program is at 0x1000. The
