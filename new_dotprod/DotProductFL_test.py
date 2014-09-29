@@ -5,7 +5,7 @@
 
 from new_pymtl        import *
 from new_pmlib        import TestSource, TestMemory, mem_msgs
-from MatrixVecFL      import DotProduct
+from DotProductFL     import DotProduct
 from new_pmlib        import MemMsg
 from new_pmlib        import CP2Msg
 
