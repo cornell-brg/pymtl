@@ -2,7 +2,7 @@
 # Bits counters for imul
 #=========================================================================
 
-from new_pymtl import *
+from pymtl import *
 
 from new_pmlib.arith import RightLogicalShifter
 

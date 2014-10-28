@@ -2,7 +2,7 @@
 # Bits counters Test Suite
 #=========================================================================
 
-from new_pymtl import *
+from pymtl import *
 from new_pmlib import *
 
 from bitscount import *

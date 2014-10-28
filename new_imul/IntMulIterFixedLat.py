@@ -2,7 +2,7 @@
 # Lab 1 - Iterative Fixed Latency Integer Multiplier Unit
 #=========================================================================
 
-from new_pymtl  import *
+from pymtl  import *
 from muldiv_msg import BitStructIndex
 from new_pmlib  import InValRdyBundle, OutValRdyBundle
 from new_pmlib  import arith, regs, Mux

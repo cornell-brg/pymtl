@@ -2,7 +2,7 @@
 # Iterative Fixed-Latency Integer Multiplier Test Suite
 #=========================================================================
 
-from new_pymtl import *
+from pymtl import *
 
 
 from IntMulIterFixedLat import IntMulIterFixedLat

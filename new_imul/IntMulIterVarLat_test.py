@@ -8,7 +8,7 @@
 # effectively test the implementation details specific to your variable
 # latency multiplier.
 
-from new_pymtl import *
+from pymtl import *
 
 from IntMulIterVarLat import IntMulIterVarLat
 

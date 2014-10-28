@@ -2,7 +2,7 @@
 # mesh_net_RTL_v1.py
 #=========================================================================
 
-from new_pymtl            import *
+from pymtl            import *
 from new_pmlib            import InValRdyBundle, OutValRdyBundle, NetMsg
 from new_pmlib            import Crossbar
 from new_pmlib.arbiters   import RoundRobinArbiterEn

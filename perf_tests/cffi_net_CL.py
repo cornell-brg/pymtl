@@ -2,7 +2,7 @@
 # mesh_net_CL_v1.py
 #=========================================================================
 
-from new_pymtl        import *
+from pymtl            import *
 #from new_pmlib        import InValRdyBundle, OutValRdyBundle, NetMsg
 from NetObject        import NetObject
 from new_pmlib        import InValRdyBundle, OutValRdyBundle
