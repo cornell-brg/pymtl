@@ -55,14 +55,14 @@ import re
 import random
 
 from   pymtl import *
-import new_pmlib
+import pclib
 
-import new_pmlib.mem_msgs   as mem_msgs
+import pclib.mem_msgs   as mem_msgs
 
-from   new_pmlib.TestMemory     import TestMemory
-from   new_pmlib.TestMemManager import TestMemManager
+from   pclib.TestMemory     import TestMemory
+from   pclib.TestMemManager import TestMemManager
 
-from   new_pmlib.SparseMemoryImage import SparseMemoryImage
+from   pclib.SparseMemoryImage import SparseMemoryImage
 
 from DirectMappedWriteBackCache import DirectMappedWriteBackCache
 #from SetAssocWriteBackCache     import SetAssocWriteBackCache
@@ -126,10 +126,10 @@ class SimHarness (Model):
 
     # Instantiate models
 
-    s.src     = new_pmlib.TestSource ( s.creq_params.nbits, src_msgs )
+    s.src     = pclib.TestSource ( s.creq_params.nbits, src_msgs )
     s.cache   = ModelType( mem_nbytes, addr_nbits, data_nbits, line_nbits )
     s.mem     = TestMemory ( s.mreq_params, s.mresp_params, 1 )
-    s.sink    = new_pmlib.TestSink ( s.cresp_params.nbits, sink_msgs )
+    s.sink    = pclib.TestSink ( s.cresp_params.nbits, sink_msgs )
 
     s.mem_mgr = TestMemManager( s.mem, sparse_mem_img ) 
 

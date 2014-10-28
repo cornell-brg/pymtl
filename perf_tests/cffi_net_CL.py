@@ -3,11 +3,11 @@
 #=========================================================================
 
 from pymtl            import *
-#from new_pmlib        import InValRdyBundle, OutValRdyBundle, NetMsg
+#from pclib        import InValRdyBundle, OutValRdyBundle, NetMsg
 from NetObject        import NetObject
-from new_pmlib        import InValRdyBundle, OutValRdyBundle
-#from new_pmlib.queues import InValRdyQueue,  OutValRdyQueue
-from new_pmlib.queues import Queue
+from pclib        import InValRdyBundle, OutValRdyBundle
+#from pclib.queues import InValRdyQueue,  OutValRdyQueue
+from pclib.queues import Queue
 from collections      import deque
 from math             import sqrt
 from copy import copy

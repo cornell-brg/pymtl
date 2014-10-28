@@ -30,7 +30,7 @@ import random
 
 from cffi        import FFI
 from collections import deque
-from new_pmlib   import NetMsg
+from pclib   import NetMsg
 from NetObject   import NetObject
 
 #-------------------------------------------------------------------------

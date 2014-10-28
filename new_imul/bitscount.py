@@ -4,7 +4,7 @@
 
 from pymtl import *
 
-from new_pmlib.arith import RightLogicalShifter
+from pclib.arith import RightLogicalShifter
 
 #-------------------------------------------------------------------------
 # Bits Counter Tree Style

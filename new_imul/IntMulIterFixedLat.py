@@ -4,8 +4,8 @@
 
 from pymtl  import *
 from muldiv_msg import BitStructIndex
-from new_pmlib  import InValRdyBundle, OutValRdyBundle
-from new_pmlib  import arith, regs, Mux
+from pclib  import InValRdyBundle, OutValRdyBundle
+from pclib  import arith, regs, Mux
 
 # Define datapath and control unit models here
 

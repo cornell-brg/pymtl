@@ -2,7 +2,7 @@
 # Modular Python Build System Subproject Makefile Fragment
 #=========================================================================
 
-new_mem_deps = new_pymtl new_pmlib
+new_mem_deps = pymtl pmlib
 
 new_mem_srcs = \
   SRAMs.py \
