@@ -3,14 +3,14 @@
 #=========================================================================
 # parc processor 5 stage bypassing pipeline control unit
 
-from pymtl           import *
-from muldiv.muldiv_msg   import BitStructIndex as md_msg
-from muldiv.IntMulDivRTL import IntMulDivRTL
-from pclib           import RegisterFile
-from ALU                 import ALU
-from SnoopUnit           import SnoopUnit
-from misc_units          import BranchTarget
-from misc_units          import JumpTarget
+from pymtl                      import *
+from pclib                      import RegisterFile
+from ..parc.ALU                 import ALU
+from ..parc.SnoopUnit           import SnoopUnit
+from ..parc.misc_units          import BranchTarget
+from ..parc.misc_units          import JumpTarget
+from ..parc.muldiv.muldiv_msg   import BitStructIndex as md_msg
+from ..parc.muldiv.IntMulDivRTL import IntMulDivRTL
 
 import pclib
 import ParcISA as isa
