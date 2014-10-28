@@ -4,9 +4,9 @@
 
 from pymtl              import *
 from pclib              import TestSource, TestSink
-from new_imul.IntMulBL_test import createMulDivMessage
-from new_imul.IntMulBL_test import B
-from new_imul.IntMulBL_test import idx
+from labs.imul.IntMulBL_test import createMulDivMessage
+from labs.imul.IntMulBL_test import B
+from labs.imul.IntMulBL_test import idx
 from muldiv_msg             import BitStructIndex
 from IntMulDivCL            import IntMulDivCL
 
@@ -29,13 +29,13 @@ test_msgs_all = []
 random.seed(0xdeadbeef)
 
 # Import test data
-from new_imul.IntMulBL_test import mul_test_msgs_small_pp
-from new_imul.IntMulBL_test import mul_test_msgs_small_np
-from new_imul.IntMulBL_test import mul_test_msgs_small_pn
-from new_imul.IntMulBL_test import mul_test_msgs_small_nn
-from new_imul.IntMulBL_test import mul_test_msgs_large_pp
-from new_imul.IntMulBL_test import mul_test_msgs_large_nn
-from new_imul.IntMulBL_test import mul_test_msgs_random
+from labs.imul.IntMulBL_test import mul_test_msgs_small_pp
+from labs.imul.IntMulBL_test import mul_test_msgs_small_np
+from labs.imul.IntMulBL_test import mul_test_msgs_small_pn
+from labs.imul.IntMulBL_test import mul_test_msgs_small_nn
+from labs.imul.IntMulBL_test import mul_test_msgs_large_pp
+from labs.imul.IntMulBL_test import mul_test_msgs_large_nn
+from labs.imul.IntMulBL_test import mul_test_msgs_random
 from IntDivBL_test          import div_test_msgs_small_pp
 from IntDivBL_test          import div_test_msgs_small_np
 from IntDivBL_test          import div_test_msgs_small_pn

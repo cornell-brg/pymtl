@@ -5,7 +5,7 @@
 from pymtl    import *
 from pclib    import InValRdyBundle, OutValRdyBundle
 from IntDivIterCL import IntDivIterCL
-from new_imul     import IntMulIterVarLat
+from labs.imul     import IntMulIterVarLat
 from muldiv_msg   import BitStructIndex
 
 import pclib

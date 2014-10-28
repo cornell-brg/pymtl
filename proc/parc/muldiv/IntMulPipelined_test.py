@@ -5,10 +5,10 @@
 from pymtl              import *
 from IntMulPipelined        import IntMulPipelined as IntMulIterVarLat
 
-from new_imul.IntMulBL_test import run_imul_test
-from new_imul.IntMulBL_test import B
-from new_imul.muldiv_msg    import BitStructIndex
-from new_imul.muldiv_msg    import createMulDivMessage
+from labs.imul.IntMulBL_test import run_imul_test
+from labs.imul.IntMulBL_test import B
+from labs.imul.muldiv_msg    import BitStructIndex
+from labs.imul.muldiv_msg    import createMulDivMessage
 
 idx = BitStructIndex()
 
@@ -16,7 +16,7 @@ idx = BitStructIndex()
 # IntMulIterVarLat unit test for small positive * positive
 #-------------------------------------------------------------------------
 
-from new_imul.IntMulBL_test import mul_test_msgs_small_pp
+from labs.imul.IntMulBL_test import mul_test_msgs_small_pp
 
 def test_small_pp( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_pp.vcd",
@@ -27,7 +27,7 @@ def test_small_pp( dump_vcd, test_verilog ):
 # IntMulIterVarLat unit test for small negative * positive
 #-------------------------------------------------------------------------
 
-from new_imul.IntMulBL_test import mul_test_msgs_small_np
+from labs.imul.IntMulBL_test import mul_test_msgs_small_np
 
 def test_small_np( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_np.vcd",
@@ -38,7 +38,7 @@ def test_small_np( dump_vcd, test_verilog ):
 # IntMulIterVarLat unit test for small positive * negative
 #-------------------------------------------------------------------------
 
-from new_imul.IntMulBL_test import mul_test_msgs_small_pn
+from labs.imul.IntMulBL_test import mul_test_msgs_small_pn
 
 def test_small_pn( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_pn.vcd",
@@ -49,7 +49,7 @@ def test_small_pn( dump_vcd, test_verilog ):
 # IntMulIterVarLat unit test for small negative * negative
 #-------------------------------------------------------------------------
 
-from new_imul.IntMulBL_test import mul_test_msgs_small_nn
+from labs.imul.IntMulBL_test import mul_test_msgs_small_nn
 
 def test_small_nn( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_small_nn.vcd",
@@ -60,7 +60,7 @@ def test_small_nn( dump_vcd, test_verilog ):
 # IntMulIterVarLat unit test for large positive * positive
 #-------------------------------------------------------------------------
 
-from new_imul.IntMulBL_test import mul_test_msgs_large_pp
+from labs.imul.IntMulBL_test import mul_test_msgs_large_pp
 
 def test_large_pp( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_large_pp.vcd",
@@ -71,7 +71,7 @@ def test_large_pp( dump_vcd, test_verilog ):
 # IntMulIterVarLat unit test for large negative * negative
 #-------------------------------------------------------------------------
 
-from new_imul.IntMulBL_test import mul_test_msgs_large_nn
+from labs.imul.IntMulBL_test import mul_test_msgs_large_nn
 
 def test_large_nn( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_large_nn.vcd",
@@ -82,7 +82,7 @@ def test_large_nn( dump_vcd, test_verilog ):
 # IntMulIterVarLat unit test with delay
 #-------------------------------------------------------------------------
 
-from new_imul.IntMulBL_test import test_msgs_all
+from labs.imul.IntMulBL_test import test_msgs_all
 
 def test_delay5x10( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_delay50x50.vcd",
@@ -93,7 +93,7 @@ def test_delay5x10( dump_vcd, test_verilog ):
 # IntMulIterVarLat random testing
 #-------------------------------------------------------------------------
 
-from new_imul.IntMulBL_test import mul_test_msgs_random
+from labs.imul.IntMulBL_test import mul_test_msgs_random
 
 def test_random( dump_vcd, test_verilog ):
   run_imul_test( dump_vcd, "pex-imul-IntMulIterVarLat_test_random.vcd",
