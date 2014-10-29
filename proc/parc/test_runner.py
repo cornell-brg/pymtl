@@ -53,6 +53,12 @@ class TestHarness( Model ):
   def done( s ):
     return s.proc_mgr.done.value
 
+  #-----------------------------------------------------------------------
+  # cleanup
+  #-----------------------------------------------------------------------
+  def cleanup( s ):
+    del s.mem.mem.mem[:]
+
   #---------------------------------------------------------------------
   # line_trace
   #---------------------------------------------------------------------
@@ -107,6 +113,8 @@ def run_proc_test( ModelType, test_verilog, dump_vcd, vcd_file, input_list ):
   sim.cycle()
   sim.cycle()
   sim.cycle()
+
+  model.cleanup()
 
 #-----------------------------------------------------------------------
 # run_stall_proc_test
