@@ -1,4 +1,4 @@
-from pymtl.SignalValue import CreateWrappedClass
+from pymtl import CreateWrappedClass
 
 class _NetObject( object ):
 
