@@ -2,11 +2,11 @@
 # Lab 1 - Iterative Variable Latency Integer Multiplier Unit
 #=========================================================================
 
-from pymtl  import *
-from muldiv_msg import BitStructIndex
-from pclib  import InValRdyBundle, OutValRdyBundle
-from pclib  import arith, regs, Mux
-from bitscount  import *
+from pymtl        import *
+from muldiv_msg   import BitStructIndex
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from pclib.rtl    import arith, Mux, Reg, RegRst, RegEn, RegEnRst
+from bitscount    import *
 
 # Define datapath and control unit models here
 
@@ -166,17 +166,17 @@ class IntMulIterVarLatDpath( Model ):
 
     # A register
 
-    s.a_reg = regs.Reg(64)
+    s.a_reg = Reg(64)
     s.connect( s.a_reg.in_, s.a_mux.out )
 
     # B register
 
-    s.b_reg = regs.Reg(32)
+    s.b_reg = Reg(32)
     s.connect( s.b_reg.in_, s.b_mux.out )
 
     # Result register
 
-    s.result_reg = m = regs.RegEn(64)
+    s.result_reg = m = RegEn(64)
     s.connect_dict({
       m.en  : s.c2d.result_en,
       m.in_ : s.result_mux.out,
@@ -313,7 +313,7 @@ class IntMulIterVarLatCtrl( Model ):
     s.STATE_CALC  = 2
     s.STATE_DONE  = 3
 
-    s.state    = regs.RegRst( s.STATE_NBITS, reset_value = s.STATE_IDLE )
+    s.state    = RegRst( s.STATE_NBITS, reset_value = s.STATE_IDLE )
 
     #-----------------------------------------------------------------------
     # State transitions

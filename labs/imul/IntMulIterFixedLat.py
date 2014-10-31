@@ -2,10 +2,10 @@
 # Lab 1 - Iterative Fixed Latency Integer Multiplier Unit
 #=========================================================================
 
-from pymtl  import *
-from muldiv_msg import BitStructIndex
-from pclib  import InValRdyBundle, OutValRdyBundle
-from pclib  import arith, regs, Mux
+from pymtl        import *
+from muldiv_msg   import BitStructIndex
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from pclib.rtl    import arith, Mux, Reg, RegRst, RegEn, RegEnRst
 
 # Define datapath and control unit models here
 
@@ -80,12 +80,12 @@ class IntMulIterFixedLatDpath( Model ):
 
     # A register
 
-    s.in_msg_a_reg = regs.Reg(32)
+    s.in_msg_a_reg = Reg(32)
     s.connect( s.in_msg_a_reg.in_, s.in_msg_a )
 
     # B register
 
-    s.in_msg_b_reg = regs.Reg(32)
+    s.in_msg_b_reg = Reg(32)
     s.connect( s.in_msg_b_reg.in_, s.in_msg_b )
 
     #---------------------------------------------------------------------
@@ -154,17 +154,17 @@ class IntMulIterFixedLatDpath( Model ):
 
     # A register
 
-    s.a_reg = regs.Reg(64)
+    s.a_reg = Reg(64)
     s.connect( s.a_reg.in_, s.a_mux.out )
 
     # B register
 
-    s.b_reg = regs.Reg(32)
+    s.b_reg = Reg(32)
     s.connect( s.b_reg.in_, s.b_mux.out )
 
     # Result register
 
-    s.result_reg = m = regs.RegEn(64)
+    s.result_reg = m = RegEn(64)
     s.connect_dict({
       m.en  : s.c2d.result_en,
       m.in_ : s.result_mux.out,
@@ -280,9 +280,9 @@ class IntMulIterFixedLatCtrl( Model ):
     s.STATE_CALC  = 2
     s.STATE_DONE  = 3
 
-    s.state    = regs.RegRst( s.STATE_NBITS, reset_value = s.STATE_IDLE )
-    s.sign_bit = regs.RegEnRst( 1, reset_value = 0 )
-    s.counter  = regs.RegRst( 6, reset_value = 31 )
+    s.state    = RegRst( s.STATE_NBITS, reset_value = s.STATE_IDLE )
+    s.sign_bit = RegEnRst( 1, reset_value = 0 )
+    s.counter  = RegRst( 6, reset_value = 31 )
 
     #-----------------------------------------------------------------------
     # State transitions

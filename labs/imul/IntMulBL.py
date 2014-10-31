@@ -2,9 +2,9 @@
 # IntMul behavorial-level model
 #=========================================================================
 
-from pymtl  import *
-from pclib  import InValRdyBundle, OutValRdyBundle
-from muldiv_msg import BitStructIndex
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from muldiv_msg   import BitStructIndex
 
 class IntMulBL( Model ):
 

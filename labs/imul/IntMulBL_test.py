@@ -2,8 +2,8 @@
 # IntMul behavioral-level Test Suite
 #=========================================================================
 
-from pymtl  import *
-from pclib  import TestSource, TestSink
+from pymtl      import *
+from pclib.test import TestSource, TestSink
 from muldiv_msg import BitStructIndex
 from muldiv_msg import createMulDivMessage
 from IntMulBL   import IntMulBL

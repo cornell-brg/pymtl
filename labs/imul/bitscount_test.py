@@ -2,10 +2,9 @@
 # Bits counters Test Suite
 #=========================================================================
 
-from pymtl import *
-from pclib import *
-
-from bitscount import *
+from pymtl      import *
+from pclib.test import TestVectorSimulator
+from bitscount  import *
 
 #-------------------------------------------------------------------------
 # Bits Counter unit test
