@@ -2,14 +2,13 @@
 # IntMulDivRTL.py
 #=======================================================================
 
-from pymtl       import *
-from pclib       import InValRdyBundle, OutValRdyBundle
-from IntDivIterRTL   import IntDivIterRTL
-from labs.imul        import IntMulIterVarLat
-from IntMulPipelined import IntMulPipelined
-from muldiv_msg      import BitStructIndex
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle
 
-import pclib
+from IntDivIterRTL   import IntDivIterRTL
+from IntMulPipelined import IntMulPipelined
+from labs.imul       import IntMulIterVarLat
+from muldiv_msg      import BitStructIndex
 
 #-----------------------------------------------------------------------
 # IntMulDivRTL

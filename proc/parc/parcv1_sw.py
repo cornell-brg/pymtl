@@ -2,9 +2,8 @@
 # parcv1 sw tests
 #=========================================================================
 
-from pymtl import *
-
-from pclib.SparseMemoryImage import SparseMemoryImage
+from pymtl      import *
+from pclib.test import SparseMemoryImage
 
 #---------------------------------------------------------------------------
 # String based Assembly Tests

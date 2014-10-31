@@ -2,8 +2,9 @@
 # SnoopUnit.py
 #=======================================================================
 
-from pymtl import *
-from pclib import InValRdyBundle, OutValRdyBundle, regs
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from pclib.rtl    import RegRst
 
 # State Constants
 
@@ -29,7 +30,7 @@ class SnoopUnit (Model):
 
     s.connect( s.in_.msg, s.out.msg )
 
-    s.snoop_state = regs.RegRst( 1, reset_value = 0 )
+    s.snoop_state = RegRst( 1, reset_value = 0 )
 
     #------------------------------------------------------------------
     # state_transitions

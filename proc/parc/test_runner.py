@@ -2,14 +2,12 @@
 # test_runner.py
 #=======================================================================
 
-from pymtl import *
-from pclib import SparseMemoryImage
-from pclib import TestMemory
-from pclib import mem_msgs
+from pymtl        import *
+from pclib.test   import SparseMemoryImage, TestMemory, TestProcManager
+from pclib.ifaces import mem_msgs
 
-from pclib.TestProcManager import TestProcManager
-from ParcProc5stStall          import ParcProc5stStall
-from ParcProc5stBypass         import ParcProc5stBypass
+from ParcProc5stStall  import ParcProc5stStall
+from ParcProc5stBypass import ParcProc5stBypass
 
 #-----------------------------------------------------------------------
 # TestHarness

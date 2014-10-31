@@ -6,13 +6,11 @@
 # towards negative infinity as opposed to positive infinity. We use the
 # division operator and cast it to an integer to get the right behavior.
 
-from   __future__ import division
+from __future__ import division
 
-from   pymtl      import *
-
-from pclib.ValRdyBundle import InValRdyBundle, OutValRdyBundle
-import pclib
-from   muldiv_msg import BitStructIndex
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle, valrdy
+from muldiv_msg   import BitStructIndex
 
 class IntDivIterCL (Model):
 
@@ -28,7 +26,7 @@ class IntDivIterCL (Model):
   def __init__( s ):
 
     msgIdx= BitStructIndex()
-   
+
     s.in_ = InValRdyBundle( s.idx.length )
     s.out = OutValRdyBundle( 32 )
 
@@ -68,10 +66,10 @@ class IntDivIterCL (Model):
         s.in_op    = s.in_.msg.value[s.idx.muldiv_op].uint()
 
         if   s.in_op == s.idx.DIV_OP or s.in_op == s.idx.REM_OP:
-          s.buf_a    = s.in_.msg.value[s.idx.arg_A].int() 
+          s.buf_a    = s.in_.msg.value[s.idx.arg_A].int()
           s.buf_b    = s.in_.msg.value[s.idx.arg_B].int()
         elif s.in_op == s.idx.DIVU_OP or s.in_op == s.idx.REMU_OP:
-          s.buf_a    = s.in_.msg.value[s.idx.arg_A].uint() 
+          s.buf_a    = s.in_.msg.value[s.idx.arg_A].uint()
           s.buf_b    = s.in_.msg.value[s.idx.arg_B].uint()
 
         s.buf_full = True
@@ -116,11 +114,11 @@ class IntDivIterCL (Model):
   def line_trace( s ):
 
     in_str = \
-      pclib.valrdy.valrdy_to_str( s.in_.msg.value,
+      valrdy.valrdy_to_str( s.in_.msg.value,
         s.in_.val.value, s.in_.rdy.value )
 
     out_str = \
-      pclib.valrdy.valrdy_to_str( s.out.msg.value,
+      valrdy.valrdy_to_str( s.out.msg.value,
         s.out.val.value, s.out.rdy.value )
 
     return "{} ({} {}) {}" \

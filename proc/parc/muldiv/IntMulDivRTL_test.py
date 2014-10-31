@@ -2,15 +2,16 @@
 # IntMulDivRTL_test.py
 #=======================================================================
 
-from pymtl              import *
-from pclib              import TestSource, TestSink
+import random
+
+from pymtl      import *
+from pclib.test import TestSource, TestSink
+
 from labs.imul.IntMulBL_test import createMulDivMessage
 from labs.imul.IntMulBL_test import B
 from labs.imul.IntMulBL_test import idx
-from muldiv_msg             import BitStructIndex
-from IntMulDivRTL           import IntMulDivRTL
-
-import random
+from muldiv_msg              import BitStructIndex
+from IntMulDivRTL            import IntMulDivRTL
 
 #-----------------------------------------------------------------------
 # Helpers

@@ -3,16 +3,13 @@
 #=========================================================================
 # parc processor 5 stage stalling pipeline
 
-from   pymtl import *
-from   pclib.ValRdyBundle import InValRdyBundle, OutValRdyBundle
-import pclib
-
-import ParcISA as isa
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle, mem_msgs
 
 from ParcProc5stStallCtrl  import ParcProc5stStallCtrl
 from ParcProc5stStallDpath import ParcProc5stStallDpath
-import pclib.mem_msgs as mem_msgs
-#import plab2_proc_v1.mem_msgs as mem_msgs
+
+import ParcISA as isa
 
 #-------------------------------------------------------------------------
 # parc processor 5 stage stalling pipeline

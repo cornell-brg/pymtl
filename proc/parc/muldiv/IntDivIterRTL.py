@@ -6,10 +6,10 @@
 # division operator and cast it to an integer to get the right behavior.
 
 #from __future__ import division
-from pymtl  import *
 
-from pclib  import InValRdyBundle, OutValRdyBundle
-from muldiv_msg import BitStructIndex
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from muldiv_msg   import BitStructIndex
 
 #-----------------------------------------------------------------------
 # IntDivIterRTL

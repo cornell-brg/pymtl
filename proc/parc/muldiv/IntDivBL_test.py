@@ -2,12 +2,12 @@
 # IntDivBL_test.py
 #=========================================================================
 
-from pymtl  import *
-from pclib  import TestSource, TestSink
+import random
+
+from pymtl      import *
+from pclib.test import TestSource, TestSink
 from muldiv_msg import BitStructIndex, createMulDivMessage
 from IntDivBL   import IntDivBL
-
-import random
 
 #-----------------------------------------------------------------------
 # Helpers

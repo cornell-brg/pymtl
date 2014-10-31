@@ -8,11 +8,9 @@
 
 #from   __future__ import division
 
-from   pymtl      import *
-
-from pclib.ValRdyBundle import InValRdyBundle, OutValRdyBundle
-import pclib
-from   muldiv_msg import BitStructIndex
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle, valrdy
+from muldiv_msg   import BitStructIndex
 
 class IntDivBL (Model):
 
@@ -112,11 +110,11 @@ class IntDivBL (Model):
   def line_trace( s ):
 
     in_str = \
-      pclib.valrdy.valrdy_to_str( s.in_.msg.value,
+      valrdy.valrdy_to_str( s.in_.msg.value,
         s.in_.val.value, s.in_.rdy.value )
 
     out_str = \
-      pclib.valrdy.valrdy_to_str( s.out.msg.value,
+      valrdy.valrdy_to_str( s.out.msg.value,
         s.out.val.value, s.out.rdy.value )
 
     return "{} ({} {}) {}" \

@@ -3,14 +3,13 @@
 #=========================================================================
 # parc processor 5 stage bypassing pipeline
 
-from   pymtl import *
-from pclib.ValRdyBundle import InValRdyBundle, OutValRdyBundle
-import pclib
-
-import ParcISA as isa
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle, mem_msgs
 
 from ParcProc5stBypassCtrl  import ParcProc5stBypassCtrl
 from ParcProc5stBypassDpath import ParcProc5stBypassDpath
+
+import ParcISA as isa
 
 #-------------------------------------------------------------------------
 # parc processor 5 stage stalling pipeline
@@ -26,8 +25,8 @@ class ParcProc5stBypass( Model ):
     # Interface Ports
     #---------------------------------------------------------------------
 
-    mreq  = pclib.mem_msgs.MemReqParams ( 32, 32 )
-    mresp = pclib.mem_msgs.MemRespParams( 32 )
+    mreq  = mem_msgs.MemReqParams ( 32, 32 )
+    mresp = mem_msgs.MemRespParams( 32 )
 
     # TestProcManager Interface
 

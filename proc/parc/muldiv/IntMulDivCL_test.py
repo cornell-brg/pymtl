@@ -2,15 +2,16 @@
 # IntMulDivCL_test.py
 #=======================================================================
 
-from pymtl              import *
-from pclib              import TestSource, TestSink
+import random
+
+from pymtl      import *
+from pclib.test import TestSource, TestSink
+
 from labs.imul.IntMulBL_test import createMulDivMessage
 from labs.imul.IntMulBL_test import B
 from labs.imul.IntMulBL_test import idx
-from muldiv_msg             import BitStructIndex
-from IntMulDivCL            import IntMulDivCL
-
-import random
+from muldiv_msg              import BitStructIndex
+from IntMulDivCL             import IntMulDivCL
 
 #-----------------------------------------------------------------------
 # Helpers
@@ -36,24 +37,24 @@ from labs.imul.IntMulBL_test import mul_test_msgs_small_nn
 from labs.imul.IntMulBL_test import mul_test_msgs_large_pp
 from labs.imul.IntMulBL_test import mul_test_msgs_large_nn
 from labs.imul.IntMulBL_test import mul_test_msgs_random
-from IntDivBL_test          import div_test_msgs_small_pp
-from IntDivBL_test          import div_test_msgs_small_np
-from IntDivBL_test          import div_test_msgs_small_pn
-from IntDivBL_test          import div_test_msgs_small_nn
-from IntDivBL_test          import div_test_msgs_large_pp
-from IntDivBL_test          import div_test_msgs_large_nn
-from IntDivBL_test          import div_test_msgs_random
-from IntDivBL_test          import rem_test_msgs_small_pp
-from IntDivBL_test          import rem_test_msgs_small_nn
-from IntDivBL_test          import rem_test_msgs_small_np
-from IntDivBL_test          import rem_test_msgs_small_pn
-from IntDivBL_test          import rem_test_msgs_large_pp
-from IntDivBL_test          import rem_test_msgs_large_nn
-from IntDivBL_test          import rem_test_msgs_random
-from IntDivBL_test          import div_test_msgs_legacy
-from IntDivBL_test          import rem_test_msgs_legacy
-from IntDivBL_test          import divu_test_msgs_legacy
-from IntDivBL_test          import remu_test_msgs_legacy
+from IntDivBL_test           import div_test_msgs_small_pp
+from IntDivBL_test           import div_test_msgs_small_np
+from IntDivBL_test           import div_test_msgs_small_pn
+from IntDivBL_test           import div_test_msgs_small_nn
+from IntDivBL_test           import div_test_msgs_large_pp
+from IntDivBL_test           import div_test_msgs_large_nn
+from IntDivBL_test           import div_test_msgs_random
+from IntDivBL_test           import rem_test_msgs_small_pp
+from IntDivBL_test           import rem_test_msgs_small_nn
+from IntDivBL_test           import rem_test_msgs_small_np
+from IntDivBL_test           import rem_test_msgs_small_pn
+from IntDivBL_test           import rem_test_msgs_large_pp
+from IntDivBL_test           import rem_test_msgs_large_nn
+from IntDivBL_test           import rem_test_msgs_random
+from IntDivBL_test           import div_test_msgs_legacy
+from IntDivBL_test           import rem_test_msgs_legacy
+from IntDivBL_test           import divu_test_msgs_legacy
+from IntDivBL_test           import remu_test_msgs_legacy
 
 #-----------------------------------------------------------------------
 # TestHarness

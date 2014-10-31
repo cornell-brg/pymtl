@@ -3,8 +3,8 @@
 #=========================================================================
 # ParcProc5stStall assembly tests driver
 
+from pymtl       import requires_xcc, requires_vmh
 from test_runner import run_stall_proc_test
-from pymtl   import requires_xcc, requires_vmh
 
 #---------------------------------------------------------------------------
 # 1. parcv1-addiu tests

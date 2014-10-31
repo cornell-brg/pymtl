@@ -2,13 +2,13 @@
 # IntDivIterCL_test.py
 #=======================================================================
 
-from pymtl     import *
-from pclib     import TestSource, TestSink
+import random
+
+from pymtl         import *
+from pclib.test    import TestSource, TestSink
 from muldiv_msg    import BitStructIndex
 from IntDivBL_test import run_idivrem_test
 from IntDivIterCL  import IntDivIterCL
-
-import random
 
 #-----------------------------------------------------------------------
 # Helpers

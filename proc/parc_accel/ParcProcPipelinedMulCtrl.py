@@ -3,10 +3,9 @@
 #=======================================================================
 # parc processor 5 stage bypassing pipeline control unit
 
-from pymtl import *
-from pclib import Mux
+from pymtl     import *
+from pclib.rtl import Mux, PipeCtrl
 
-from pclib.PipeCtrl          import PipeCtrl
 from ParcProc5stBypassDecodeCtrl import ParcProc5stBypassDecodeCtrl
 from ParcProc5stBypassDecodeCtrl import md_mul
 

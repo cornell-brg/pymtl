@@ -2,8 +2,9 @@
 # SnoopUnit_test
 #=======================================================================
 
-from pymtl import *
-from pclib import TestVectorSimulator
+from pymtl      import *
+from pclib.test import TestVectorSimulator
+
 from SnoopUnit import SnoopUnit
 
 #-----------------------------------------------------------------------

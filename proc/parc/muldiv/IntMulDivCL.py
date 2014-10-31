@@ -2,13 +2,14 @@
 # IntMulDivCL.py
 #=======================================================================
 
-from pymtl    import *
-from pclib    import InValRdyBundle, OutValRdyBundle
-from IntDivIterCL import IntDivIterCL
-from labs.imul     import IntMulIterVarLat
-from muldiv_msg   import BitStructIndex
-
 import pclib
+
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+
+from IntDivIterCL import IntDivIterCL
+from labs.imul    import IntMulIterVarLat
+from muldiv_msg   import BitStructIndex
 
 #-----------------------------------------------------------------------
 # IntMulDivCL
