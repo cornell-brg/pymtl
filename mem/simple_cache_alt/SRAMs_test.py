@@ -3,13 +3,15 @@
 #=======================================================================
 # Unit Tests for SRAM collections
 
-from   pymtl import *
-import pclib
+from pymtl      import *
+from pclib.test import TestVectorSimulator
 
-from   SRAMs import SRAMBitsComb_rst_1rw
-from   SRAMs import SRAMBytesComb_rst_1rw
-from   SRAMs import SRAMBitsSync_rst_1rw
-from   SRAMs import SRAMBytesSync_rst_1rw
+from SRAMs import (
+    SRAMBitsComb_rst_1rw,
+    SRAMBytesComb_rst_1rw,
+    SRAMBitsSync_rst_1rw,
+    SRAMBytesSync_rst_1rw,
+)
 
 #-----------------------------------------------------------------------
 # SRAMBitsComb_rst_1rw
@@ -58,7 +60,7 @@ def test_SRAMBitsComb_rst_1rw( dump_vcd, test_verilog ):
 
   # Run the test
 
-  sim = pclib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
+  sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
     sim.dump_vcd( "SRAMBitsComb_rst_1rw.vcd" )
   sim.run_test()
@@ -111,7 +113,7 @@ def test_SRAMBytesComb_rst_1rw( dump_vcd, test_verilog ):
 
   # Run the test
 
-  sim = pclib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
+  sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
     sim.dump_vcd( "SRAMBytesComb_rst_1rw.vcd" )
   sim.run_test()
@@ -172,7 +174,7 @@ def test_SRAMBitsSync_rst_1rw( dump_vcd, test_verilog ):
 
   # Run the test
 
-  sim = pclib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
+  sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
     sim.dump_vcd( "SRAMBitsSync_rst_1rw.vcd" )
   sim.run_test()
@@ -234,7 +236,7 @@ def test_SRAMBytesSync_rst_1rw( dump_vcd, test_verilog ):
 
   # Run the test
 
-  sim = pclib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
+  sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
     sim.dump_vcd( "SRAMBytesSync_rst_1rw.vcd" )
   sim.run_test()

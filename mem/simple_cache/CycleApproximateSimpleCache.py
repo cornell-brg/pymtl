@@ -2,16 +2,16 @@
 # CycleApproximateSimpleCache.py
 #=======================================================================
 
-from pymtl          import *
-from pclib          import InValRdyBundle, OutValRdyBundle
-from pclib          import mem_msgs
+from math import log, ceil
 
-from pclib.mem_msgs import MemReqParams, MemRespParams
-from pclib.mem_msgs import MemReqFromBits, MemRespFromBits
-from pclib.mem_msgs import MemReqToBits, MemRespToBits
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle
 
-from math               import log
-from math               import ceil
+from pclib.ifaces.mem_msgs import (
+     MemReqParams,   MemRespParams,
+     MemReqFromBits, MemRespFromBits,
+     MemReqToBits,   MemRespToBits,
+)
 
 #-----------------------------------------------------------------------
 # CL_Cache

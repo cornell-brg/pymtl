@@ -2,12 +2,9 @@
 # DirectedMappedWriteBackCache Unit Test
 #=========================================================================
 
-from   pymtl import *
-import pclib
-
-import pclib.mem_msgs   as     mem_msgs
-import pclib.valrdy     as     valrdy
-from   pclib.TestMemory import TestMemory
+from pymtl        import *
+from pclib.ifaces import valrdy, mem_msgs
+from pclib.test   import TestMemory, TestSource
 
 from TestCacheResp32Sink        import TestCacheResp32Sink
 from DirectMappedWriteBackCache import DirectMappedWriteBackCache
@@ -29,7 +26,7 @@ class TestHarness (Model):
 
     # Instantiate models
 
-    s.src   = pclib.TestSource( creq_params.nbits, src_msgs,  src_delay )
+    s.src   = TestSource( creq_params.nbits, src_msgs,  src_delay )
     s.cache = DirectMappedWriteBackCache( mem_nbytes, addr_nbits,
                                              data_nbits, line_nbits )
     s.mem   = TestMemory( mreq_params, mresp_params, 1, mem_delay )

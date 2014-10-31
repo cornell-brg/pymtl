@@ -3,13 +3,9 @@
 #=========================================================================
 # Custom Test Sink for the Caches with 32-bit data responses
 
-from   pymtl import *
-from   pclib.ValRdyBundle import InValRdyBundle, OutValRdyBundle
-import pclib
-
-import pclib.valrdy          as     valrdy
-from   pclib.TestRandomDelay import TestRandomDelay
-
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle, valrdy
+from pclib.test   import TestRandomDelay
 
 class TestCacheResp32Sink (Model):
 

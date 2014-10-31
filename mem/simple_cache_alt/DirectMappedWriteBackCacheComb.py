@@ -5,12 +5,12 @@
 # writes for the Tag and Data Arrays. Control unit implements a Moore style
 # FSM
 
-from   pymtl import *
-from   pclib.ValRdyBundle import InValRdyBundle, OutValRdyBundle
-import pclib
 import math
-from   SRAMs import SRAMBitsComb_rst_1rw
-from   SRAMs import SRAMBytesComb_rst_1rw
+
+from pymtl        import *
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle, mem_msgs, valrdy
+from pclib.rtl    import RegRst, RegEn, Mux, arith
+from SRAMs        import SRAMBitsComb_rst_1rw, SRAMBytesComb_rst_1rw
 
 #-------------------------------------------------------------------------
 # DirectMappedWriteBackCacheCtrl
@@ -122,8 +122,7 @@ class DirectMappedWriteBackCacheCtrl (Model):
     s.ST_EVICT_REQ   = 7
     s.ST_EVICT_WAIT  = 8
 
-    s.state = pclib.regs.RegRst( s.ST_NBITS,
-                                    reset_value = s.ST_IDLE )
+    s.state = RegRst( s.ST_NBITS, reset_value = s.ST_IDLE )
 
 
     #-----------------------------------------------------------------------
@@ -376,11 +375,11 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     s.addr_nbits = addr_nbits
     s.data_nbits = data_nbits
-    s.creq  = pclib.mem_msgs.MemReqParams ( s.addr_nbits, data_nbits )
-    s.cresp = pclib.mem_msgs.MemRespParams( data_nbits )
+    s.creq  = mem_msgs.MemReqParams ( s.addr_nbits, data_nbits )
+    s.cresp = mem_msgs.MemRespParams( data_nbits )
 
-    s.mreq  = pclib.mem_msgs.MemReqParams ( s.addr_nbits, line_nbits )
-    s.mresp = pclib.mem_msgs.MemRespParams( line_nbits )
+    s.mreq  = mem_msgs.MemReqParams ( s.addr_nbits, line_nbits )
+    s.mresp = mem_msgs.MemRespParams( line_nbits )
 
     # number of bytes in data "word"
 
@@ -476,7 +475,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # cachereq_addr_reg
 
-    s.cachereq_addr_reg = m = pclib.regs.RegEn( s.creq.addr_nbits )
+    s.cachereq_addr_reg = m = RegEn( s.creq.addr_nbits )
     s.connect_dict({
       m.in_ : s.cachereq_msg[ s.creq.addr_slice ],
       m.en  : s.cachereq_en
@@ -489,7 +488,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # cachereq_type_reg
 
-    s.cachereq_type_reg = m = pclib.regs.RegEn( s.creq.type_nbits )
+    s.cachereq_type_reg = m = RegEn( s.creq.type_nbits )
     s.connect_dict({
       m.in_ : s.cachereq_msg[ s.creq.type_slice ],
       m.en  : s.cachereq_en
@@ -499,7 +498,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # cachereq_data_reg
 
-    s.cachereq_data_reg = m = pclib.regs.RegEn( s.creq.data_nbits )
+    s.cachereq_data_reg = m = RegEn( s.creq.data_nbits )
     s.connect_dict({
       m.in_ : s.cachereq_msg[ s.creq.data_slice ],
       m.en  : s.cachereq_en
@@ -507,7 +506,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # cachereq_len_reg
 
-    s.cachereq_len_reg = m = pclib.regs.RegEn( s.creq.len_nbits )
+    s.cachereq_len_reg = m = RegEn( s.creq.len_nbits )
     s.connect_dict({
       m.in_ : s.cachereq_msg[ s.creq.len_slice ],
       m.en  : s.cachereq_en
@@ -526,7 +525,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # tag compare
 
-    s.tag_cmp = m = pclib.arith.EqComparator( s.tag_nbits )
+    s.tag_cmp = m = arith.EqComparator( s.tag_nbits )
     s.connect_dict({
       m.in0 : s.cachereq_addr_reg.out[ s.creq_tag ],
       m.in1 : s.tag_array.rdata,
@@ -535,7 +534,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # wdata_shifter
 
-    s.wdata_shifter = m = pclib.arith.LeftLogicalShifter( s.creq.data_nbits, 5 )
+    s.wdata_shifter = m = arith.LeftLogicalShifter( s.creq.data_nbits, 5 )
     s.connect_dict({
       m.in_   : s.cachereq_data_reg.out,
       m.shamt : s.wr_shamt
@@ -548,7 +547,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # wdata_mux
 
-    s.wdata_mux = m = pclib.Mux( 128, 2 )
+    s.wdata_mux = m = Mux( 128, 2 )
     s.connect_dict({
       m.in_[0] : s.replicate.out,
       m.in_[1] : s.memresp_msg[ s.mresp.data_slice ],
@@ -583,7 +582,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # memreq_addr_mux
 
-    s.memreq_addr_mux = m = pclib.Mux( s.addr_nbits, 2 )
+    s.memreq_addr_mux = m = Mux( s.addr_nbits, 2 )
     s.connect_dict({
       m.in_[0] : s.refill_addr_gen.addr,
       m.in_[1] : s.evict_addr_gen.addr,
@@ -599,7 +598,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # data array output response mux
 
-    s.outresp_mux = m = pclib.Mux( s.data_nbits, 4 )
+    s.outresp_mux = m = Mux( s.data_nbits, 4 )
     s.connect_dict({
       m.in_[0] : s.data_array.rdata[0:32  ],
       m.in_[1] : s.data_array.rdata[32:64 ],
@@ -610,7 +609,7 @@ class DirectMappedWriteBackCacheDpath (Model):
 
     # out data shifter
 
-    s.out_data_shifter = m = pclib.arith.RightLogicalShifter( s.creq.data_nbits, 5 )
+    s.out_data_shifter = m = arith.RightLogicalShifter( s.creq.data_nbits, 5 )
     s.connect_dict({
       m.in_   : s.outresp_mux.out,
       m.shamt : s.rd_shamt
@@ -636,11 +635,11 @@ class DirectMappedWriteBackCache (Model):
 
     # cache/memory request/response message parameters
 
-    s.creq  = pclib.mem_msgs.MemReqParams ( addr_nbits, data_nbits )
-    s.cresp = pclib.mem_msgs.MemRespParams( data_nbits )
+    s.creq  = mem_msgs.MemReqParams ( addr_nbits, data_nbits )
+    s.cresp = mem_msgs.MemRespParams( data_nbits )
 
-    s.mreq  = pclib.mem_msgs.MemReqParams ( addr_nbits, line_nbits )
-    s.mresp = pclib.mem_msgs.MemRespParams( line_nbits )
+    s.mreq  = mem_msgs.MemReqParams ( addr_nbits, line_nbits )
+    s.mresp = mem_msgs.MemRespParams( line_nbits )
 
     # number of bytes in data "word"
 
@@ -739,16 +738,16 @@ class DirectMappedWriteBackCache (Model):
 
     # Line Tracing
 
-    s.cachereq_trace  = pclib.mem_msgs.MemReqFromBits( s.creq  )
+    s.cachereq_trace  = mem_msgs.MemReqFromBits( s.creq  )
     s.connect( s.cachereq_trace.bits, s.cachereq.msg )
 
-    s.cacheresp_trace = pclib.mem_msgs.MemRespFromBits ( s.cresp )
+    s.cacheresp_trace = mem_msgs.MemRespFromBits ( s.cresp )
     s.connect( s.cacheresp_trace.bits, s.dpath.cacheresp_msg )
 
-    s.memreq_trace    = pclib.mem_msgs.MemReqFromBits( s.mreq  )
+    s.memreq_trace    = mem_msgs.MemReqFromBits( s.mreq  )
     s.connect( s.memreq_trace.bits, s.memreq.msg )
 
-    s.memresp_trace   = pclib.mem_msgs.MemRespFromBits ( s.mresp )
+    s.memresp_trace   = mem_msgs.MemRespFromBits ( s.mresp )
     s.connect( s.memresp_trace.bits, s.memresp.msg )
 
   #-----------------------------------------------------------------------
@@ -771,19 +770,19 @@ class DirectMappedWriteBackCache (Model):
     #print(s.dpath.data_array.rdata.value)
 
     cachereq_str = \
-      pclib.valrdy.valrdy_to_str( s.cachereq_trace.line_trace(),
+      valrdy.valrdy_to_str( s.cachereq_trace.line_trace(),
         s.cachereq.val.value, s.cachereq.rdy.value )
 
     cacheresp_str = \
-      pclib.valrdy.valrdy_to_str( s.cacheresp_trace.line_trace(),
+      valrdy.valrdy_to_str( s.cacheresp_trace.line_trace(),
         s.cacheresp.val.value, s.cacheresp.rdy.value )
 
     memreq_str = \
-      pclib.valrdy.valrdy_to_str( s.memreq_trace.line_trace(),
+      valrdy.valrdy_to_str( s.memreq_trace.line_trace(),
         s.memreq.val.value, s.memreq.rdy.value )
 
     memresp_str = \
-      pclib.valrdy.valrdy_to_str( s.memresp_trace.line_trace(),
+      valrdy.valrdy_to_str( s.memresp_trace.line_trace(),
         s.memresp.val.value, s.memresp.rdy.value )
 
     state_str = "? "
