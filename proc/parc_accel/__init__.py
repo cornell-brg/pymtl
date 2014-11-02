@@ -8,4 +8,4 @@
 
 # List of single-class modules
 
-from ParcProcPipelinedMul import ParcProcPipelinedMul
+from ParcProcPipelinedMul import ParcProcPipelinedMulCP2

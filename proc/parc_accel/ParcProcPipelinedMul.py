@@ -15,7 +15,7 @@ import ParcISA as isa
 # parc processor 5 stage stalling pipeline
 #-------------------------------------------------------------------------
 
-class ParcProcPipelinedMul( Model ):
+class ParcProcPipelinedMulCP2( Model ):
 
   def __init__( s, reset_vector = 0 ):
 
@@ -54,7 +54,7 @@ class ParcProcPipelinedMul( Model ):
     # Coprocessor Interface
 
     s.to_cp2   = OutValRdyBundle( 5+32 )
-    s.from_cp2 = InValRdyBundle( 32 )
+    s.from_cp2 = InValRdyBundle (   32 )
 
   #-----------------------------------------------------------------------
   # Connectivity and Logic

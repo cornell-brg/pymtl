@@ -590,26 +590,26 @@ class ParcProcPipelinedMulCtrlTest( Model ):
           and not s.from_cp2_rdy
           and s.cp2_go_X
         )
-      #if not WB stall
-      if True:
 
-        s.pipe_val_Y[0].next = s.mul_enq
-        s.pipe_val_Y[1].next = s.pipe_val_Y[0]
-        s.pipe_val_Y[2].next = s.pipe_val_Y[1]
-        s.pipe_val_Y[3].next = s.pipe_val_Y[2]
+      # TODO: doesn't wait for writeback stall? Is this okay?
 
-        s.pipe_cs_Y[0].next = s.pipe_decode_ctrl_D.cs if s.mul_enq else 0
-        s.pipe_cs_Y[1].next = s.pipe_cs_Y[0]
-        s.pipe_cs_Y[2].next = s.pipe_cs_Y[1]
-        s.pipe_cs_Y[3].next = s.pipe_cs_Y[2]
+      s.pipe_val_Y[0].next = s.mul_enq
+      s.pipe_val_Y[1].next = s.pipe_val_Y[0]
+      s.pipe_val_Y[2].next = s.pipe_val_Y[1]
+      s.pipe_val_Y[3].next = s.pipe_val_Y[2]
 
-        if       s.mul_enq and not s.mul_deq:
-          s.scoreboard_Y[ s.mul_enq_waddr ].next = 1
-        elif not s.mul_enq and     s.mul_deq:
-          s.scoreboard_Y[ s.mul_deq_waddr ].next = 0
-        elif     s.mul_enq and     s.mul_deq and not s.scoreboard_hzd:
-          s.scoreboard_Y[ s.mul_enq_waddr ].next = 1
-          s.scoreboard_Y[ s.mul_deq_waddr ].next = 0
+      s.pipe_cs_Y[0].next = s.pipe_decode_ctrl_D.cs if s.mul_enq else 0
+      s.pipe_cs_Y[1].next = s.pipe_cs_Y[0]
+      s.pipe_cs_Y[2].next = s.pipe_cs_Y[1]
+      s.pipe_cs_Y[3].next = s.pipe_cs_Y[2]
+
+      if       s.mul_enq and not s.mul_deq:
+        s.scoreboard_Y[ s.mul_enq_waddr ].next = 1
+      elif not s.mul_enq and     s.mul_deq:
+        s.scoreboard_Y[ s.mul_deq_waddr ].next = 0
+      elif     s.mul_enq and     s.mul_deq and not s.scoreboard_hzd:
+        s.scoreboard_Y[ s.mul_enq_waddr ].next = 1
+        s.scoreboard_Y[ s.mul_deq_waddr ].next = 0
 
     s.mul_enq        = Wire( 1 )
     s.mul_enq_waddr  = Wire( 5 )

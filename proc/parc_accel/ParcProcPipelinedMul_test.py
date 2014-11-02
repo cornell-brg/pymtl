@@ -5,10 +5,10 @@
 
 from pymtl                import requires_xcc, requires_vmh
 from ..parc.test_runner   import run_proc_test
-from ParcProcPipelinedMul import ParcProcPipelinedMul
+from ParcProcPipelinedMul import ParcProcPipelinedMulCP2
 
 def run_bypass_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
-  run_proc_test( ParcProcPipelinedMul, test_verilog,
+  run_proc_test( ParcProcPipelinedMulCP2, test_verilog,
                  dump_vcd, vcd_file_name, input_list )
 
 #---------------------------------------------------------------------------

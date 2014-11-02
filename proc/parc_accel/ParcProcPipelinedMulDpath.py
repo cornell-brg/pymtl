@@ -107,7 +107,7 @@ class ParcProcPipelinedMulDpath( Model ):
     s.dmemresp_msg         = InPort  ( s.mresp.nbits )
 
     s.to_cp2_msg           = OutPort ( 5+32 )
-    s.from_cp2_msg         = OutPort ( 32 )
+    s.from_cp2_msg         = InPort  ( 32 )
 
     #---------------------------------------------------------------------
     # Control Signals (ctrl -> dpath)
