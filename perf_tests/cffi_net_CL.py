@@ -2,15 +2,16 @@
 # mesh_net_CL_v1.py
 #=========================================================================
 
-from new_pymtl        import *
-#from new_pmlib        import InValRdyBundle, OutValRdyBundle, NetMsg
-from NetObject        import NetObject
-from new_pmlib        import InValRdyBundle, OutValRdyBundle
-#from new_pmlib.queues import InValRdyQueue,  OutValRdyQueue
-from new_pmlib.queues import Queue
-from collections      import deque
-from math             import sqrt
-from copy import copy
+from pymtl        import *
+from NetObject    import NetObject
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from pclib.cl     import Queue
+from collections  import deque
+from math         import sqrt
+from copy         import copy
+
+#from pclib        import InValRdyBundle, OutValRdyBundle, NetMsg
+#from pclib.queues import InValRdyQueue,  OutValRdyQueue
 
 #net_msg = NetMsg( nrouters, nmessages, payload_nbits )
 #net_msg = NetObject

@@ -1,0 +1,499 @@
+#=========================================================================
+# Lab 1 - Iterative Variable Latency Integer Multiplier Unit
+#=========================================================================
+
+from pymtl        import *
+from muldiv_msg   import BitStructIndex
+from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from pclib.rtl    import arith, Mux, Reg, RegRst, RegEn, RegEnRst
+from bitscount    import *
+
+# Define datapath and control unit models here
+
+# Constants
+
+IN_SWAP_MUX_SEL_NBITS  = 1
+IN_MUX_SEL_DONT_SWAP   = 0
+IN_MUX_SEL_SWAP        = 1
+
+A_MUX_SEL_NBITS        = 1
+A_MUX_SEL_SETUP        = 0
+A_MUX_SEL_CALC         = 1
+A_MUX_SEL_X            = 0
+
+B_MUX_SEL_NBITS        = 1
+B_MUX_SEL_SETUP        = 0
+B_MUX_SEL_CALC         = 1
+B_MUX_SEL_X            = 0
+
+RESULT_MUX_SEL_NBITS   = 1
+RESULT_MUX_SEL_SETUP   = 0
+RESULT_MUX_SEL_CALC    = 1
+RESULT_MUX_SEL_X       = 0
+
+ADD_MUX_SEL_NBITS      = 1
+ADD_MUX_SEL_RESULT     = 0
+ADD_MUX_SEL_ADD        = 1
+ADD_MUX_SEL_X          = 0
+
+#=========================================================================
+# Iterative Var Latency Integer Multiplier Datapath
+#=========================================================================
+
+class IntMulIterVarLatDpath( Model ):
+
+  def __init__( s ):
+
+    #---------------------------------------------------------------------
+    # Ports
+    #---------------------------------------------------------------------
+
+    # Interface ports
+
+    s.in_msg_a       = InPort  (32)
+    s.in_msg_b       = InPort  (32)
+    s.out_msg        = OutPort (64)
+
+    # Status / Control Signals
+
+    s.c2d            = DpathBundle()
+
+  def elaborate_logic( s ):
+
+    #---------------------------------------------------------------------
+    # Combinational logic comparing number of ones in A and B
+    #---------------------------------------------------------------------
+
+    # Count how many leftbounds are in the input A
+
+    s.in_msg_a_bits_cnt = LeftBoundCounter()
+    s.connect( s.in_msg_a_bits_cnt.in_, s.in_msg_a )
+
+    # Count how many leftbounds are in the input B
+
+    s.in_msg_b_bits_cnt = LeftBoundCounter()
+    s.connect( s.in_msg_b_bits_cnt.in_, s.in_msg_b )
+
+    # Compare number of ones in A and B
+
+    s.b_a_num_one_cmp = m = arith.GtComparator(6)
+    s.connect_dict({
+      m.in0    : s.in_msg_b_bits_cnt.out,
+      m.in1    : s.in_msg_a_bits_cnt.out,
+      m.out    : s.c2d.swap_ab,
+    })
+
+    #---------------------------------------------------------------------
+    # Swap muxes
+    #---------------------------------------------------------------------
+
+    # A swap mux
+
+    s.swap_a_mux = m = Mux(32,2)
+    s.connect_dict({
+      m.sel                         : s.c2d.swap_mux_sel,
+      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.in_msg_a,
+      m.in_[ IN_MUX_SEL_SWAP ]      : s.in_msg_b,
+    })
+
+    # B swap mux
+
+    s.swap_b_mux = m = Mux(32,2)
+    s.connect_dict({
+      m.sel                         : s.c2d.swap_mux_sel,
+      m.in_[ IN_MUX_SEL_DONT_SWAP ] : s.in_msg_b,
+      m.in_[ IN_MUX_SEL_SWAP ]      : s.in_msg_a,
+    })
+
+    #---------------------------------------------------------------------
+    # Combinational logic after swap
+    #---------------------------------------------------------------------
+
+    # A zero extend
+
+    s.a_zext = arith.ZeroExtender(32,64)
+    s.connect( s.a_zext.in_, s.swap_a_mux.out )
+
+    # A mux
+
+    s.a_shift_out = Wire(64)
+
+    s.a_mux = m = Mux(64,2)
+    s.connect_dict({
+      m.sel                    : s.c2d.a_mux_sel,
+      m.in_[ A_MUX_SEL_SETUP ] : s.a_zext.out,
+      m.in_[ A_MUX_SEL_CALC  ] : s.a_shift_out,
+    })
+
+    # B mux
+
+    s.b_shift_out = Wire(32)
+
+    s.b_mux = m = Mux(32,2)
+    s.connect_dict({
+      m.sel    : s.c2d.b_mux_sel,
+      m.in_[ B_MUX_SEL_SETUP ] : s.swap_b_mux.out,
+      m.in_[ B_MUX_SEL_CALC  ] : s.b_shift_out,
+    })
+
+    # B zero comparator
+
+    s.b_zcmp = m = arith.ZeroComparator(32)
+    s.connect_dict({
+      m.in_   : s.b_mux.out,
+      m.out   : s.c2d.b_equ_zero,
+    })
+
+    # B trailing zero counter
+    #---------------------------------------------------------------------
+    # Combinational logic before result register
+    #---------------------------------------------------------------------
+
+    # Result mux
+
+    s.add_mux_out = Wire(64)
+
+    s.result_mux = m = Mux(64,2)
+    s.connect_dict({
+      m.sel                         : s.c2d.result_mux_sel,
+      m.in_[ RESULT_MUX_SEL_SETUP ] : 0,
+      m.in_[ RESULT_MUX_SEL_CALC  ] : s.add_mux_out,
+    })
+
+    #---------------------------------------------------------------------
+    # Working registers
+    #---------------------------------------------------------------------
+
+    # A register
+
+    s.a_reg = Reg(64)
+    s.connect( s.a_reg.in_, s.a_mux.out )
+
+    # B register
+
+    s.b_reg = Reg(32)
+    s.connect( s.b_reg.in_, s.b_mux.out )
+
+    # Result register
+
+    s.result_reg = m = RegEn(64)
+    s.connect_dict({
+      m.en  : s.c2d.result_en,
+      m.in_ : s.result_mux.out,
+    })
+
+    #---------------------------------------------------------------------
+    # Combinational logic after A register
+    #---------------------------------------------------------------------
+
+    # A shifter
+
+    s.a_shift = m = arith.LeftLogicalShifter(64,6)
+    s.connect_dict({
+      m.in_   : s.a_reg.out,
+      m.shamt : s.c2d.shamt,
+    })
+
+    s.connect( s.a_shift.out, s.a_shift_out )
+
+    #---------------------------------------------------------------------
+    # Combinational logic after B register
+    #---------------------------------------------------------------------
+
+    # s.connect least significant bit to status signal
+
+    s.connect( s.b_reg.out[0], s.c2d.b_reg_lsb )
+
+    # B shifter
+
+    s.b_shift = m = arith.RightLogicalShifter(32,6)
+    s.connect_dict({
+      m.in_   : s.b_reg.out,
+      m.shamt : s.c2d.shamt,
+    })
+
+    s.connect( s.b_shift.out, s.b_shift_out )
+
+    # Number of consecutive zeros in the LSB and is considered the
+    # leading zeros
+
+    s.b_trailzero = m = TrailingZeroCounter()
+    s.connect_dict({
+      m.in_   : s.b_reg.out,
+      m.out   : s.c2d.b_leading_zero,
+    })
+
+    # B trailing one counter
+    # Number of consecutive ones in the LSB and is considered the
+    # leading ones
+
+    s.b_trailone = m = TrailingOneCounter()
+    s.connect_dict({
+      m.in_   : s.b_reg.out,
+      m.out   : s.c2d.b_leading_one,
+    })
+
+    #---------------------------------------------------------------------
+    # Combinational logic after result register
+    #---------------------------------------------------------------------
+
+    # Subtractor
+
+    s.sub = m = arith.Subtractor(64)
+    s.connect_dict({
+      m.in0 : s.a_shift.out,
+      m.in1 : s.a_reg.out,
+    })
+
+    # Adder
+
+    s.adder = m = arith.Adder(64)
+    s.connect_dict({
+      m.in0 : s.sub.out,
+      m.in1 : s.result_reg.out,
+    })
+
+    # Adder mux
+
+    s.add_mux = m = Mux(64,2)
+    s.connect_dict({
+      m.sel                       : s.c2d.add_mux_sel,
+      m.in_[ ADD_MUX_SEL_RESULT ] : s.result_reg.out,
+      m.in_[ ADD_MUX_SEL_ADD    ] : s.adder.out,
+    })
+
+    s.connect( s.add_mux.out, s.add_mux_out )
+
+    # Direct output result register
+
+    s.connect( s.result_reg.out, s.out_msg )
+
+#=========================================================================
+# Iterative Var Latency Integer Multiplier Control
+#=========================================================================
+
+class IntMulIterVarLatCtrl( Model ):
+
+  #-----------------------------------------------------------------------
+  # Constructor
+  #-----------------------------------------------------------------------
+
+  def __init__( s ):
+
+    # Interface ports
+
+    s.in_val         = InPort  (1)
+    s.in_rdy         = OutPort (1)
+
+    s.out_val        = OutPort (1)
+    s.out_rdy        = InPort  (1)
+
+    # Status / Control Signals
+
+    s.c2d            = CtrlBundle()
+
+  def elaborate_logic( s ):
+
+    # Directly connect least significant bit of the B register to the mux
+    # select for the add mux. Careful, because we are exploiting a
+    # specific encoding of the mux select bits!
+
+    s.connect( s.c2d.b_reg_lsb, s.c2d.add_mux_sel )
+
+    # Directly connect swap select to B-has-more-one signal
+    # if B has more one, then we swap A and B
+
+    s.connect( s.c2d.swap_mux_sel, s.c2d.swap_ab )
+
+    # State element
+
+    s.STATE_NBITS = 2
+    s.STATE_IDLE  = 0
+    s.STATE_SETUP = 1
+    s.STATE_CALC  = 2
+    s.STATE_DONE  = 3
+
+    s.state    = RegRst( s.STATE_NBITS, reset_value = s.STATE_IDLE )
+
+    #-----------------------------------------------------------------------
+    # State transitions
+    #-----------------------------------------------------------------------
+
+    @s.combinational
+    def state_transitions():
+
+      next_state    = s.state.out
+
+      # Transistions out of IDLE state
+
+      if ( s.state.out == s.STATE_IDLE ):
+        if ( s.in_val and s.in_rdy ):
+          if ( s.c2d.b_equ_zero == 1 ):
+            next_state = s.STATE_DONE
+          else:
+            next_state = s.STATE_CALC
+
+      # Transistions out of CALC state
+
+      if ( s.state.out == s.STATE_CALC ):
+        if ( s.c2d.b_equ_zero == 1 ):
+          next_state = s.STATE_DONE
+
+      # Transistions out of DONE state
+
+      if ( s.state.out == s.STATE_DONE ):
+        if ( s.out_val and s.out_rdy ):
+          next_state = s.STATE_IDLE
+
+      s.state.in_.value = next_state
+
+    #-----------------------------------------------------------------------
+    # State outputs
+    #-----------------------------------------------------------------------
+
+    @s.combinational
+    def state_outputs():
+
+      current_state = s.state.out
+
+      # In IDLE state we simply wait for inputs to arrive and latch them in
+
+      if current_state == s.STATE_IDLE:
+
+        s.in_rdy.value              = 1
+        s.out_val.value             = 0
+
+        s.c2d.result_en.value       = 1
+        s.c2d.a_mux_sel.value       = A_MUX_SEL_SETUP
+        s.c2d.b_mux_sel.value       = B_MUX_SEL_SETUP
+        s.c2d.result_mux_sel.value  = RESULT_MUX_SEL_SETUP
+
+      # In CALC state we iteratively add/shift to caculate mult
+
+      elif current_state == s.STATE_CALC:
+
+        s.in_rdy.value              = 0
+        s.out_val.value             = 0
+
+        s.c2d.result_en.value       = 1
+        s.c2d.a_mux_sel.value       = A_MUX_SEL_CALC
+        s.c2d.b_mux_sel.value       = B_MUX_SEL_CALC
+        s.c2d.result_mux_sel.value  = RESULT_MUX_SEL_CALC
+
+      # In DONE state we directly output result register
+
+      elif current_state == s.STATE_DONE:
+
+        s.in_rdy.value              = 0
+        s.out_val.value             = 1
+
+        s.c2d.result_en.value       = 0
+        s.c2d.a_mux_sel.value       = A_MUX_SEL_X
+        s.c2d.b_mux_sel.value       = B_MUX_SEL_X
+        s.c2d.result_mux_sel.value  = RESULT_MUX_SEL_X
+
+    #-----------------------------------------------------------------------
+    # Extra logic
+    #-----------------------------------------------------------------------
+
+    @s.combinational
+    def extra_logic():
+
+      # Assign shift amount to B's number leading zeros but at least 1
+
+      s.c2d.shamt.v = s.c2d.b_leading_zero if   s.c2d.b_leading_zero > 0 \
+                                           else s.c2d.b_leading_one
+
+
+class IntMulIterVarLat( Model ):
+
+  idx= BitStructIndex()
+
+  def __init__( s ):
+
+    #---------------------------------------------------------------------
+    # Declare ports and wires
+    #---------------------------------------------------------------------
+
+    s.in_  = InValRdyBundle ( s.idx.length )
+    s.out  = OutValRdyBundle( 32 )
+
+  def elaborate_logic( s ):
+
+    #---------------------------------------------------------------------
+    # Static elaboration
+    #---------------------------------------------------------------------
+
+    s.dpath = IntMulIterVarLatDpath()
+    s.ctrl  = IntMulIterVarLatCtrl()
+
+    # connect input interface to dpath/ctrl
+
+    s.connect( s.in_.msg[s.idx.arg_A], s.dpath.in_msg_a  )
+    s.connect( s.in_.msg[s.idx.arg_B], s.dpath.in_msg_b  )
+    s.connect( s.in_.val,              s.ctrl.in_val     )
+    s.connect( s.in_.rdy,              s.ctrl.in_rdy     )
+
+    # connect dpath/ctrl to output interface
+
+    s.connect( s.dpath.out_msg[0:32], s.out.msg )
+    s.connect( s.ctrl.out_val,        s.out.val )
+    s.connect( s.ctrl.out_rdy,        s.out.rdy )
+
+    # connect status/control signals
+
+    s.connect( s.ctrl.c2d,             s.dpath.c2d )
+
+  #-----------------------------------------------------------------------
+  # Line tracing
+  #-----------------------------------------------------------------------
+
+  def line_trace( s ):
+
+    # If you would like poke into your design and add extra line trace
+    # debugging information to the line_trace_str string. Ensure that the
+    # line trace string always has the same fixed width every cycle to
+    # create well-structured line traces
+
+    line_trace_str = " {} {} | {} {} | {} {} | {} " \
+        .format( s.dpath.in_msg_a,
+                 s.dpath.in_msg_b,
+                 s.dpath.swap_a_mux.out,
+                 s.dpath.swap_b_mux.out,
+                 s.dpath.a_reg.out,
+                 s.dpath.b_reg.out,
+                 s.dpath.result_reg.out[0:32], )
+
+    if s.ctrl.state.out == s.ctrl.STATE_IDLE: line_trace_str += "I"
+    if s.ctrl.state.out == s.ctrl.STATE_CALC: line_trace_str += "C"
+    if s.ctrl.state.out == s.ctrl.STATE_DONE: line_trace_str += "D"
+
+    line_trace_str += "s" if s.dpath.c2d.swap_ab else "-"
+
+    return "{} ({}) {}".format( s.in_, line_trace_str, s.out )
+
+#=========================================================================
+# CtrlDpathBundle
+#=========================================================================
+class CtrlDpathBundle( PortBundle ):
+  def __init__( s ):
+
+    # Control signals (ctrl -> dpath)
+
+    s.result_en      = OutPort (1)
+    s.a_mux_sel      = OutPort (A_MUX_SEL_NBITS)
+    s.b_mux_sel      = OutPort (B_MUX_SEL_NBITS)
+    s.result_mux_sel = OutPort (RESULT_MUX_SEL_NBITS)
+    s.add_mux_sel    = OutPort (ADD_MUX_SEL_NBITS)
+    s.shamt          = OutPort (6)
+    s.swap_mux_sel   = OutPort (IN_SWAP_MUX_SEL_NBITS)
+
+    # Status signals (dpath -> ctrl)
+
+    s.b_reg_lsb      = InPort  (1)
+    s.b_equ_zero     = InPort  (1)
+    s.b_leading_zero = InPort  (6)
+    s.b_leading_one  = InPort  (6)
+    s.swap_ab        = InPort  (1)
+
+CtrlBundle, DpathBundle = create_PortBundles( CtrlDpathBundle )

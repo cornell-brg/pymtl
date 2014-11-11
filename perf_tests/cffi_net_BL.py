@@ -2,10 +2,10 @@
 # mesh_net_BL_v1.py
 #=========================================================================
 
-from new_pymtl   import *
-#from new_pmlib   import InValRdyBundle, OutValRdyBundle, NetMsg
+from pymtl   import *
+#from pclib   import InValRdyBundle, OutValRdyBundle, NetMsg
 from NetObject   import NetObject
-from new_pmlib   import InValRdyBundle, OutValRdyBundle
+from pclib   import InValRdyBundle, OutValRdyBundle
 
 from collections import deque
 from math        import sqrt

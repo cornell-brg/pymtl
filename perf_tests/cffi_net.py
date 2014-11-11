@@ -32,10 +32,10 @@ import copy
 
 from collections import deque
 # TODO: currently only passing dest int, not a NetObject message!
-#from new_pmlib   import NetMsg
+#from pclib   import NetMsg
 #from NetObject   import NetObject
 
-from new_pymtl import get_cpp
+from pymtl import get_cpp
 from cffi      import FFI
 
 #-------------------------------------------------------------------------

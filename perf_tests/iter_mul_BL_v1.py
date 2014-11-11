@@ -1,5 +1,5 @@
-from new_pymtl import *
-from new_pmlib import InValRdyBundle, OutValRdyBundle
+from pymtl import *
+from pclib import InValRdyBundle, OutValRdyBundle
 
 class IterMul( Model ):
 

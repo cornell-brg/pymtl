@@ -1,4 +1,4 @@
-from new_pymtl import *
+from pymtl import *
 
 class PassThrough( Model ):
   def __init__( s, nbits ):

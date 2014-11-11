@@ -2,11 +2,11 @@
 # mesh_net_RTL_v1.py
 #=========================================================================
 
-from new_pymtl            import *
-from new_pmlib            import InValRdyBundle, OutValRdyBundle, NetMsg
-from new_pmlib            import Crossbar
-from new_pmlib.arbiters   import RoundRobinArbiterEn
-from new_pmlib.queues_rtl import NormalQueue
+from pymtl            import *
+from pclib            import InValRdyBundle, OutValRdyBundle, NetMsg
+from pclib            import Crossbar
+from pclib.arbiters   import RoundRobinArbiterEn
+from pclib.queues_rtl import NormalQueue
 from math                 import sqrt
 
 #=========================================================================
