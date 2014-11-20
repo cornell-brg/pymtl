@@ -50,14 +50,10 @@ def test_PopCount32( dump_vcd ):
 
   # Run the test
 
-  print "THERE"
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  print "After"
   if dump_vcd:
-    sim.dump_vcd( "pmlib-arith-test_bitscounter.vcd" )
-  print "RUNNING"
+    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
-  print "DONE"
 
 #-------------------------------------------------------------------------
 # Trailing Zero Counter unit test
@@ -112,7 +108,7 @@ def test_TrailingZeroCounter( dump_vcd ):
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
-    sim.dump_vcd( "pmlib-arith-test_trailing0.vcd" )
+    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
 #-------------------------------------------------------------------------
@@ -165,7 +161,7 @@ def test_TrailingOneCounter( dump_vcd ):
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
-    sim.dump_vcd( "pmlib-arith-test_trailing1.vcd" )
+    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
 #-------------------------------------------------------------------------
@@ -217,6 +213,6 @@ def test_LeftBoundCounter( dump_vcd ):
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
-    sim.dump_vcd( "pmlib-arith-test_leftbound.vcd" )
+    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 

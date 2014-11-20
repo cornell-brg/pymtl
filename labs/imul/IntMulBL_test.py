@@ -107,7 +107,7 @@ mul_test_msgs_small_pp = [
 test_msgs_all.extend( mul_test_msgs_small_pp )
 
 def test_small_pp( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_pp.vcd",
+  run_imul_test( dump_vcd, get_vcd_filename(),
                  IntMulBL, 0, 0, mul_test_msgs_small_pp )
 
 #-------------------------------------------------------------------------
@@ -125,7 +125,7 @@ mul_test_msgs_small_np = [
 test_msgs_all.extend( mul_test_msgs_small_np )
 
 def test_small_np( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_np.vcd",
+  run_imul_test( dump_vcd, get_vcd_filename(),
                  IntMulBL, 0, 0, mul_test_msgs_small_np )
 
 #-------------------------------------------------------------------------
@@ -143,7 +143,7 @@ mul_test_msgs_small_pn = [
 test_msgs_all.extend( mul_test_msgs_small_pn )
 
 def test_small_pn( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_pn.vcd",
+  run_imul_test( dump_vcd, get_vcd_filename(),
                  IntMulBL, 0, 0, mul_test_msgs_small_pn )
 
 #-------------------------------------------------------------------------
@@ -161,7 +161,7 @@ mul_test_msgs_small_nn = [
 test_msgs_all.extend( mul_test_msgs_small_nn )
 
 def test_small_nn( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_small_nn.vcd",
+  run_imul_test( dump_vcd, get_vcd_filename(),
                  IntMulBL, 0, 0, mul_test_msgs_small_nn )
 
 #-------------------------------------------------------------------------
@@ -178,7 +178,7 @@ mul_test_msgs_large_pp = [
 test_msgs_all.extend( mul_test_msgs_large_pp )
 
 def test_large_pp( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_large_pp.vcd",
+  run_imul_test( dump_vcd, get_vcd_filename(),
                  IntMulBL, 0, 0, mul_test_msgs_large_pp )
 
 #-------------------------------------------------------------------------
@@ -194,7 +194,7 @@ mul_test_msgs_large_nn = [
 test_msgs_all.extend( mul_test_msgs_large_nn )
 
 def test_large_nn( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_large_nn.vcd",
+  run_imul_test( dump_vcd, get_vcd_filename(),
                  IntMulBL, 0, 0, mul_test_msgs_large_nn )
 
 #-------------------------------------------------------------------------
@@ -202,7 +202,7 @@ def test_large_nn( dump_vcd ):
 #-------------------------------------------------------------------------
 
 def test_delay5x10( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_delay5x10.vcd",
+  run_imul_test( dump_vcd, get_vcd_filename(),
                  IntMulBL, 5, 10, test_msgs_all )
 
 #-------------------------------------------------------------------------
@@ -210,7 +210,7 @@ def test_delay5x10( dump_vcd ):
 #-------------------------------------------------------------------------
 
 def test_delay10x5( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_delay10x5.vcd",
+  run_imul_test( dump_vcd, get_vcd_filename(),
                  IntMulBL, 10, 5, test_msgs_all )
 
 #-------------------------------------------------------------------------
@@ -238,10 +238,10 @@ for i in xrange(50):
   mul_test_msgs_random.append( result )
 
 def test_random( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_random.vcd",
+  run_imul_test( dump_vcd, get_vcd_filename(),
                  IntMulBL, 0, 0, mul_test_msgs_random )
 
 def test_random_delay5x10( dump_vcd ):
-  run_imul_test( dump_vcd, "pex-imul-IntMulBL_test_random_delay5x10.vcd",
+  run_imul_test( dump_vcd, get_vcd_filename(),
                  IntMulBL, 5, 10, mul_test_msgs_random )
 
