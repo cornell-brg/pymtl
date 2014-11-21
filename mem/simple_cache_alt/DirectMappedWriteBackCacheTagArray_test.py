@@ -127,5 +127,5 @@ import pytest
 #
 #  sim = pclib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
 #  if dump_vcd:
-#    sim.dump_vcd( "DirectMappedWriteBackCacheTagArray_test.vcd" )
+#    sim.dump_vcd( get_vcd_filename() )
 #  sim.run_test()
