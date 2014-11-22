@@ -25,7 +25,7 @@ from   parcv2_mul_pipelined import *
 ])
 @requires_xcc
 def test_mul_pipeline( dump_vcd, test_verilog, asm_test ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "todo.vcd", asm_test() )
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(), asm_test() )
 
 #---------------------------------------------------------------------------
 # 0. bypass logic direct test
@@ -35,7 +35,7 @@ from bypass_direct_test import bypass_from_X
 
 @requires_xcc
 def test_bypass_direct_from_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_direct_from_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bypass_from_X() )
 
 #---------------------------------------------------------------------------
@@ -51,32 +51,32 @@ from parcv1_addiu import addiu_vmh_delay5
 
 @requires_xcc
 def test_bypass_addiu_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addiu_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addiu_no_hazards() )
 
 @requires_xcc
 def test_bypass_addiu_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addiu_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addiu_hazard_W() )
 
 @requires_xcc
 def test_bypass_addiu_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addiu_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addiu_hazard_M() )
 
 @requires_xcc
 def test_bypass_addiu_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addiu_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addiu_hazard_X() )
 
 @requires_vmh
 def test_bypass_addiu_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addiu_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addiu_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_addiu_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addiu_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addiu_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -92,32 +92,32 @@ from parcv1_ori import ori_vmh_delay5
 
 @requires_xcc
 def test_bypass_ori_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_ori_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        ori_no_hazards() )
 
 @requires_xcc
 def test_bypass_ori_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_ori_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        ori_hazard_W() )
 
 @requires_xcc
 def test_bypass_ori_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_ori_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        ori_hazard_M() )
 
 @requires_xcc
 def test_bypass_ori_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_ori_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        ori_hazard_X() )
 
 @requires_vmh
 def test_bypass_ori_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_ori_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        ori_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_ori_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_ori_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        ori_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -133,32 +133,32 @@ from parcv1_lui import lui_vmh_delay5
 
 @requires_xcc
 def test_bypass_lui_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lui_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lui_no_hazards() )
 
 @requires_xcc
 def test_bypass_lui_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lui_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lui_hazard_W() )
 
 @requires_xcc
 def test_bypass_lui_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lui_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lui_hazard_M() )
 
 @requires_xcc
 def test_bypass_lui_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lui_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lui_hazard_X() )
 
 @requires_vmh
 def test_bypass_lui_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lui_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lui_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_lui_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lui_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lui_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -174,32 +174,32 @@ from parcv1_addu import addu_vmh_delay5
 
 @requires_xcc
 def test_bypass_addu_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addu_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addu_no_hazards() )
 
 @requires_xcc
 def test_bypass_addu_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addu_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addu_hazard_W() )
 
 @requires_xcc
 def test_bypass_addu_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addu_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addu_hazard_M() )
 
 @requires_xcc
 def test_bypass_addu_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addu_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addu_hazard_X() )
 
 @requires_vmh
 def test_bypass_addu_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addu_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addu_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_addu_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_addu_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        addu_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -215,32 +215,32 @@ from parcv1_lw import lw_vmh_delay5
 
 @requires_xcc
 def test_bypass_lw_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lw_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lw_no_hazards() )
 
 @requires_xcc
 def test_bypass_lw_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lw_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lw_hazard_W() )
 
 @requires_xcc
 def test_bypass_lw_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lw_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lw_hazard_M() )
 
 @requires_xcc
 def test_bypass_lw_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lw_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lw_hazard_X() )
 
 @requires_vmh
 def test_bypass_lw_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lw_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lw_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_lw_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lw_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lw_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -256,32 +256,32 @@ from parcv1_sw import sw_vmh_delay5
 
 @requires_xcc
 def test_bypass_sw_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sw_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sw_no_hazards() )
 
 @requires_xcc
 def test_bypass_sw_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sw_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sw_hazard_W() )
 
 @requires_xcc
 def test_bypass_sw_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sw_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sw_hazard_M() )
 
 @requires_xcc
 def test_bypass_sw_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sw_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sw_hazard_X() )
 
 @requires_vmh
 def test_bypass_sw_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sw_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sw_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_sw_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sw_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sw_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -294,17 +294,17 @@ from parcv1_jal import jal_vmh_delay5
 
 @requires_xcc
 def test_bypass_jal_asm( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_jal.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        jal_asm() )
 
 @requires_vmh
 def test_bypass_jal_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_jal_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        jal_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_jal_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_jal_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        jal_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -317,17 +317,17 @@ from parcv1_jr import jr_vmh_delay5
 
 @requires_xcc
 def test_bypass_jr_asm( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_jr.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        jr_asm() )
 
 @requires_vmh
 def test_bypass_jr_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_jr_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        jr_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_jr_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_jr_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        jr_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -340,17 +340,17 @@ from parcv1_bne import bne_vmh_delay5
 
 @requires_xcc
 def test_bypass_bne_asm( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bne.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bne_asm() )
 
 @requires_vmh
 def test_bypass_bne_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bne_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bne_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_bne_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bne_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bne_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -366,32 +366,32 @@ from parcv2_andi import andi_vmh_delay5
 
 @requires_xcc
 def test_bypass_andi_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_andi_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        andi_no_hazards() )
 
 @requires_xcc
 def test_bypass_andi_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_andi_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        andi_hazard_W() )
 
 @requires_xcc
 def test_bypass_andi_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_andi_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        andi_hazard_M() )
 
 @requires_xcc
 def test_bypass_andi_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_andi_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        andi_hazard_X() )
 
 @requires_vmh
 def test_bypass_andi_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_andi_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        andi_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_andi_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_andi_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        andi_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -407,32 +407,32 @@ from parcv2_xori import xori_vmh_delay5
 
 @requires_xcc
 def test_bypass_xori_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xori_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xori_no_hazards() )
 
 @requires_xcc
 def test_bypass_xori_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xori_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xori_hazard_W() )
 
 @requires_xcc
 def test_bypass_xori_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xori_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xori_hazard_M() )
 
 @requires_xcc
 def test_bypass_xori_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xori_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xori_hazard_X() )
 
 @requires_vmh
 def test_bypass_xori_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xori_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xori_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_xori_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xori_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xori_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -448,32 +448,32 @@ from parcv2_slti import slti_vmh_delay5
 
 @requires_xcc
 def test_bypass_slti_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slti_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slti_no_hazards() )
 
 @requires_xcc
 def test_bypass_slti_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slti_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slti_hazard_W() )
 
 @requires_xcc
 def test_bypass_slti_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slti_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slti_hazard_M() )
 
 @requires_xcc
 def test_bypass_slti_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slti_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slti_hazard_X() )
 
 @requires_vmh
 def test_bypass_slti_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slti_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slti_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_slti_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slti_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slti_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -489,32 +489,32 @@ from parcv2_sltiu import sltiu_vmh_delay5
 
 @requires_xcc
 def test_bypass_sltiu_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltiu_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltiu_no_hazards() )
 
 @requires_xcc
 def test_bypass_sltiu_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltiu_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltiu_hazard_W() )
 
 @requires_xcc
 def test_bypass_sltiu_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltiu_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltiu_hazard_M() )
 
 @requires_xcc
 def test_bypass_sltiu_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltiu_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltiu_hazard_X() )
 
 @requires_vmh
 def test_bypass_sltiu_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltiu_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltiu_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_sltiu_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltiu_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltiu_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -530,32 +530,32 @@ from parcv2_sll import sll_vmh_delay5
 
 @requires_xcc
 def test_bypass_sll_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sll_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sll_no_hazards() )
 
 @requires_xcc
 def test_bypass_sll_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sll_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sll_hazard_W() )
 
 @requires_xcc
 def test_bypass_sll_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sll_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sll_hazard_M() )
 
 @requires_xcc
 def test_bypass_sll_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sll_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sll_hazard_X() )
 
 @requires_vmh
 def test_bypass_sll_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sll_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sll_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_sll_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sll_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sll_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -571,32 +571,32 @@ from parcv2_srl import srl_vmh_delay5
 
 @requires_xcc
 def test_bypass_srl_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srl_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srl_no_hazards() )
 
 @requires_xcc
 def test_bypass_srl_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srl_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srl_hazard_W() )
 
 @requires_xcc
 def test_bypass_srl_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srl_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srl_hazard_M() )
 
 @requires_xcc
 def test_bypass_srl_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srl_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srl_hazard_X() )
 
 @requires_vmh
 def test_bypass_srl_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srl_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srl_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_srl_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srl_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srl_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -612,32 +612,32 @@ from parcv2_sra import sra_vmh_delay5
 
 @requires_xcc
 def test_bypass_sra_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sra_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sra_no_hazards() )
 
 @requires_xcc
 def test_bypass_sra_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sra_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sra_hazard_W() )
 
 @requires_xcc
 def test_bypass_sra_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sra_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sra_hazard_M() )
 
 @requires_xcc
 def test_bypass_sra_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sra_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sra_hazard_X() )
 
 @requires_vmh
 def test_bypass_sra_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sra_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sra_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_sra_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sra_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sra_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -653,32 +653,32 @@ from parcv2_sllv import sllv_vmh_delay5
 
 @requires_xcc
 def test_bypass_sllv_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sllv_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sllv_no_hazards() )
 
 @requires_xcc
 def test_bypass_sllv_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sllv_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sllv_hazard_W() )
 
 @requires_xcc
 def test_bypass_sllv_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sllv_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sllv_hazard_M() )
 
 @requires_xcc
 def test_bypass_sllv_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sllv_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sllv_hazard_X() )
 
 @requires_vmh
 def test_bypass_sllv_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sllv_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sllv_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_sllv_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sllv_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sllv_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -694,32 +694,32 @@ from parcv2_srlv import srlv_vmh_delay5
 
 @requires_xcc
 def test_bypass_srlv_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srlv_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srlv_no_hazards() )
 
 @requires_xcc
 def test_bypass_srlv_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srlv_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srlv_hazard_W() )
 
 @requires_xcc
 def test_bypass_srlv_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srlv_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srlv_hazard_M() )
 
 @requires_xcc
 def test_bypass_srlv_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srlv_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srlv_hazard_X() )
 
 @requires_vmh
 def test_bypass_srlv_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srlv_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srlv_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_srlv_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srlv_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srlv_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -735,32 +735,32 @@ from parcv2_srav import srav_vmh_delay5
 
 @requires_xcc
 def test_bypass_srav_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srav_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srav_no_hazards() )
 
 @requires_xcc
 def test_bypass_srav_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srav_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srav_hazard_W() )
 
 @requires_xcc
 def test_bypass_srav_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srav_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srav_hazard_M() )
 
 @requires_xcc
 def test_bypass_srav_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srav_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srav_hazard_X() )
 
 @requires_vmh
 def test_bypass_srav_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srav_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srav_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_srav_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_srav_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        srav_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -776,32 +776,32 @@ from parcv2_subu import subu_vmh_delay5
 
 @requires_xcc
 def test_bypass_subu_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_subu_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        subu_no_hazards() )
 
 @requires_xcc
 def test_bypass_subu_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_subu_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        subu_hazard_W() )
 
 @requires_xcc
 def test_bypass_subu_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_subu_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        subu_hazard_M() )
 
 @requires_xcc
 def test_bypass_subu_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_subu_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        subu_hazard_X() )
 
 @requires_vmh
 def test_bypass_subu_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_subu_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        subu_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_subu_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_subu_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        subu_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -817,32 +817,32 @@ from parcv2_and import and_vmh_delay5
 
 @requires_xcc
 def test_bypass_and_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_and_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        and_no_hazards() )
 
 @requires_xcc
 def test_bypass_and_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_and_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        and_hazard_W() )
 
 @requires_xcc
 def test_bypass_and_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_and_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        and_hazard_M() )
 
 @requires_xcc
 def test_bypass_and_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_and_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        and_hazard_X() )
 
 @requires_vmh
 def test_bypass_and_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_and_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        and_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_and_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_and_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        and_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -858,32 +858,32 @@ from parcv2_or import or_vmh_delay5
 
 @requires_xcc
 def test_bypass_or_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_or_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        or_no_hazards() )
 
 @requires_xcc
 def test_bypass_or_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_or_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        or_hazard_W() )
 
 @requires_xcc
 def test_bypass_or_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_or_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        or_hazard_M() )
 
 @requires_xcc
 def test_bypass_or_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_or_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        or_hazard_X() )
 
 @requires_vmh
 def test_bypass_or_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_or_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        or_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_or_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_or_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        or_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -899,32 +899,32 @@ from parcv2_xor import xor_vmh_delay5
 
 @requires_xcc
 def test_bypass_xor_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xor_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xor_no_hazards() )
 
 @requires_xcc
 def test_bypass_xor_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xor_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xor_hazard_W() )
 
 @requires_xcc
 def test_bypass_xor_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xor_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xor_hazard_M() )
 
 @requires_xcc
 def test_bypass_xor_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xor_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xor_hazard_X() )
 
 @requires_vmh
 def test_bypass_xor_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xor_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xor_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_xor_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_xor_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        xor_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -940,32 +940,32 @@ from parcv2_nor import nor_vmh_delay5
 
 @requires_xcc
 def test_bypass_nor_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_nor_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        nor_no_hazards() )
 
 @requires_xcc
 def test_bypass_nor_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_nor_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        nor_hazard_W() )
 
 @requires_xcc
 def test_bypass_nor_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_nor_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        nor_hazard_M() )
 
 @requires_xcc
 def test_bypass_nor_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_nor_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        nor_hazard_X() )
 
 @requires_vmh
 def test_bypass_nor_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_nor_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        nor_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_nor_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_nor_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        nor_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -981,32 +981,32 @@ from parcv2_slt import slt_vmh_delay5
 
 @requires_xcc
 def test_bypass_slt_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slt_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slt_no_hazards() )
 
 @requires_xcc
 def test_bypass_slt_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slt_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slt_hazard_W() )
 
 @requires_xcc
 def test_bypass_slt_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slt_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slt_hazard_M() )
 
 @requires_xcc
 def test_bypass_slt_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slt_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slt_hazard_X() )
 
 @requires_vmh
 def test_bypass_slt_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slt_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slt_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_slt_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_slt_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        slt_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1022,32 +1022,32 @@ from parcv2_sltu import sltu_vmh_delay5
 
 @requires_xcc
 def test_bypass_sltu_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltu_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltu_no_hazards() )
 
 @requires_xcc
 def test_bypass_sltu_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltu_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltu_hazard_W() )
 
 @requires_xcc
 def test_bypass_sltu_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltu_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltu_hazard_M() )
 
 @requires_xcc
 def test_bypass_sltu_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltu_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltu_hazard_X() )
 
 @requires_vmh
 def test_bypass_sltu_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltu_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltu_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_sltu_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sltu_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sltu_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1063,32 +1063,32 @@ from parcv2_mul import mul_vmh_delay5
 
 @requires_xcc
 def test_bypass_mul_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_mul_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        mul_no_hazards() )
 
 @requires_xcc
 def test_bypass_mul_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_mul_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        mul_hazard_W() )
 
 @requires_xcc
 def test_bypass_mul_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_mul_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        mul_hazard_M() )
 
 @requires_xcc
 def test_bypass_mul_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_mul_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        mul_hazard_X() )
 
 @requires_vmh
 def test_bypass_mul_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_mul_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        mul_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_mul_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_mul_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        mul_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1104,32 +1104,32 @@ from parcv2_div import div_vmh_delay5
 
 @requires_xcc
 def test_bypass_div_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_div_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        div_no_hazards() )
 
 @requires_xcc
 def test_bypass_div_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_div_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        div_hazard_W() )
 
 @requires_xcc
 def test_bypass_div_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_div_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        div_hazard_M() )
 
 @requires_xcc
 def test_bypass_div_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_div_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        div_hazard_X() )
 
 @requires_vmh
 def test_bypass_div_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_div_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        div_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_div_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_div_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        div_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1145,32 +1145,32 @@ from parcv2_divu import divu_vmh_delay5
 
 @requires_xcc
 def test_bypass_divu_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_divu_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        divu_no_hazards() )
 
 @requires_xcc
 def test_bypass_divu_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_divu_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        divu_hazard_W() )
 
 @requires_xcc
 def test_bypass_divu_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_divu_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        divu_hazard_M() )
 
 @requires_xcc
 def test_bypass_divu_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_divu_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        divu_hazard_X() )
 
 @requires_vmh
 def test_bypass_divu_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_divu_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        divu_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_divu_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_divu_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        divu_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1186,32 +1186,32 @@ from parcv2_rem import rem_vmh_delay5
 
 @requires_xcc
 def test_bypass_rem_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_rem_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        rem_no_hazards() )
 
 @requires_xcc
 def test_bypass_rem_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_rem_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        rem_hazard_W() )
 
 @requires_xcc
 def test_bypass_rem_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_rem_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        rem_hazard_M() )
 
 @requires_xcc
 def test_bypass_rem_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_rem_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        rem_hazard_X() )
 
 @requires_vmh
 def test_bypass_rem_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_rem_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        rem_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_rem_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_rem_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        rem_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1227,32 +1227,32 @@ from parcv2_remu import remu_vmh_delay5
 
 @requires_xcc
 def test_bypass_remu_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_remu_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        remu_no_hazards() )
 
 @requires_xcc
 def test_bypass_remu_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_remu_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        remu_hazard_W() )
 
 @requires_xcc
 def test_bypass_remu_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_remu_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        remu_hazard_M() )
 
 @requires_xcc
 def test_bypass_remu_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_remu_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        remu_hazard_X() )
 
 @requires_vmh
 def test_bypass_remu_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_remu_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        remu_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_remu_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_remu_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        remu_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1268,32 +1268,32 @@ from parcv2_lb import lb_vmh_delay5
 
 @requires_xcc
 def test_bypass_lb_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lb_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lb_no_hazards() )
 
 @requires_xcc
 def test_bypass_lb_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lb_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lb_hazard_W() )
 
 @requires_xcc
 def test_bypass_lb_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lb_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lb_hazard_M() )
 
 @requires_xcc
 def test_bypass_lb_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lb_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lb_hazard_X() )
 
 @requires_vmh
 def test_bypass_lb_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lb_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lb_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_lb_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lb_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lb_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1309,32 +1309,32 @@ from parcv2_lbu import lbu_vmh_delay5
 
 @requires_xcc
 def test_bypass_lbu_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lbu_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lbu_no_hazards() )
 
 @requires_xcc
 def test_bypass_lbu_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lbu_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lbu_hazard_W() )
 
 @requires_xcc
 def test_bypass_lbu_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lbu_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lbu_hazard_M() )
 
 @requires_xcc
 def test_bypass_lbu_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lbu_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lbu_hazard_X() )
 
 @requires_vmh
 def test_bypass_lbu_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lbu_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lbu_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_lbu_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lbu_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lbu_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1350,32 +1350,32 @@ from parcv2_lh import lh_vmh_delay5
 
 @requires_xcc
 def test_bypass_lh_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lh_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lh_no_hazards() )
 
 @requires_xcc
 def test_bypass_lh_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lh_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lh_hazard_W() )
 
 @requires_xcc
 def test_bypass_lh_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lh_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lh_hazard_M() )
 
 @requires_xcc
 def test_bypass_lh_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lh_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lh_hazard_X() )
 
 @requires_vmh
 def test_bypass_lh_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lh_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lh_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_lh_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lh_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lh_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1391,32 +1391,32 @@ from parcv2_lhu import lhu_vmh_delay5
 
 @requires_xcc
 def test_bypass_lhu_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lhu_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lhu_no_hazards() )
 
 @requires_xcc
 def test_bypass_lhu_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lhu_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lhu_hazard_W() )
 
 @requires_xcc
 def test_bypass_lhu_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lhu_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lhu_hazard_M() )
 
 @requires_xcc
 def test_bypass_lhu_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lhu_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lhu_hazard_X() )
 
 @requires_vmh
 def test_bypass_lhu_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lhu_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lhu_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_lhu_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_lhu_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        lhu_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1432,32 +1432,32 @@ from parcv2_sb import sb_vmh_delay5
 
 @requires_xcc
 def test_bypass_sb_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sb_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sb_no_hazards() )
 
 @requires_xcc
 def test_bypass_sb_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sb_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sb_hazard_W() )
 
 @requires_xcc
 def test_bypass_sb_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sb_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sb_hazard_M() )
 
 @requires_xcc
 def test_bypass_sb_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sb_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sb_hazard_X() )
 
 @requires_vmh
 def test_bypass_sb_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sb_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sb_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_sb_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sb_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sb_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1473,32 +1473,32 @@ from parcv2_sh import sh_vmh_delay5
 
 @requires_xcc
 def test_bypass_sh_no_hazards( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sh_no_hazards.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sh_no_hazards() )
 
 @requires_xcc
 def test_bypass_sh_hazard_W( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sh_hazard_W.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sh_hazard_W() )
 
 @requires_xcc
 def test_bypass_sh_hazard_M( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sh_hazard_M.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sh_hazard_M() )
 
 @requires_xcc
 def test_bypass_sh_hazard_X( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sh_hazard_X.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sh_hazard_X() )
 
 @requires_vmh
 def test_bypass_sh_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sh_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sh_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_sh_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_sh_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        sh_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1511,19 +1511,19 @@ from parcv2_j import j_vmh_delay5
 
 @requires_xcc
 def test_bypass_j_asm( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_j.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        j_asm() )
 
 @requires_vmh
 @requires_xcc
 def test_bypass_j_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_j_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        j_vmh_delay0() )
 
 @requires_vmh
 @requires_xcc
 def test_bypass_j_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_j_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        j_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1536,17 +1536,17 @@ from parcv2_jalr import jalr_vmh_delay5
 
 @requires_xcc
 def test_bypass_jalr_asm( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_jalr.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        jalr_asm() )
 
 @requires_vmh
 def test_bypass_jalr_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_jalr_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        jalr_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_jalr_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_jalr_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        jalr_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1559,17 +1559,17 @@ from parcv2_beq import beq_vmh_delay5
 
 @requires_xcc
 def test_bypass_beq_asm( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_beq.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        beq_asm() )
 
 @requires_vmh
 def test_bypass_beq_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_beq_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        beq_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_beq_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_beq_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        beq_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1582,17 +1582,17 @@ from parcv2_blez import blez_vmh_delay5
 
 @requires_xcc
 def test_bypass_blez_asm( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_blez.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        blez_asm() )
 
 @requires_vmh
 def test_bypass_blez_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_blez_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        blez_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_blez_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_blez_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        blez_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1605,17 +1605,17 @@ from parcv2_bgtz import bgtz_vmh_delay5
 
 @requires_xcc
 def test_bypass_bgtz_asm( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bgtz.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bgtz_asm() )
 
 @requires_vmh
 def test_bypass_bgtz_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bgtz_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bgtz_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_bgtz_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bgtz_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bgtz_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1628,17 +1628,17 @@ from parcv2_bltz import bltz_vmh_delay5
 
 @requires_xcc
 def test_bypass_bltz_asm( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bltz.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bltz_asm() )
 
 @requires_vmh
 def test_bypass_bltz_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bltz_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bltz_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_bltz_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bltz_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bltz_vmh_delay5() )
 
 #---------------------------------------------------------------------------
@@ -1651,16 +1651,16 @@ from parcv2_bgez import bgez_vmh_delay5
 
 @requires_xcc
 def test_bypass_bgez_asm( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bgez.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bgez_asm() )
 
 @requires_vmh
 def test_bypass_bgez_vmh_delay0( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bgez_vmh_delay0.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bgez_vmh_delay0() )
 
 @requires_vmh
 def test_bypass_bgez_vmh_delay5( dump_vcd, test_verilog ):
-  run_bypass_proc_test( dump_vcd, test_verilog, "bypass_bgez_vmh_delay5.vcd",
+  run_bypass_proc_test( dump_vcd, test_verilog, get_vcd_filename(),
                        bgez_vmh_delay5() )
 

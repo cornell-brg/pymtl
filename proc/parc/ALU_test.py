@@ -89,7 +89,7 @@ def test_alu( dump_vcd, test_verilog ):
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
   if dump_vcd:
-    sim.dump_vcd( "plab2-test_alu_add.vcd" )
+    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
 

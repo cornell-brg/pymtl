@@ -122,7 +122,7 @@ def run_imuldiv_test( dump_vcd, vcd_file_name, ModelType,
 test_msgs_all.extend( mul_test_msgs_small_pp )
 
 def test_mul_small_pp( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_small_pp.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, mul_test_msgs_small_pp )
 
 #-----------------------------------------------------------------------
@@ -132,7 +132,7 @@ def test_mul_small_pp( dump_vcd ):
 test_msgs_all.extend( mul_test_msgs_small_np )
 
 def test_mul_small_np( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_small_np.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, mul_test_msgs_small_np )
 
 #-----------------------------------------------------------------------
@@ -142,7 +142,7 @@ def test_mul_small_np( dump_vcd ):
 test_msgs_all.extend( mul_test_msgs_small_pn )
 
 def test_mul_small_pn( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_small_pn.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, mul_test_msgs_small_pn )
 
 #-----------------------------------------------------------------------
@@ -152,7 +152,7 @@ def test_mul_small_pn( dump_vcd ):
 test_msgs_all.extend( mul_test_msgs_small_nn )
 
 def test_mul_small_nn( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_small_nn.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, mul_test_msgs_small_nn )
 
 #-----------------------------------------------------------------------
@@ -162,7 +162,7 @@ def test_mul_small_nn( dump_vcd ):
 test_msgs_all.extend( mul_test_msgs_large_pp )
 
 def test_mul_large_pp( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_large_pp.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, mul_test_msgs_large_pp )
 
 #-----------------------------------------------------------------------
@@ -172,7 +172,7 @@ def test_mul_large_pp( dump_vcd ):
 test_msgs_all.extend( mul_test_msgs_large_nn )
 
 def test_mul_large_nn( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_large_nn.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, mul_test_msgs_large_nn )
 
 #-----------------------------------------------------------------------
@@ -180,7 +180,7 @@ def test_mul_large_nn( dump_vcd ):
 #-----------------------------------------------------------------------
 
 def test_mul_delay5x10( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_delay5x10.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 5, 10, mul_test_msgs_small_pp )
 
 #-----------------------------------------------------------------------
@@ -188,7 +188,7 @@ def test_mul_delay5x10( dump_vcd ):
 #-----------------------------------------------------------------------
 
 def test_mul_delay10x5( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_delay10x5.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 10, 5, mul_test_msgs_small_pp )
 
 #-----------------------------------------------------------------------
@@ -200,11 +200,11 @@ def test_mul_delay10x5( dump_vcd ):
 # model with a two-cycle latency.
 
 def test_mul_random( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_random.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, mul_test_msgs_random )
 
 def test_mul_random_delay5x10( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-imul-IntMulDivCL_test_random_delay5x10.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 5, 10, mul_test_msgs_random )
 
 
@@ -218,7 +218,7 @@ test_msgs_all = []
 test_msgs_all.extend( div_test_msgs_small_pp )
 
 def test_div_small_pp( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_pp.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, div_test_msgs_small_pp )
 
 #-----------------------------------------------------------------------
@@ -228,7 +228,7 @@ def test_div_small_pp( dump_vcd ):
 test_msgs_all.extend( div_test_msgs_small_np )
 
 def test_div_small_np( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_np.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, div_test_msgs_small_np )
 
 #-----------------------------------------------------------------------
@@ -238,7 +238,7 @@ def test_div_small_np( dump_vcd ):
 test_msgs_all.extend( div_test_msgs_small_pn )
 
 def test_div_small_pn( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_pn.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, div_test_msgs_small_pn )
 
 #-----------------------------------------------------------------------
@@ -248,7 +248,7 @@ def test_div_small_pn( dump_vcd ):
 test_msgs_all.extend( div_test_msgs_small_nn )
 
 def test_div_small_nn( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_nn.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, div_test_msgs_small_nn )
 
 #-----------------------------------------------------------------------
@@ -258,7 +258,7 @@ def test_div_small_nn( dump_vcd ):
 test_msgs_all.extend( div_test_msgs_large_pp )
 
 def test_div_large_pp( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_large_pp.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, div_test_msgs_large_pp )
 
 #-----------------------------------------------------------------------
@@ -268,7 +268,7 @@ def test_div_large_pp( dump_vcd ):
 test_msgs_all.extend( div_test_msgs_large_nn )
 
 def test_div_large_nn( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_large_nn.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, div_test_msgs_large_nn )
 
 #-----------------------------------------------------------------------
@@ -276,7 +276,7 @@ def test_div_large_nn( dump_vcd ):
 #-----------------------------------------------------------------------
 
 def test_div_delay5x10( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_delay5x10.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 5, 10, div_test_msgs_small_pp )
 
 #-----------------------------------------------------------------------
@@ -284,7 +284,7 @@ def test_div_delay5x10( dump_vcd ):
 #-----------------------------------------------------------------------
 
 def test_div_delay10x5( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_delay10x5.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 10, 5, div_test_msgs_small_pp )
 
 #-----------------------------------------------------------------------
@@ -293,11 +293,11 @@ def test_div_delay10x5( dump_vcd ):
 # Create random inputs with reference outputs.
 
 def test_div_random( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_random.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, div_test_msgs_random )
 
 def test_div_random_delay5x10( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_random_delay5x10.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 5, 10, div_test_msgs_random )
 
 test_msgs_all = []
@@ -309,7 +309,7 @@ test_msgs_all = []
 test_msgs_all.extend( rem_test_msgs_small_pp )
 
 def test_remainder_small_pp( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_pp.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, rem_test_msgs_small_pp )
 
 #-----------------------------------------------------------------------
@@ -319,7 +319,7 @@ def test_remainder_small_pp( dump_vcd ):
 test_msgs_all.extend( rem_test_msgs_small_nn )
 
 def test_remainder_small_nn( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_nn.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, rem_test_msgs_small_nn )
 
 #-----------------------------------------------------------------------
@@ -329,7 +329,7 @@ def test_remainder_small_nn( dump_vcd ):
 test_msgs_all.extend( rem_test_msgs_small_np )
 
 def test_remainder_small_np( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-IntMulDivCL_test_small_np.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, rem_test_msgs_small_np )
 
 #-----------------------------------------------------------------------
@@ -339,7 +339,7 @@ def test_remainder_small_np( dump_vcd ):
 test_msgs_all.extend( rem_test_msgs_small_pn )
 
 def test_remainder_small_pn( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_small_pn.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, rem_test_msgs_small_pn )
 
 #-----------------------------------------------------------------------
@@ -349,7 +349,7 @@ def test_remainder_small_pn( dump_vcd ):
 test_msgs_all.extend( rem_test_msgs_large_pp )
 
 def test_remainder_large_pp( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_large_pp.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, rem_test_msgs_large_pp )
 
 #-----------------------------------------------------------------------
@@ -359,7 +359,7 @@ def test_remainder_large_pp( dump_vcd ):
 test_msgs_all.extend( rem_test_msgs_large_nn )
 
 def test_remainder_large_nn( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_large_nn.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, rem_test_msgs_large_nn )
 
 #-----------------------------------------------------------------------
@@ -367,7 +367,7 @@ def test_remainder_large_nn( dump_vcd ):
 #-----------------------------------------------------------------------
 
 def test_remainder_delay5x10( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_delay5x10.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 5, 10, test_msgs_all )
 
 #-----------------------------------------------------------------------
@@ -375,7 +375,7 @@ def test_remainder_delay5x10( dump_vcd ):
 #-----------------------------------------------------------------------
 
 def test_remainder_delay10x5( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_delay10x5.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 10, 5, test_msgs_all )
 
 
@@ -385,11 +385,11 @@ def test_remainder_delay10x5( dump_vcd ):
 # Create random inputs with reference outputs.
 
 def test_remainder_random( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_random.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, rem_test_msgs_random )
 
 def test_remainder_random_delay5x10( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_random_delay5x10.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 5, 10, rem_test_msgs_random )
 
 #-----------------------------------------------------------------------
@@ -409,7 +409,7 @@ test_muldivrem_msgs_combined = [
 test_msgs_all.extend( test_muldivrem_msgs_combined )
 
 def test_muldivrem_combined( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-irem-IntMulDivCL_test_combined.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, test_muldivrem_msgs_combined )
 
 #-----------------------------------------------------------------------
@@ -419,7 +419,7 @@ def test_muldivrem_combined( dump_vcd ):
 test_msgs_all.extend( div_test_msgs_legacy )
 
 def test_div_legacy( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idiv-legacy-IntDivBL_test.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, div_test_msgs_legacy )
 
 #-----------------------------------------------------------------------
@@ -429,7 +429,7 @@ def test_div_legacy( dump_vcd ):
 test_msgs_all.extend( rem_test_msgs_legacy )
 
 def test_rem_legacy( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-irem-legacy-IntDivBL_test.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, rem_test_msgs_legacy )
 
 #-----------------------------------------------------------------------
@@ -439,7 +439,7 @@ def test_rem_legacy( dump_vcd ):
 test_msgs_all.extend( divu_test_msgs_legacy )
 
 def test_divu_legacy( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-idivu-legacy-IntDivBL_test.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, divu_test_msgs_legacy )
 
 #-----------------------------------------------------------------------
@@ -449,6 +449,6 @@ def test_divu_legacy( dump_vcd ):
 test_msgs_all.extend( remu_test_msgs_legacy )
 
 def test_remu_legacy( dump_vcd ):
-  run_imuldiv_test( dump_vcd, "pex-iremu-legacy-IntDivBL_test.vcd",
+  run_imuldiv_test( dump_vcd, get_vcd_filename(),
                     IntMulDivCL, 0, 0, remu_test_msgs_legacy )
 
