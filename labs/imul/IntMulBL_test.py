@@ -37,10 +37,13 @@ class TestHarness( Model ):
     s.imul = ModelType  ()
     s.sink = TestSink   ( 32, sink_msgs, sink_delay )
 
-    if test_verilog:
-      s.imul = get_verilated( s.imul )
+    s.test_verilog = test_verilog
 
   def elaborate_logic( s ):
+
+    if s.test_verilog:
+      s.imul.vcd_file = s.vcd_file
+      s.imul = get_verilated( s.imul )
 
     s.connect( s.src.out,  s.imul.in_ )
     s.connect( s.imul.out, s.sink.in_ )
@@ -57,8 +60,7 @@ class TestHarness( Model ):
 # Run test
 #-------------------------------------------------------------------------
 
-def run_imul_test( dump_vcd, vcd_file_name,
-                   ModelType, src_delay, sink_delay, test_msgs,
+def run_imul_test( dump_vcd, ModelType, src_delay, sink_delay, test_msgs,
                    test_verilog=False ):
 
   src_msgs  = test_msgs[::2]
@@ -69,13 +71,12 @@ def run_imul_test( dump_vcd, vcd_file_name,
   model = TestHarness( ModelType, test_verilog,
                        src_msgs,  sink_msgs,
                        src_delay, sink_delay )
+  model.vcd_file = dump_vcd
   model.elaborate()
 
   # Create a simulator using the simulation tool
 
   sim = SimulationTool( model )
-  if dump_vcd:
-    sim.dump_vcd( vcd_file_name )
 
   # Run the simulation
 
@@ -107,8 +108,7 @@ mul_test_msgs_small_pp = [
 test_msgs_all.extend( mul_test_msgs_small_pp )
 
 def test_small_pp( dump_vcd ):
-  run_imul_test( dump_vcd, get_vcd_filename(),
-                 IntMulBL, 0, 0, mul_test_msgs_small_pp )
+  run_imul_test( dump_vcd, IntMulBL, 0, 0, mul_test_msgs_small_pp )
 
 #-------------------------------------------------------------------------
 # IntMulBL unit test for small negative * positive
@@ -125,8 +125,7 @@ mul_test_msgs_small_np = [
 test_msgs_all.extend( mul_test_msgs_small_np )
 
 def test_small_np( dump_vcd ):
-  run_imul_test( dump_vcd, get_vcd_filename(),
-                 IntMulBL, 0, 0, mul_test_msgs_small_np )
+  run_imul_test( dump_vcd, IntMulBL, 0, 0, mul_test_msgs_small_np )
 
 #-------------------------------------------------------------------------
 # IntMulBL unit test for small positive * negative
@@ -143,8 +142,7 @@ mul_test_msgs_small_pn = [
 test_msgs_all.extend( mul_test_msgs_small_pn )
 
 def test_small_pn( dump_vcd ):
-  run_imul_test( dump_vcd, get_vcd_filename(),
-                 IntMulBL, 0, 0, mul_test_msgs_small_pn )
+  run_imul_test( dump_vcd, IntMulBL, 0, 0, mul_test_msgs_small_pn )
 
 #-------------------------------------------------------------------------
 # IntMulBL unit test for small negative * negative
@@ -161,8 +159,7 @@ mul_test_msgs_small_nn = [
 test_msgs_all.extend( mul_test_msgs_small_nn )
 
 def test_small_nn( dump_vcd ):
-  run_imul_test( dump_vcd, get_vcd_filename(),
-                 IntMulBL, 0, 0, mul_test_msgs_small_nn )
+  run_imul_test( dump_vcd, IntMulBL, 0, 0, mul_test_msgs_small_nn )
 
 #-------------------------------------------------------------------------
 # IntMulBL unit test for large positive * positive
@@ -178,8 +175,7 @@ mul_test_msgs_large_pp = [
 test_msgs_all.extend( mul_test_msgs_large_pp )
 
 def test_large_pp( dump_vcd ):
-  run_imul_test( dump_vcd, get_vcd_filename(),
-                 IntMulBL, 0, 0, mul_test_msgs_large_pp )
+  run_imul_test( dump_vcd, IntMulBL, 0, 0, mul_test_msgs_large_pp )
 
 #-------------------------------------------------------------------------
 # IntMulBL unit test for large negative * negative
@@ -194,24 +190,21 @@ mul_test_msgs_large_nn = [
 test_msgs_all.extend( mul_test_msgs_large_nn )
 
 def test_large_nn( dump_vcd ):
-  run_imul_test( dump_vcd, get_vcd_filename(),
-                 IntMulBL, 0, 0, mul_test_msgs_large_nn )
+  run_imul_test( dump_vcd, IntMulBL, 0, 0, mul_test_msgs_large_nn )
 
 #-------------------------------------------------------------------------
 # IntMulBL unit test with delay = 10 x 5
 #-------------------------------------------------------------------------
 
 def test_delay5x10( dump_vcd ):
-  run_imul_test( dump_vcd, get_vcd_filename(),
-                 IntMulBL, 5, 10, test_msgs_all )
+  run_imul_test( dump_vcd, IntMulBL, 5, 10, test_msgs_all )
 
 #-------------------------------------------------------------------------
 # IntMulBL unit test with delay = 10 x 5
 #-------------------------------------------------------------------------
 
 def test_delay10x5( dump_vcd ):
-  run_imul_test( dump_vcd, get_vcd_filename(),
-                 IntMulBL, 10, 5, test_msgs_all )
+  run_imul_test( dump_vcd, IntMulBL, 10, 5, test_msgs_all )
 
 #-------------------------------------------------------------------------
 # IntMulBL random testing
@@ -238,10 +231,8 @@ for i in xrange(50):
   mul_test_msgs_random.append( result )
 
 def test_random( dump_vcd ):
-  run_imul_test( dump_vcd, get_vcd_filename(),
-                 IntMulBL, 0, 0, mul_test_msgs_random )
+  run_imul_test( dump_vcd, IntMulBL, 0, 0, mul_test_msgs_random )
 
 def test_random_delay5x10( dump_vcd ):
-  run_imul_test( dump_vcd, get_vcd_filename(),
-                 IntMulBL, 5, 10, mul_test_msgs_random )
+  run_imul_test( dump_vcd, IntMulBL, 5, 10, mul_test_msgs_random )
 

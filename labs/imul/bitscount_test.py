@@ -37,6 +37,7 @@ def test_PopCount32( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = PopCount32()
+  model.vcd_file = dump_vcd
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -51,8 +52,6 @@ def test_PopCount32( dump_vcd ):
   # Run the test
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  if dump_vcd:
-    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
 #-------------------------------------------------------------------------
@@ -93,6 +92,7 @@ def test_TrailingZeroCounter( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = TrailingZeroCounter()
+  model.vcd_file = dump_vcd
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -107,8 +107,6 @@ def test_TrailingZeroCounter( dump_vcd ):
   # Run the test
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  if dump_vcd:
-    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
 #-------------------------------------------------------------------------
@@ -146,6 +144,7 @@ def test_TrailingOneCounter( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = TrailingOneCounter()
+  model.vcd_file = dump_vcd
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -160,8 +159,6 @@ def test_TrailingOneCounter( dump_vcd ):
   # Run the test
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  if dump_vcd:
-    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
 #-------------------------------------------------------------------------
@@ -198,6 +195,7 @@ def test_LeftBoundCounter( dump_vcd ):
   # Instantiate and elaborate the model
 
   model = LeftBoundCounter()
+  model.vcd_file = dump_vcd
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -212,7 +210,5 @@ def test_LeftBoundCounter( dump_vcd ):
   # Run the test
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  if dump_vcd:
-    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
