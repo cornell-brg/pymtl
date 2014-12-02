@@ -69,7 +69,7 @@ class TestHarness( Model ):
 # run_proc_test
 #-----------------------------------------------------------------------
 # function to drive the unit tests
-def run_proc_test( ModelType, test_verilog, dump_vcd, vcd_file, input_list ):
+def run_proc_test( ModelType, test_verilog, dump_vcd, input_list ):
 
   # Instantiate and elaborate the model
 
@@ -86,13 +86,12 @@ def run_proc_test( ModelType, test_verilog, dump_vcd, vcd_file, input_list ):
 
   model = TestHarness( ModelType, memreq_params, memresp_params,
                        mem_delay, sparse_mem_img, test_verilog )
+  model.vcd_file = dump_vcd
   model.elaborate()
 
   # Create a simulator using the simulation tool
 
   sim = SimulationTool( model )
-  if dump_vcd:
-    sim.dump_vcd( vcd_file )
 
   # Run the simulation
 
@@ -117,13 +116,11 @@ def run_proc_test( ModelType, test_verilog, dump_vcd, vcd_file, input_list ):
 #-----------------------------------------------------------------------
 # run_stall_proc_test
 #-----------------------------------------------------------------------
-def run_stall_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
-  run_proc_test( ParcProc5stStall, test_verilog,
-                 dump_vcd, vcd_file_name, input_list )
+def run_stall_proc_test( dump_vcd, test_verilog, input_list ):
+  run_proc_test( ParcProc5stStall, test_verilog, dump_vcd, input_list )
 
 #-----------------------------------------------------------------------
 # run_bypass_proc_test
 #-----------------------------------------------------------------------
-def run_bypass_proc_test( dump_vcd, test_verilog, vcd_file_name, input_list ):
-  run_proc_test( ParcProc5stBypass, test_verilog,
-                 dump_vcd, vcd_file_name, input_list )
+def run_bypass_proc_test( dump_vcd, test_verilog, input_list ):
+  run_proc_test( ParcProc5stBypass, test_verilog, dump_vcd, input_list )

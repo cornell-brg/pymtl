@@ -52,8 +52,7 @@ class TestHarness( Model ):
 #-----------------------------------------------------------------------
 # run_idivrem_test
 #-----------------------------------------------------------------------
-def run_idivrem_test( dump_vcd, vcd_file_name, model,
-                      src_delay, sink_delay, test_msgs ):
+def run_idivrem_test( dump_vcd, model, src_delay, sink_delay, test_msgs ):
 
   src_msgs  = test_msgs[::2]
   sink_msgs = test_msgs[1::2]
@@ -61,13 +60,12 @@ def run_idivrem_test( dump_vcd, vcd_file_name, model,
   # Instantiate and elaborate the model
 
   model = TestHarness( model, src_msgs, sink_msgs, src_delay, sink_delay )
+  model.vcd_file = dump_vcd
   model.elaborate()
 
   # Create a simulator using the simulation tool
 
   sim = SimulationTool( model )
-  if dump_vcd:
-    sim.dump_vcd( vcd_file_name )
 
   # Run the simulation
 
@@ -107,8 +105,7 @@ test_msgs_all.extend( div_test_msgs_small_pp )
 
 def test_small_pp( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, div_test_msgs_small_pp )
+  run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_small_pp )
 
 #-----------------------------------------------------------------------
 # div unit test for small negative / positive
@@ -131,8 +128,7 @@ test_msgs_all.extend( div_test_msgs_small_np )
 
 def test_small_np( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, div_test_msgs_small_np )
+  run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_small_np )
 
 #-----------------------------------------------------------------------
 # div unit test for small positive / negative
@@ -155,8 +151,7 @@ test_msgs_all.extend( div_test_msgs_small_pn )
 
 def test_small_pn( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, div_test_msgs_small_pn )
+  run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_small_pn )
 
 #-----------------------------------------------------------------------
 # div unit test for small negative / negative
@@ -179,8 +174,7 @@ test_msgs_all.extend( div_test_msgs_small_nn )
 
 def test_small_nn( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, div_test_msgs_small_nn )
+  run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_small_nn )
 
 
 #-----------------------------------------------------------------------
@@ -206,8 +200,7 @@ test_msgs_all.extend( div_test_msgs_legacy )
 
 def test_div_legacy( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, div_test_msgs_legacy )
+  run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_legacy )
 
 
 #-----------------------------------------------------------------------
@@ -233,8 +226,7 @@ test_msgs_all.extend( rem_test_msgs_legacy )
 
 def test_rem_legacy( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, rem_test_msgs_legacy )
+  run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_legacy )
 
 
 #-----------------------------------------------------------------------
@@ -260,8 +252,7 @@ test_msgs_all.extend( divu_test_msgs_legacy )
 
 def test_divu_legacy( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, divu_test_msgs_legacy )
+  run_idivrem_test( dump_vcd, model, 0, 0, divu_test_msgs_legacy )
 
 
 #-----------------------------------------------------------------------
@@ -287,8 +278,7 @@ test_msgs_all.extend( remu_test_msgs_legacy )
 
 def test_remu_legacy( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, remu_test_msgs_legacy )
+  run_idivrem_test( dump_vcd, model, 0, 0, remu_test_msgs_legacy )
 
 
 
@@ -307,8 +297,7 @@ test_msgs_all.extend( div_test_msgs_large_pp )
 
 def test_large_pp( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, div_test_msgs_large_pp )
+  run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_large_pp )
 
 #-----------------------------------------------------------------------
 # div unit test for large negative / negative
@@ -325,8 +314,7 @@ test_msgs_all.extend( div_test_msgs_large_nn )
 
 def test_large_nn( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, div_test_msgs_large_nn )
+  run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_large_nn )
 
 
 #-----------------------------------------------------------------------
@@ -335,8 +323,7 @@ def test_large_nn( dump_vcd ):
 
 def test_delay5x10( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 5, 10, test_msgs_all )
+  run_idivrem_test( dump_vcd, model, 5, 10, test_msgs_all )
 
 #-----------------------------------------------------------------------
 # div unit test with delay = 10 x 5
@@ -344,8 +331,7 @@ def test_delay5x10( dump_vcd ):
 
 def test_delay10x5( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 10, 5, test_msgs_all )
+  run_idivrem_test( dump_vcd, model, 10, 5, test_msgs_all )
 
 #-----------------------------------------------------------------------
 # div random testing
@@ -374,13 +360,11 @@ for i in xrange( 50 ):
 
 def test_random( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, div_test_msgs_random )
+  run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_random )
 
 def test_random_delay5x10( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 5, 10, div_test_msgs_random )
+  run_idivrem_test( dump_vcd, model, 5, 10, div_test_msgs_random )
 
 test_msgs_all = []
 
@@ -402,8 +386,7 @@ test_msgs_all.extend( rem_test_msgs_small_pp )
 
 def test_remainder_small_pp( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, rem_test_msgs_small_pp )
+  run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_small_pp )
 
 #-----------------------------------------------------------------------
 # rem unit test for small negative % negative
@@ -423,8 +406,7 @@ test_msgs_all.extend( rem_test_msgs_small_nn )
 
 def test_remainder_small_nn( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, rem_test_msgs_small_nn )
+  run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_small_nn )
 
 #-----------------------------------------------------------------------
 # IntDivBL unit test for small negative % positive
@@ -444,8 +426,7 @@ test_msgs_all.extend( rem_test_msgs_small_np )
 
 def test_remainder_small_np( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, rem_test_msgs_small_np )
+  run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_small_np )
 
 #-----------------------------------------------------------------------
 # rem unit test for small positive % negative
@@ -465,8 +446,7 @@ test_msgs_all.extend( rem_test_msgs_small_pn )
 
 def test_remainder_small_pn( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, rem_test_msgs_small_pn )
+  run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_small_pn )
 
 #-----------------------------------------------------------------------
 # rem unit test for large positive / positive
@@ -483,8 +463,7 @@ test_msgs_all.extend( rem_test_msgs_large_pp )
 
 def test_remainder_large_pp( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, rem_test_msgs_large_pp )
+  run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_large_pp )
 
 #-----------------------------------------------------------------------
 # rem unit test for large negative / negative
@@ -501,8 +480,7 @@ test_msgs_all.extend( rem_test_msgs_large_nn )
 
 def test_remainder_large_nn( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, rem_test_msgs_large_nn )
+  run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_large_nn )
 
 
 #-----------------------------------------------------------------------
@@ -511,8 +489,7 @@ def test_remainder_large_nn( dump_vcd ):
 
 def test_delay5x10( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 5, 10, test_msgs_all )
+  run_idivrem_test( dump_vcd, model, 5, 10, test_msgs_all )
 
 #-----------------------------------------------------------------------
 # rem unit test with delay = 10 x 5
@@ -520,8 +497,7 @@ def test_delay5x10( dump_vcd ):
 
 def test_delay10x5( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 10, 5, test_msgs_all )
+  run_idivrem_test( dump_vcd, model, 10, 5, test_msgs_all )
 
 #-----------------------------------------------------------------------
 # rem random testing
@@ -551,11 +527,9 @@ for i in xrange(50):
 
 def test_remainder_random( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 0, 0, rem_test_msgs_random )
+  run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_random )
 
 def test_remainder_random_delay5x10( dump_vcd ):
   model = IntDivBL()
-  run_idivrem_test( dump_vcd, get_vcd_filename(),
-                    model, 5, 10, rem_test_msgs_random )
+  run_idivrem_test( dump_vcd, model, 5, 10, rem_test_msgs_random )
 

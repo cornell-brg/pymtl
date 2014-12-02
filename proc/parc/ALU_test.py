@@ -70,6 +70,7 @@ def test_alu( dump_vcd, test_verilog ):
   # Instantiate and elaborate the model
 
   model = ALU.ALU( 32 )
+  model.vcd_file = dump_vcd
   if test_verilog:
     model = get_verilated( model )
   model.elaborate()
@@ -88,8 +89,6 @@ def test_alu( dump_vcd, test_verilog ):
   # Run the test
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  if dump_vcd:
-    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
 
