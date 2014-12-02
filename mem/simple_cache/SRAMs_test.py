@@ -43,6 +43,7 @@ def test_SRAMBitsComb_rst_1rw( dump_vcd, test_verilog ):
   # Instantiate and elaborate the model
 
   model = SRAMBitsComb_rst_1rw( 16, 26, reset_value = 0xa0a0a0 )
+  model.vcd_file = dump_vcd
   if test_verilog:
     model = get_verilated( model )
   model.elaborate()
@@ -61,8 +62,6 @@ def test_SRAMBitsComb_rst_1rw( dump_vcd, test_verilog ):
   # Run the test
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  if dump_vcd:
-    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
 #-----------------------------------------------------------------------
@@ -95,6 +94,7 @@ def test_SRAMBytesComb_rst_1rw( dump_vcd, test_verilog ):
   # Instantiate and elaborate the model
 
   model = SRAMBytesComb_rst_1rw( 16, 4, reset_value = 0xa0a0a0a0 )
+  model.vcd_file = dump_vcd
   if test_verilog:
     model = get_verilated( model )
   model.elaborate()
@@ -114,8 +114,6 @@ def test_SRAMBytesComb_rst_1rw( dump_vcd, test_verilog ):
   # Run the test
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  if dump_vcd:
-    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
 #-----------------------------------------------------------------------
@@ -157,6 +155,7 @@ def test_SRAMBitsSync_rst_1rw( dump_vcd, test_verilog ):
   # Instantiate and elaborate the model
 
   model = SRAMBitsSync_rst_1rw( 16, 26, reset_value = 0xa0a0a0 )
+  model.vcd_file = dump_vcd
   if test_verilog:
     model = get_verilated( model )
   model.elaborate()
@@ -175,8 +174,6 @@ def test_SRAMBitsSync_rst_1rw( dump_vcd, test_verilog ):
   # Run the test
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  if dump_vcd:
-    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()
 
 #-----------------------------------------------------------------------
@@ -218,6 +215,7 @@ def test_SRAMBytesSync_rst_1rw( dump_vcd, test_verilog ):
   # Instantiate and elaborate the model
 
   model = SRAMBytesSync_rst_1rw( 16, 4, reset_value = 0xa0a0a0a0 )
+  model.vcd_file = dump_vcd
   if test_verilog:
     model = get_verilated( model )
   model.elaborate()
@@ -237,6 +235,4 @@ def test_SRAMBytesSync_rst_1rw( dump_vcd, test_verilog ):
   # Run the test
 
   sim = TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-  if dump_vcd:
-    sim.dump_vcd( get_vcd_filename() )
   sim.run_test()

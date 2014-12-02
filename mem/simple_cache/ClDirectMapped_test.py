@@ -1,5 +1,5 @@
 #=======================================================================
-# DirectMapped_test.py for CL
+# ClDirectMapped_test
 #=======================================================================
 
 from pymtl        import *
@@ -8,7 +8,6 @@ from pclib.ifaces import mem_msgs
 
 from CycleApproximateSimpleCache import CL_Cache
 from TestCacheResp32Sink         import TestCacheResp32Sink
-
 
 #-----------------------------------------------------------------------
 # TestHarness
@@ -87,8 +86,7 @@ class TestHarness( Model ):
 # DirectMappedWriteBackCache Unit Test
 #-------------------------------------------------------------------------
 
-def run_SimpleCache_test( dump_vcd, vcd_file_name,
-                          src_delay, sink_delay, mem_delay ):
+def run_SimpleCache_test( dump_vcd, src_delay, sink_delay, mem_delay ):
 
   # Parameters
 
@@ -203,13 +201,12 @@ def run_SimpleCache_test( dump_vcd, vcd_file_name,
   model = TestHarness( src_msgs, sink_msgs, src_delay, sink_delay,
                        mem_delay, mem_nbytes, addr_nbits, data_nbits,
                        line_nbits )
+  model.vcd_file = dump_vcd
   model.elaborate()
 
   # Create a simulator using the simulation tool
 
   sim = SimulationTool( model )
-  if dump_vcd:
-    sim.dump_vcd( vcd_file_name )
 
   # Run the simulation
 
@@ -259,4 +256,4 @@ def run_SimpleCache_test( dump_vcd, vcd_file_name,
 import pytest
 @pytest.mark.xfail
 def test_cache( dump_vcd ):
-  run_SimpleCache_test( dump_vcd, get_vcd_filename(), 0, 0, 0 )
+  run_SimpleCache_test( dump_vcd, 0, 0, 0 )

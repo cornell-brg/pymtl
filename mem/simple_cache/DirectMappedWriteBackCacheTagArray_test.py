@@ -95,6 +95,7 @@ import pytest
 #  # Instantiate and elaborate the model
 #
 #  model = DirectMappedWriteBackCacheTagArray( 16, 26 )
+#  model.vcd_file = dump_vcd
 #  model.elaborate()
 #
 #  # Define functions mapping the test vector to ports in model
@@ -126,6 +127,4 @@ import pytest
 #  # Run the test
 #
 #  sim = pclib.TestVectorSimulator( model, test_vectors, tv_in, tv_out )
-#  if dump_vcd:
-#    sim.dump_vcd( get_vcd_filename() )
 #  sim.run_test()

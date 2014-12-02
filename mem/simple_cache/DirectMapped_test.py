@@ -84,11 +84,9 @@ class TestHarness( Model ):
     return s.cache.line_trace() + " " + s.sink.line_trace()
 
 #-------------------------------------------------------------------------
-# DirectMappedWriteBackCache Unit Test
+# run_SimpleCache_test
 #-------------------------------------------------------------------------
-
-def run_SimpleCache_test( dump_vcd, vcd_file_name,
-                          src_delay, sink_delay, mem_delay ):
+def run_SimpleCache_test( dump_vcd, src_delay, sink_delay, mem_delay ):
 
   # Parameters
 
@@ -203,13 +201,12 @@ def run_SimpleCache_test( dump_vcd, vcd_file_name,
   model = TestHarness( src_msgs, sink_msgs, src_delay, sink_delay,
                        mem_delay, mem_nbytes, addr_nbits, data_nbits,
                        line_nbits )
+  model.vcd_file = dump_vcd
   model.elaborate()
 
   # Create a simulator using the simulation tool
 
   sim = SimulationTool( model )
-  if dump_vcd:
-    sim.dump_vcd( vcd_file_name )
 
   # Run the simulation
 
@@ -228,15 +225,11 @@ def run_SimpleCache_test( dump_vcd, vcd_file_name,
   model.cache.valid_bits[ 0 * 0 ] = True
   model.cache.dirty_bits[ 0 * 0 ] = False
 
-  model.cache.taglines[ 0 * 0 ] = Bits(24,value=0xFFF)
-  model.cache.cachelines[ 0 * 0 + 3 ] = \
-    Bits(32,value=0xdeadbeec)
-  model.cache.cachelines[ 0 * 0 + 2 ] = \
-    Bits(32,value=0xdeadbeed)
-  model.cache.cachelines[ 0 * 0 + 1 ] = \
-    Bits(32,value=0xdeadbeee)
-  model.cache.cachelines[ 0 * 0 + 0 ] = \
-    Bits(32,value=0xdeadbeef)
+  model.cache.taglines  [ 0 * 0 ]     = Bits(24,value=0xFFF)
+  model.cache.cachelines[ 0 * 0 + 3 ] = Bits(32,value=0xdeadbeec)
+  model.cache.cachelines[ 0 * 0 + 2 ] = Bits(32,value=0xdeadbeed)
+  model.cache.cachelines[ 0 * 0 + 1 ] = Bits(32,value=0xdeadbeee)
+  model.cache.cachelines[ 0 * 0 + 0 ] = Bits(32,value=0xdeadbeef)
 
 
   # Begin Simulation
@@ -253,4 +246,4 @@ def run_SimpleCache_test( dump_vcd, vcd_file_name,
   sim.cycle()
 
 def test_cache( dump_vcd ):
-  run_SimpleCache_test( dump_vcd, get_vcd_filename(), 0, 0, 0 )
+  run_SimpleCache_test( dump_vcd, 0, 0, 0 )
