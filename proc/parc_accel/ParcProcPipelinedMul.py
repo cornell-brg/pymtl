@@ -4,7 +4,7 @@
 # parc processor 5 stage bypassing pipeline
 
 from pymtl        import *
-from pclib.ifaces import InValRdyBundle, OutValRdyBundle, mem_msgs
+from pclib.ifcs import InValRdyBundle, OutValRdyBundle, mem_msgs
 
 from ParcProcPipelinedMulCtrl  import ParcProcPipelinedMulCtrlTest
 from ParcProcPipelinedMulDpath import ParcProcPipelinedMulDpath

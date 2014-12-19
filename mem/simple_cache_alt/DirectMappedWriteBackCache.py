@@ -8,7 +8,7 @@
 import math
 
 from pymtl        import *
-from pclib.ifaces import InValRdyBundle, OutValRdyBundle, mem_msgs, valrdy
+from pclib.ifcs import InValRdyBundle, OutValRdyBundle, mem_msgs, valrdy
 from pclib.rtl    import Reg, RegRst, RegEn, Mux, arith
 
 from SRAMs import (

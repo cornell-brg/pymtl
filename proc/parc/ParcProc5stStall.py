@@ -4,7 +4,7 @@
 # parc processor 5 stage stalling pipeline
 
 from pymtl        import *
-from pclib.ifaces import InValRdyBundle, OutValRdyBundle, mem_msgs
+from pclib.ifcs import InValRdyBundle, OutValRdyBundle, mem_msgs
 
 from ParcProc5stStallCtrl  import ParcProc5stStallCtrl
 from ParcProc5stStallDpath import ParcProc5stStallDpath

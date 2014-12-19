@@ -5,7 +5,7 @@
 import pclib
 
 from pymtl        import *
-from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from pclib.ifcs import InValRdyBundle, OutValRdyBundle
 
 from IntDivIterCL import IntDivIterCL
 from labs.imul    import IntMulIterVarLat

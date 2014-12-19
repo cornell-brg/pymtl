@@ -4,7 +4,7 @@
 
 from pymtl        import *
 from pclib.test   import SparseMemoryImage, TestMemory, TestProcManager
-from pclib.ifaces import mem_msgs
+from pclib.ifcs import mem_msgs
 
 from ParcProc5stStall  import ParcProc5stStall
 from ParcProc5stBypass import ParcProc5stBypass

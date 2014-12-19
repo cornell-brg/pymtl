@@ -5,7 +5,7 @@
 import pytest
 
 from pymtl        import *
-from pclib.ifaces import mem_msgs, valrdy
+from pclib.ifcs import mem_msgs, valrdy
 from pclib.test   import TestMemory, TestSource
 
 from TestCacheResp32Sink        import TestCacheResp32Sink

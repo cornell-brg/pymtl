@@ -9,7 +9,7 @@
 #from   __future__ import division
 
 from pymtl        import *
-from pclib.ifaces import InValRdyBundle, OutValRdyBundle, valrdy
+from pclib.ifcs import InValRdyBundle, OutValRdyBundle, valrdy
 from muldiv_msg   import BitStructIndex
 
 class IntDivBL (Model):

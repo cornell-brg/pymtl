@@ -5,7 +5,7 @@
 
 from pymtl        import *
 from pclib.rtl    import RegisterFile, Mux, RegEnRst, RegEn, arith
-from pclib.ifaces import mem_msgs
+from pclib.ifcs import mem_msgs
 
 from muldiv.muldiv_msg   import BitStructIndex as md_msg
 from muldiv.IntMulDivRTL import IntMulDivRTL

@@ -4,7 +4,7 @@
 # Custom Test Sink for the Caches with 32-bit data responses
 
 from pymtl        import *
-from pclib.ifaces import InValRdyBundle, OutValRdyBundle, valrdy
+from pclib.ifcs import InValRdyBundle, OutValRdyBundle, valrdy
 from pclib.test   import TestRandomDelay
 
 class TestCacheResp32Sink (Model):

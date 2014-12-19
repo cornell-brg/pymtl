@@ -5,9 +5,9 @@
 from math import log, ceil
 
 from pymtl        import *
-from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from pclib.ifcs import InValRdyBundle, OutValRdyBundle
 
-from pclib.ifaces.mem_msgs import (
+from pclib.ifcs.mem_msgs import (
      MemReqParams,   MemRespParams,
      MemReqFromBits, MemRespFromBits,
      MemReqToBits,   MemRespToBits,

@@ -4,7 +4,7 @@
 
 from pymtl        import *
 from NetObject    import NetObject
-from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from pclib.ifcs   import InValRdyBundle, OutValRdyBundle
 from pclib.cl     import Queue
 from collections  import deque
 from math         import sqrt

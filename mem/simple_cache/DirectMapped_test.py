@@ -4,7 +4,7 @@
 
 from pymtl        import *
 from pclib.test   import TestSource, TestSink, TestMemory
-from pclib.ifaces import mem_msgs
+from pclib.ifcs import mem_msgs
 
 from CycleApproximateSimpleCache import CL_Cache
 from TestCacheResp32Sink         import TestCacheResp32Sink

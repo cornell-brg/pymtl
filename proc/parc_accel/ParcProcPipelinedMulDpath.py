@@ -5,7 +5,7 @@
 
 from pymtl        import *
 from pclib.rtl    import RegisterFile, Mux, RegEn, RegEnRst, arith
-from pclib.ifaces import mem_msgs
+from pclib.ifcs import mem_msgs
 
 from ..parc.ALU                 import ALU
 from ..parc.SnoopUnit           import SnoopUnit

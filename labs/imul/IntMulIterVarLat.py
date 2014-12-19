@@ -4,7 +4,7 @@
 
 from pymtl        import *
 from muldiv_msg   import BitStructIndex
-from pclib.ifaces import InValRdyBundle, OutValRdyBundle
+from pclib.ifcs import InValRdyBundle, OutValRdyBundle
 from pclib.rtl    import arith, Mux, Reg, RegRst, RegEn, RegEnRst
 from bitscount    import *
 
