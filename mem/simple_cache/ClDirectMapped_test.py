@@ -2,6 +2,8 @@
 # ClDirectMapped_test
 #=======================================================================
 
+from __future__ import print_function
+
 from pymtl        import *
 from pclib.test   import TestSource, TestSink, TestMemory
 from pclib.ifcs import mem_msgs
@@ -210,7 +212,7 @@ def run_SimpleCache_test( dump_vcd, src_delay, sink_delay, mem_delay ):
 
   # Run the simulation
 
-  print ""
+  print()
 
   # Reset
 
@@ -239,10 +241,10 @@ def run_SimpleCache_test( dump_vcd, src_delay, sink_delay, mem_delay ):
   # Begin Simulation
 
   while not model.done():
-    #print "OUT_DATA", model.out_data
-    #print "IN_DATA", model.in_data
-    #print "MEMORY REQ", model.mem.reqs[0]
-    #print "MEMORY RESP", model.mem.resps[0]
+    #print( "OUT_DATA", model.out_data )
+    #print( "IN_DATA", model.in_data )
+    #print( "MEMORY REQ", model.mem.reqs[0] )
+    #print( "MEMORY RESP", model.mem.resps[0] )
     sim.print_line_trace()
     sim.cycle()
 

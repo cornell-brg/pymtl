@@ -31,6 +31,8 @@
 # Author : Shreesha Srinath
 # Date   : October 03, 2012
 
+from __future__ import print_function
+
 import argparse
 import sys
 import re
@@ -141,7 +143,7 @@ class SimHarness( Model ):
 
 #-------------------------------------------------------------------------
 # Benchmarks
-#-------------------------------------------------------------------------------
+#-------------------------------------------------------------------------
 
 vmh_dir = '../ubmark/build/vmh/'
 
@@ -202,7 +204,7 @@ def ubmark_mvmult():
 
 #-------------------------------------------------------------------------
 # Main
-#-------------------------------------------------------------------------------
+#-------------------------------------------------------------------------
 
 def main():
   opts = parse_cmdline()
@@ -254,10 +256,10 @@ def main():
     if model.proc.stats_en.value.uint():
       num_cycles += 1
 
-  if model.proc.status.value.uint() == 1:
-    print "PASS!!!"
+  if model.proc.status == 1:
+    print( "PASS!!!" )
   else:
-    print "FAIL!!!",model.proc.status.value.uint()
+    print( "FAIL!!!", model.proc.status )
 
   if opts.verbose:
     sim.print_line_trace()
@@ -271,8 +273,8 @@ def main():
     if opts.stats != "-":
       os = open( opts.stats, "w" )
 
-    print >>os, "num_cycles          =", num_cycles
-    print >>os, "num_insts           =", model.proc.num_insts.value.uint()
+    print( "num_cycles          =", num_cycles,           file=os )
+    print( "num_insts           =", model.proc.num_insts, file=os )
 
   # Add a couple extra ticks so that the VCD dump is nicer
 

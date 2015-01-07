@@ -13,20 +13,20 @@
 #  --pattern <pattern> Choose a cache access pattern
 #                       ustride-256        : unit stride accesses across
 #                                            an 256-elements array
-#                       sstride-256-2      : strided accesses across 
-#                                            an 256-elements array with a 
+#                       sstride-256-2      : strided accesses across
+#                                            an 256-elements array with a
 #                                            stride of length 2
-#                       sstride-256-4      : strided accesses across 
-#                                            an 256-elements array with a 
+#                       sstride-256-4      : strided accesses across
+#                                            an 256-elements array with a
 #                                            stride of length 4
 #                       random-256         : random accesses across
 #                                            an 256-elements array
-#                       shared-256         : shared (hotspot) accesses 
+#                       shared-256         : shared (hotspot) accesses
 #                                            within an 256-elements array
-#                       ustride-shared-256 : interleaved unit stride and 
-#                                            shared access pattern across 
+#                       ustride-shared-256 : interleaved unit stride and
+#                                            shared access pattern across
 #                                            an 256-elements array
-#                       loop-2d            : accesses for b[] in 
+#                       loop-2d            : accesses for b[] in
 #                                            for ( i = 0; i < 5; i ++ )
 #                                             for ( j = 0; j < 100; j ++ )
 #                                              result += a[i]*b[j]
@@ -43,11 +43,13 @@
 #  --stats <fname>     Dump stats to given file name <fname>
 #
 # The cache memory multiplier simulator. Choose an implementation and an
-# access pattern to execute. Use --stats to display statistics about the 
+# access pattern to execute. Use --stats to display statistics about the
 # simulation.
 #
-# Author : Shreesha Srinath 
+# Author : Shreesha Srinath
 # Date   : October 15, 2012
+
+from __future__ import print_function
 
 import argparse
 import sys
@@ -93,7 +95,7 @@ def parse_cmdline():
 
   # Additional command line arguments for the simulator
 
-  p.add_argument( "--impl", 
+  p.add_argument( "--impl",
     choices=["dmapped","set-assoc"] )
 
   p.add_argument( "--pattern",
@@ -115,7 +117,7 @@ def parse_cmdline():
 
 class SimHarness (Model):
 
-  def __init__( s, ModelType, src_msgs, sink_msgs, sparse_mem_img,                 
+  def __init__( s, ModelType, src_msgs, sink_msgs, sparse_mem_img,
                 mem_nbytes, addr_nbits, data_nbits, line_nbits ):
 
     s.creq_params  = mem_msgs.MemReqParams( addr_nbits, data_nbits )
@@ -131,7 +133,7 @@ class SimHarness (Model):
     s.mem     = TestMemory ( s.mreq_params, s.mresp_params, 1 )
     s.sink    = pclib.TestSink ( s.cresp_params.nbits, sink_msgs )
 
-    s.mem_mgr = TestMemManager( s.mem, sparse_mem_img ) 
+    s.mem_mgr = TestMemManager( s.mem, sparse_mem_img )
 
   def elaborate_logic( s ):
 
@@ -159,7 +161,7 @@ class SimHarness (Model):
 
     @s.combinational
     def comb():
-     
+
       s.src.out.rdy.value   = \
         s.cache.cachereq.rdy.value & s.mem_mgr.mem_go.value
       s.cache.cachereq.val.value  = \
@@ -168,14 +170,14 @@ class SimHarness (Model):
       s.sink.in_.val.value   = \
         s.cache.cacheresp.val.value & s.mem_mgr.mem_go.value
       s.cache.cacheresp.rdy.value = \
-        s.sink.in_.rdy.value & s.mem_mgr.mem_go.value 
+        s.sink.in_.rdy.value & s.mem_mgr.mem_go.value
 
       s.mem_mgr.mem_status.value = \
         s.sink.done.value & s.src.done.value
 
     @s.posedge_clk
     def seq():
-      
+
       if s.reset.value:
         s.num_cycles.next   = 0
         s.num_misses.next   = 0
@@ -188,8 +190,8 @@ class SimHarness (Model):
           if s.src.out.val.value & s.src.out.rdy.value:
             s.num_requests.next = s.num_requests.value + 1
 
-          if (   s.cache.memreq.val.value 
-               & s.cache.memreq.rdy.value 
+          if (   s.cache.memreq.val.value
+               & s.cache.memreq.rdy.value
                & ~s.cache.memreq.msg[ s.mreq_params.type_slice ].value ):
             s.num_misses.next = s.num_misses.value + 1
 
@@ -237,15 +239,15 @@ def ustride( size ):
   mem_data  = []
   mem_word  = Bits( data_nbits )
 
-  # Initialize memory 
+  # Initialize memory
   for i in xrange( size ):
     mem_word.value = i
     for j in xrange( data_nbits / 8 ):
       mem_data.append( mem_word[j*8:j*8+8].uint() )
 
-  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )
 
-  # Read from memory 
+  # Read from memory
   for i in xrange( size ):
     addr = i*4
     data = i
@@ -267,15 +269,15 @@ def sstride( size, stride ):
   mem_data  = []
   mem_word  = Bits( data_nbits )
 
-  # Initialize memory 
+  # Initialize memory
   for i in xrange( size ):
     mem_word.value = i
     for j in xrange( data_nbits / 8 ):
       mem_data.append( mem_word[j*8:j*8+8].uint() )
 
-  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )
 
-  # Read from memory 
+  # Read from memory
   for i in xrange( size / stride ):
     addr = i*4*stride
     data = i*stride
@@ -313,15 +315,15 @@ def shared( size ):
   mem_data  = []
   mem_word  = Bits( data_nbits )
 
-  # Initialize memory 
+  # Initialize memory
   for i in xrange( size ):
     mem_word.value = i
     for j in xrange( data_nbits / 8 ):
       mem_data.append( mem_word[j*8:j*8+8].uint() )
 
-  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )
 
-  # Bang on a couple of non-conflicting cache lines 
+  # Bang on a couple of non-conflicting cache lines
   for i in xrange( size ):
     src_msgs.append ( mk_req ( 0, addr_0, 0, 0 ) )
     sink_msgs.append( mk_resp( 0, 0, data_0    ) )
@@ -356,21 +358,21 @@ def ustride_shared( size ):
   mem_data  = []
   mem_word  = Bits( data_nbits )
 
-  # Initialize memory 
+  # Initialize memory
   for i in xrange( size ):
     mem_word.value = i
     for j in xrange( data_nbits / 8 ):
       mem_data.append( mem_word[j*8:j*8+8].uint() )
 
-  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )
 
-  # Read from Memory 
+  # Read from Memory
   for i in xrange( size ):
     src_msgs.append ( mk_req ( 0, addr_0, 0, 0 ) )
     sink_msgs.append( mk_resp( 0, 0, data_0    ) )
     src_msgs.append ( mk_req ( 0, addr_1, 0, 0 ) )
     sink_msgs.append( mk_resp( 0, 0, data_1    ) )
-    
+
     addr = i*4
     data = i
     src_msgs.append ( mk_req ( 0, addr, 0, 0 ) )
@@ -391,14 +393,14 @@ def random_( size ):
   mem_data  = []
   mem_word  = Bits( data_nbits )
 
-  # Initialize memory 
+  # Initialize memory
   for i in xrange( size ):
     mem_word.value = i
     for j in xrange( data_nbits / 8 ):
       mem_data.append( mem_word[j*8:j*8+8].uint() )
 
-  print
-  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
+  print()
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )
 
   # Read from memory
   for i in xrange( size*2 ):
@@ -409,7 +411,7 @@ def random_( size ):
     sink_msgs.append( mk_resp( 0, 0, data    ) )
 
   return [ src_msgs, sink_msgs, sparse_mem_img ]
-    
+
 def random_256():
   return random_( 256 )
 
@@ -423,13 +425,13 @@ def loop_2d( ):
   mem_data  = []
   mem_word  = Bits( data_nbits )
 
-  # Initialize memory 
+  # Initialize memory
   for i in xrange( 256 ):
     mem_word.value = i
     for j in xrange( data_nbits / 8 ):
       mem_data.append( mem_word[j*8:j*8+8].uint() )
 
-  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )    
+  sparse_mem_img = SparseMemoryImage( labels_list = [[ 0, mem_data ]] )
 
   # Read from memory
   for i in xrange( 5 ):
@@ -440,7 +442,7 @@ def loop_2d( ):
       sink_msgs.append( mk_resp( 0, 0, data    ) )
 
   return [ src_msgs, sink_msgs, sparse_mem_img ]
-  
+
 # loop-3d
 
 def loop_3d( ):
@@ -451,7 +453,7 @@ def loop_3d( ):
   mem_data  = []
   mem_word  = Bits( data_nbits )
 
-  # Initialize memory 
+  # Initialize memory
   for i in xrange( 2 ):
     for j in xrange( 4 ):
       data_bytes = []
@@ -459,9 +461,9 @@ def loop_3d( ):
       mem_word.value = i*64  + j*4
       for k in xrange( data_nbits / 8 ):
         data_bytes.append( mem_word[k*8:k*8+8].uint() )
-      mem_data.append([ addr, data_bytes ] ) 
-  
-  sparse_mem_img = SparseMemoryImage( labels_list = mem_data )    
+      mem_data.append([ addr, data_bytes ] )
+
+  sparse_mem_img = SparseMemoryImage( labels_list = mem_data )
 
   # Read from memory
   for i in xrange( 5 ):
@@ -505,8 +507,8 @@ def main():
 
   # Instantiate and elaborate the model
 
-  model = SimHarness( impl_dict[ opts.impl ], 
-                      src_msgs, sink_msgs, sparse_mem_img, 
+  model = SimHarness( impl_dict[ opts.impl ],
+                      src_msgs, sink_msgs, sparse_mem_img,
                       mem_nbytes, addr_nbits, data_nbits, line_nbits )
   model.elaborate()
 
@@ -542,18 +544,16 @@ def main():
     if opts.stats != "-":
       os = open( opts.stats, "w" )
 
-    print >>os, "num_cycles          =", model.num_cycles.value.uint()
-    print >>os, "num_requests        =", model.num_requests.value.uint()
-    print >>os, "num_misses          =", model.num_misses.value.uint()
-    print >>os, "miss_rate           =", \
-      ( model.num_misses.value.uint() /
-        float( model.num_requests.value.uint() ) )
-    print >>os, "amal                =", \
-      ( model.num_cycles.value.uint() /
-        float( model.num_requests.value.uint() ) )
+    print( "num_cycles          =", model.num_cycles,   file=os )
+    print( "num_requests        =", model.num_requests, file=os )
+    print( "num_misses          =", model.num_misses,   file=os )
+    print( "miss_rate           =", model.num_misses /
+                                    float( model.num_requests ), file=os )
+    print( "amal                =", model.num_cycles /
+                                    float( model.num_requests ), file=os )
 
-    print >>os
-    print >>os, sim.dump_pstats()
+    print( file=os )
+    print( sim.dump_pstats(), file=os )
 
   # Add a couple extra ticks so that the VCD dump is nicer
 

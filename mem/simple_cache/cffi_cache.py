@@ -25,6 +25,8 @@
 # Benchmark testing of a variable latency iterative multiplier.
 #
 
+from __future__ import print_function
+
 import argparse
 import sys
 import random
@@ -168,7 +170,7 @@ def verify( model, sim, opts, dump_vcd, verbose ):
         src[i].popleft()
 
     # Increment simulator and print line trace
-    #print sim.ncycles, ':', '-'*20
+    #print( sim.ncycles, ':', '-'*20 )
     sim.cycle()
     if verbose: sim.print_line_trace()
 
@@ -177,8 +179,8 @@ def verify( model, sim, opts, dump_vcd, verbose ):
   #  y.sort( key = lambda x: x.seqnum )
     assert x == y
 
-  print "VERIFICATION SUCCESSFUL!"
-  print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
+  print( "VERIFICATION SUCCESSFUL!" )
+  print( "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv) )
 
 #-------------------------------------------------------------------------
 # simulate
@@ -240,11 +242,11 @@ def simulate( model, sim, opts, dump_vcd, verbose ):
 
     # Debug
     #if sim.ncycles % 100 == 1:
-    #  print "{:4}: gen {:5} recv {:5}".format( sim.ncycles,
-    #                                           packets_gen,
-    #                                           packets_recv )
+    #  print( "{:4}: gen {:5} recv {:5}".format( sim.ncycles,
+    #                                            packets_gen,
+    #                                            packets_recv ) )
 
-  print "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv)
+  print( "Packets Sent/Recv: {}/{}".format(packets_gen, packets_recv) )
 
 #-------------------------------------------------------------------------
 # test_py_func
@@ -254,14 +256,14 @@ def test_func( model_class, sim_class, opts ):
   model = model_class( )
   if opts.kernel == 'c':
     model = get_cpp( model )
-  print "Instantiation done..."
+  print( "Instantiation done..." )
 
   model.elaborate()
-  print "Elaboration done..."
+  print( "Elaboration done..." )
   if opts.elaborate_only: return
 
   sim = sim_class( model )
-  print "Simulator Creation done..."
+  print( "Simulator Creation done..." )
 
   run = verify if opts.verify else simulate
 
@@ -272,7 +274,7 @@ def test_func( model_class, sim_class, opts ):
                   False,                 # dump_vcd
                   opts.verbose )         # verbose
 
-  print "Simulation done! Executed: {} cycles".format( sim.ncycles )
+  print( "Simulation done! Executed: {} cycles".format( sim.ncycles ) )
 
 #-------------------------------------------------------------------------
 # main

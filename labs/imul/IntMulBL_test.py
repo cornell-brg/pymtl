@@ -2,6 +2,8 @@
 # IntMul behavioral-level Test Suite
 #=========================================================================
 
+from __future__ import print_function
+
 from pymtl      import *
 from pclib.test import TestSource, TestSink
 from muldiv_msg import BitStructIndex
@@ -80,7 +82,7 @@ def run_imul_test( dump_vcd, ModelType, src_delay, sink_delay, test_msgs,
 
   # Run the simulation
 
-  print ""
+  print()
 
   sim.reset()
   while not model.done():

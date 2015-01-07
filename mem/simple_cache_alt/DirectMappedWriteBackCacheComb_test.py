@@ -2,6 +2,8 @@
 # DirectedMappedWriteBackCacheComb_test
 #=========================================================================
 
+from __future__ import print_function
+
 import pytest
 
 from pymtl        import *
@@ -178,7 +180,7 @@ def run_DirectMappedWriteBackCacheComb_test( dump_vcd,
 
   # Run the simulation
 
-  print ""
+  print()
 
   # Reset
 

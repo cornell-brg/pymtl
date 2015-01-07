@@ -3,7 +3,9 @@
 #=========================================================================
 # parc processor 5 stage stalling pipeline
 
-from pymtl        import *
+from __future__ import print_function
+
+from pymtl      import *
 from pclib.ifcs import InValRdyBundle, OutValRdyBundle, mem_msgs
 
 from ParcProc5stStallCtrl  import ParcProc5stStallCtrl
@@ -131,8 +133,8 @@ class ParcProc5stStall( Model ):
     #print(s.dpath.imemresp_msg)
     #print("snoop imemresp")
     #print(s.dpath.snoop_unit_F.in_.msg)
-    
-    #print(s.ctrl.pipe_decode_ctrl_D.inst.value == isa.MTC0) 
+
+    #print(s.ctrl.pipe_decode_ctrl_D.inst.value == isa.MTC0)
     #print(s.dpath.status)
     #print(s.dpath.res_reg_W.out)
     #print(s.dpath.wb_mux_M.out)
@@ -140,7 +142,7 @@ class ParcProc5stStall( Model ):
     #print("imul_msg")
     #print(s.dpath.muldiv_X.in_.msg)
     #print("mul_in")
-    #print(s.dpath.muldiv_X.out.msg)#intMul.in_.msg) 
+    #print(s.dpath.muldiv_X.out.msg)#intMul.in_.msg)
 
     # Transactions in the pipeline
 

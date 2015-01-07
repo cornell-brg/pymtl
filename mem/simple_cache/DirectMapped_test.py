@@ -2,6 +2,8 @@
 # DirectMapped_test.py
 #=======================================================================
 
+from __future__ import print_function
+
 from pymtl        import *
 from pclib.test   import TestSource, TestSink, TestMemory
 from pclib.ifcs import mem_msgs
@@ -210,7 +212,7 @@ def run_SimpleCache_test( dump_vcd, src_delay, sink_delay, mem_delay ):
 
   # Run the simulation
 
-  print ""
+  print()
 
   # Reset
 

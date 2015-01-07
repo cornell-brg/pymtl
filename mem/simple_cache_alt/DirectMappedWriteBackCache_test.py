@@ -2,6 +2,8 @@
 # DirectedMappedWriteBackCache_test
 #=========================================================================
 
+from __future__ import print_function
+
 import pytest
 
 from pymtl        import *
@@ -184,7 +186,7 @@ def run_DirectMappedWriteBackCache_test( dump_vcd, test_verilog,
 
   # Run the simulation
 
-  print ""
+  print()
 
   # Reset
 
