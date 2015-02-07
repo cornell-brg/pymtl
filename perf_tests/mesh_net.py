@@ -181,12 +181,12 @@ def simulate( model, sim, opts,  ):
 # test_func
 #-------------------------------------------------------------------------
 
-def test_func( model_class, sim_class, opts, get_verilated ):
+def test_func( model_class, sim_class, opts, TranslationTool ):
 
   model = model_class( opts.nrouters, NMESSAGES, PAYLOAD_NBITS, NENTRIES )
   print "Instantiation done..."
 
-  model = get_verilated( model )
+  model = TranslationTool( model )
   model.elaborate()
   print "Elaboration done..."
   if opts.elaborate_only: return
@@ -239,7 +239,7 @@ def main():
     from mesh_net_RTL_v1 import SimulationTool   as sim_class
     from mesh_net_RTL_v1 import Bits             as Bits
     from mesh_net_RTL_v1 import MeshNetworkRTL   as model_class
-    from mesh_net_RTL_v1 import get_verilated    as v
+    from mesh_net_RTL_v1 import TranslationTool  as v
   else:
     raise Exception("Invalid kernel+impl configuration!")
 

@@ -73,7 +73,7 @@ def test_decode( dump_vcd, test_verilog ):
   model = DecodeInstType()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model

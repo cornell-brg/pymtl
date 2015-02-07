@@ -45,7 +45,7 @@ def test_SRAMBitsComb_rst_1rw( dump_vcd, test_verilog ):
   model = SRAMBitsComb_rst_1rw( 16, 26, reset_value = 0xa0a0a0 )
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -96,7 +96,7 @@ def test_SRAMBytesComb_rst_1rw( dump_vcd, test_verilog ):
   model = SRAMBytesComb_rst_1rw( 16, 4, reset_value = 0xa0a0a0a0 )
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -157,7 +157,7 @@ def test_SRAMBitsSync_rst_1rw( dump_vcd, test_verilog ):
   model = SRAMBitsSync_rst_1rw( 16, 26, reset_value = 0xa0a0a0 )
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model
@@ -217,7 +217,7 @@ def test_SRAMBytesSync_rst_1rw( dump_vcd, test_verilog ):
   model = SRAMBytesSync_rst_1rw( 16, 4, reset_value = 0xa0a0a0a0 )
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   model.elaborate()
 
   # Define functions mapping the test vector to ports in model

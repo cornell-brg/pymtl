@@ -52,7 +52,7 @@ def test_small_pp( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_small_pp )
 
 #-------------------------------------------------------------------------
@@ -65,7 +65,7 @@ def test_small_np( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_small_np )
 
 #-------------------------------------------------------------------------
@@ -78,7 +78,7 @@ def test_small_pn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_small_pn )
 
 #-------------------------------------------------------------------------
@@ -91,7 +91,7 @@ def test_small_nn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_small_nn )
 
 #-------------------------------------------------------------------------
@@ -104,7 +104,7 @@ def test_div_legacy( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_legacy )
 
 
@@ -118,7 +118,7 @@ def test_rem_legacy( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_legacy )
 
 #-------------------------------------------------------------------------
@@ -131,7 +131,7 @@ def test_divu_legacy( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, divu_test_msgs_legacy )
 
 #-------------------------------------------------------------------------
@@ -144,7 +144,7 @@ def test_remu_legacy( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, remu_test_msgs_legacy )
 
 #-------------------------------------------------------------------------
@@ -157,7 +157,7 @@ def test_large_pp( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_large_pp )
 
 #-------------------------------------------------------------------------
@@ -170,7 +170,7 @@ def test_large_nn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_large_nn )
 
 #-------------------------------------------------------------------------
@@ -181,7 +181,7 @@ def test_delay5x10( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 5, 10, test_msgs_all )
 
 #-------------------------------------------------------------------------
@@ -192,7 +192,7 @@ def test_delay10x5( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 10, 5, test_msgs_all )
 
 #-------------------------------------------------------------------------
@@ -204,21 +204,21 @@ def test_random( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, div_test_msgs_random )
 
 def test_random_delay5x10( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 5, 10, div_test_msgs_random )
 
 def test_random_delay10x5( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 10, 5, div_test_msgs_random )
 
 #-------------------------------------------------------------------------
@@ -231,7 +231,7 @@ def test_remainder_small_pp( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_small_pp )
 
 
@@ -245,7 +245,7 @@ def test_remainder_small_pn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_small_pn )
 
 #-------------------------------------------------------------------------
@@ -258,7 +258,7 @@ def test_remainder_small_np( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_small_np )
 
 #-------------------------------------------------------------------------
@@ -271,7 +271,7 @@ def test_remainder_small_nn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_small_nn )
 
 #-------------------------------------------------------------------------
@@ -284,7 +284,7 @@ def test_remainder_large_pp( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_large_pp )
 
 #-------------------------------------------------------------------------
@@ -297,7 +297,7 @@ def test_remainder_large_nn( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_large_nn )
 
 #-------------------------------------------------------------------------
@@ -309,13 +309,13 @@ def test_remainder_random( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 0, 0, rem_test_msgs_random )
 
 def test_remainder_random_delay5x10( dump_vcd, test_verilog ):
   model = IntDivIterRTL()
   model.vcd_file = dump_vcd
   if test_verilog:
-    model = get_verilated( model )
+    model = TranslationTool( model )
   run_idivrem_test( dump_vcd, model, 5, 10, rem_test_msgs_random )
 

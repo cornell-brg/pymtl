@@ -45,7 +45,7 @@ class TestHarness( Model ):
 
     if s.test_verilog:
       s.imul.vcd_file = s.vcd_file
-      s.imul = get_verilated( s.imul )
+      s.imul = TranslationTool( s.imul )
 
     s.connect( s.src.out,  s.imul.in_ )
     s.connect( s.imul.out, s.sink.in_ )

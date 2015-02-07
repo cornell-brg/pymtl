@@ -41,7 +41,7 @@ class TestHarness( Model ):
 
     if s.test_verilog:
       s.cache.vcd_file = s.vcd_file
-      s.cache = get_verilated( s.cache )
+      s.cache = TranslationTool( s.cache )
 
     # connect
 
