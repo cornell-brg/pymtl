@@ -80,14 +80,11 @@ class TestCacheResp32Sink (Model):
           # Reading Subwords
 
           else:
-            MASK      = Bits( 32 )
-
             shamt     = \
               s.delay.out.msg[ s.mem_params.len_slice ].value.uint() * 8
 
-            MASK.value = ( 1 << shamt ) - 1
+            MASK = Bits( 32, ( 1 << shamt ) - 1 )
 
-            
             assert ( ( s.delay.out.msg[ s.mem_params.data_slice ].value & MASK )
               == ( s.msgs[s.idx][ s.mem_params.data_slice ] & MASK ) )
 

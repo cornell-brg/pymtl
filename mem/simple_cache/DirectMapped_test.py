@@ -11,6 +11,9 @@ from pclib.ifcs import mem_msgs
 from CycleApproximateSimpleCache import CL_Cache
 from TestCacheResp32Sink         import TestCacheResp32Sink
 
+import pytest
+pytestmark = pytest.mark.xfail
+
 #-----------------------------------------------------------------------
 # TestHarness
 #-----------------------------------------------------------------------
