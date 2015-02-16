@@ -133,6 +133,7 @@ class DirectMappedWriteBackCacheCtrl (Model):
     s.state = RegRst( s.ST_NBITS, reset_value = s.ST_IDLE )
 
     s.match = Wire(1)
+    s.dirty = Wire(1)
 
     #-----------------------------------------------------------------------
     # State transitions
@@ -152,11 +153,11 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
       # Transitions out of TAG CHECK
 
-      s.match = s.valid_bits.rdata & s.tag_match
-      dirty   = s.dirty_bits.rdata
+      s.match.value = s.valid_bits.rdata & s.tag_match
+      s.dirty.value = s.dirty_bits.rdata
 
       if s.state.out == s.ST_TAG_CHECK:
-        if   s.match:
+        if s.match:
           if s.cachereq_type == r:
             if s.cacheresp_enq_rdy:
               if s.cachereq_val:
@@ -168,9 +169,9 @@ class DirectMappedWriteBackCacheCtrl (Model):
           else: #write
             next_state = s.ST_DATA_ACCESS
 
-        elif ~dirty & ~s.match:
+        elif ~s.dirty & ~s.match:
           next_state = s.ST_REFILL_REQ
-        elif  dirty & ~s.match:
+        elif  s.dirty & ~s.match:
           next_state = s.ST_EVICT_REQ
 
       # Transitions out of DATA ACCESS
@@ -281,7 +282,7 @@ class DirectMappedWriteBackCacheCtrl (Model):
 
       # Mealy Output Signals
 
-      s.is_match = s.valid_bits.rdata & s.tag_match
+      s.is_match.value = s.valid_bits.rdata & s.tag_match
 
       if    s.state.out == s.ST_TAG_CHECK:
         if s.cachereq_type == r:
