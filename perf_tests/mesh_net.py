@@ -10,8 +10,8 @@
 #                       v1   : pymtl v1
 #                       jitv : verilog->verilator->cffi jit
 #
-#  --impl              Choose model implementation (default bl)
-#                       bl  : behavioral level
+#  --impl              Choose model implementation (default fl)
+#                       fl  : functional level
 #                       cl  : cycle level
 #                       rtl : register-transfer level
 #
@@ -21,7 +21,7 @@
 #
 #  --stats             Collect and dump simulator stats.
 #
-# Benchmark testing of a variable latency iterative multiplier.
+# Benchmark testing of simple mesh network.
 #
 
 import argparse
@@ -30,7 +30,7 @@ import random
 
 from cffi        import FFI
 from collections import deque
-from pclib   import NetMsg
+from pclib.ifcs  import NetMsg
 from NetObject   import NetObject
 
 #-------------------------------------------------------------------------
@@ -67,7 +67,7 @@ def parse_cmdline():
 
   p.add_argument( "--kernel", default="v1", choices=["v1","jitv"] )
 
-  p.add_argument( "--impl", default="bl", choices=["bl","cl","rtl"] )
+  p.add_argument( "--impl", default="fl", choices=["fl","cl","rtl"] )
 
   p.add_argument( "nrouters",       type=int )
   p.add_argument( "injection_rate", type=int )
@@ -222,10 +222,10 @@ def main():
   v = lambda x : x
 
   # Import proper model
-  if   opts.kernel == "v1" and opts.impl == "bl":
-    from mesh_net_BL_v1  import SimulationTool   as sim_class
-    from mesh_net_BL_v1  import Bits             as Bits
-    from mesh_net_BL_v1  import MeshNetworkBL    as model_class
+  if   opts.kernel == "v1" and opts.impl == "fl":
+    from mesh_net_FL_v1  import SimulationTool   as sim_class
+    from mesh_net_FL_v1  import Bits             as Bits
+    from mesh_net_FL_v1  import MeshNetworkFL    as model_class
   elif opts.kernel == "v1" and opts.impl == "cl":
     from mesh_net_CL_v1  import SimulationTool   as sim_class
     from mesh_net_CL_v1  import Bits             as Bits

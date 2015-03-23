@@ -3,12 +3,11 @@
 #=========================================================================
 
 from pymtl        import *
-#from pclib        import InValRdyBundle, OutValRdyBundle, NetMsg
-from NetObject        import NetObject
-from pclib        import InValRdyBundle, OutValRdyBundle
-from pclib.queues import InValRdyQueue,  OutValRdyQueue
-from collections      import deque
-from math             import sqrt
+from NetObject    import NetObject
+from pclib.ifcs   import InValRdyBundle, OutValRdyBundle #, NetMsg
+from pclib.cl     import InValRdyQueue,  OutValRdyQueue
+from collections  import deque
+from math         import sqrt
 
 #=========================================================================
 # MeshNetworkCL

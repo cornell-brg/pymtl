@@ -1,19 +1,18 @@
 #=========================================================================
-# mesh_net_BL_v1.py
+# mesh_net_FL_v1.py
 #=========================================================================
 
-from pymtl   import *
-#from pclib   import InValRdyBundle, OutValRdyBundle, NetMsg
-from NetObject   import NetObject
-from pclib   import InValRdyBundle, OutValRdyBundle
+from pymtl      import *
+from NetObject  import NetObject
+from pclib.ifcs import InValRdyBundle, OutValRdyBundle #, NetMsg
 
 from collections import deque
 from math        import sqrt
 
 #=========================================================================
-# MeshNetworkBL
+# MeshNetworkFL
 #=========================================================================
-class MeshNetworkBL( Model ):
+class MeshNetworkFL( Model ):
 
   #-----------------------------------------------------------------------
   # __init__
