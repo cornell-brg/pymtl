@@ -38,7 +38,9 @@ def test_int_bounds_checking():
 
   Bits( 1, 0 )
   Bits( 1, 1 )
-  with pytest.raises( ValueError ): Bits( 1, -1 )
+  # hawajkm: this should not fail
+  #with pytest.raises( ValueError ): Bits( 1, -1 )
+  Bits(1, -1)
   with pytest.raises( ValueError ): Bits( 1, -2 )
 
 def test_uint():
@@ -91,8 +93,9 @@ def test_bit_bounds_checking():
     x[4] = 1
   with pytest.raises( ValueError ):
     x[0] = 2
-  with pytest.raises( ValueError ):
-    x[3] = -1
+  #hawajkm: This shouldn't not be a problem
+  #with pytest.raises( ValueError ):
+  #  x[3] = -1
 
 def test_get_slice():
 
@@ -130,6 +133,42 @@ def test_set_slice():
 
   with pytest.raises( ValueError ):
     x[:]   = 0b10000
+
+  # Pos and Neg bounds
+  ## Positive assigns are treated as unsigned
+  ## Negative assigns are treated as 2's complement
+
+  # Positive
+  x[:3] = 3
+  assert x.uint() == 0b1011
+
+  x[:3] = 4
+  assert x.uint() == 0b1100
+
+  x[:3] = 7
+  assert x.uint() == 0b1111
+
+  with pytest.raises( ValueError ):
+    x[:3] = 8
+
+  with pytest.raises( ValueError ):
+    x[:3] = 15
+
+  # Negative
+  x[:3] = -1
+  assert x.uint() == 0b1111
+
+  x[:3] = -3
+  assert x.uint() == 0b1101
+
+  x[:3] = -4
+  assert x.uint() == 0b1100
+
+  with pytest.raises( ValueError ):
+    x[:3] = -5
+
+  with pytest.raises( ValueError ):
+    x[:3] = -15
 
 def test_slice_bounds_checking():
 
